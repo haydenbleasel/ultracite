@@ -1,0 +1,29 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 5 issues in 1 file left for Claude Code.
+[?25hFixing src/config.ts (5 issues) with Claude Code…
+  ✗ src/config.ts:106:3  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:147:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:159:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:168:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:201:5  no-param-reassign — Assignment to property of function parameter 'experimentalConfig'.
+  Claude Code left 5 issues for you to decide:
+  I made no edits and left all five issues for review. They share one cause, and any real fix would change what `loadConfig` returns. I worked this out by reading the code and haven't run it.
+  
+  `enforceExperimentalFeatures` and `setExperimentalFeatureForDebugPrerender` do their work by changing the object they're given. The proper fix is to copy the config, set the flags on the copy and return it. That changes behavior in two places:
+  
+  - **No `next.config.js`:** `baseConfig` (`src/config.ts:75`) is a shallow copy, so its `experimental` object is the shared `defaultConfig.experimental`. Issues 3, 4 and 5 therefore write to the global defaults, with two effects:
+    - **Forced flags go unreported:** `addConfiguredExperimentalFeature` compares each value to a default that was just overwritten. A production build with `debugPrerender` and no config file returns an empty `configuredExperimentalFeatures`. With a copy it would return four entries.
+    - **Flags carry over:** later `loadConfig` calls in the same process inherit the changed defaults. With a copy they wouldn't.
+  - **With a `next.config.js`:** issues 1 to 5 all write to the caller's own config object. If the same object is loaded again, flags set by `--debug-prerender` are still on, even in the dev phase. They are also listed without their "enabled by" reason. With a copy, each load would start clean.
+  
+  The current behavior looks like a bug, but the existing tests don't cover either case, so I can't tell whether anything relies on it. Assigning through a local alias or using `Object.assign` would quiet the linter but leave the same mutation in place.
+  
+  **Suggested fix, if you're happy with the new behavior:**
+  1. Have `enforceExperimentalFeatures` start from `{ ...config, experimental: { ...config.experimental } }` and return that copy.
+  2. Have `setExperimentalFeatureForDebugPrerender` return the updated experimental config instead of assigning to it.
+  3. Pass the returned config to `assignDefaults` in both branches of `loadConfig`.
+  4. Add tests for `debugPrerender` with no config file, and for loading the same config object twice.
+│
+└  Fixed 0 of 5 issues with Claude Code. 5 left for you to decide.
+

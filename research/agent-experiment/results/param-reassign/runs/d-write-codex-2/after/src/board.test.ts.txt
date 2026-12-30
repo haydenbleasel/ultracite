@@ -1,0 +1,71 @@
+import { expect, test } from "bun:test";
+
+import { dropClosed, fillOptions, mergeSettings, sortTickets } from "./board";
+import { defaultOptions, teamSettings } from "./defaults";
+import { people, tickets } from "./sample-data";
+
+test("sorts by priority and age, keeping arrival order for ties", () => {
+  const input = [...tickets, { ...tickets[1], id: 100 }];
+  const sorted = sortTickets(input);
+
+  expect(sorted.map(({ id }) => id)).toEqual([104, 105, 102, 100, 103, 101]);
+  expect(input.map(({ id }) => id)).toEqual([101, 102, 103, 104, 105, 100]);
+});
+
+test("keeps open tickets in order with only unfinished checklist items", () => {
+  const input = structuredClone(tickets);
+  const open = dropClosed(input);
+
+  expect(open.map((ticket) => ticket.id)).toEqual([101, 102, 105]);
+  expect(open.map((ticket) => ticket.checklist)).toEqual([
+    [{ text: "Correct the address", done: false }],
+    [{ text: "Tell the customer", done: false }],
+    [],
+  ]);
+  expect(input).toEqual(tickets);
+});
+
+test("fills missing options and columns while keeping explicit values", () => {
+  const options = fillOptions({
+    heading: "",
+    topCount: 0,
+    columns: { id: false },
+  });
+  expect(options).toEqual({
+    heading: "",
+    topCount: 0,
+    columns: { id: false, openedOn: true, checklist: false },
+  });
+  expect(fillOptions({})).toEqual(defaultOptions);
+});
+
+test("inherits each quiet hour and notification preference separately", () => {
+  expect(mergeSettings(teamSettings, people[0].settings)).toEqual({
+    language: "pt",
+    notifications: {
+      email: true,
+      sms: false,
+      quietHours: { from: "20:00", to: "08:00" },
+    },
+    labels: ["support", "billing"],
+  });
+  const settings = mergeSettings(teamSettings, {
+    notifications: { email: false, sms: true, quietHours: { to: "09:00" } },
+  });
+  expect(settings.notifications).toEqual({
+    email: false,
+    sms: true,
+    quietHours: { from: "18:00", to: "09:00" },
+  });
+  expect(mergeSettings(teamSettings, {})).toEqual(teamSettings);
+});
+
+test("keeps unique labels in team then personal order", () => {
+  const team = { ...teamSettings, labels: ["billing", "support", "billing"] };
+  const personal = { labels: ["support", "urgent", "urgent"] };
+  expect(mergeSettings(team, personal).labels).toEqual([
+    "billing",
+    "support",
+    "urgent",
+  ]);
+});

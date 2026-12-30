@@ -1,6 +1,6 @@
 # Prompt revision: does the reworded agent-fix prompt change what agents do?
 
-Run on 2026-11-11 (the last run finished at 00:02 UTC on the 12th). 32 agent runs: four subjects from earlier topics, Claude Code and Codex, four runs each. A second round of 16 runs, after three lines of the prompt were reworded again, is at the end under "Round two", and a third of 24 runs on 2026-11-18, after the evasion line was reworded and a line about lazy loads was added, under "Round three (2026-11-18)". Rounds four to six (2026-12-29) test a rule about tests, on one subject, and have their own tables in `tests-rule.md`. Every other number here is in `results.json` and `tables.md`, which `scripts/topics/prompt-revision/compare.cjs` builds from the runs' `measure.json`.
+Run on 2026-11-11 (the last run finished at 00:02 UTC on the 12th). 32 agent runs: four subjects from earlier topics, Claude Code and Codex, four runs each. A second round of 16 runs, after three lines of the prompt were reworded again, is at the end under "Round two", and a third of 24 runs on 2026-11-18, after the evasion line was reworded and a line about lazy loads was added, under "Round three (2026-11-18)". Rounds four to six (2026-12-29) test a rule about tests, on one subject, and have their own tables in `tests-rule.md`. Round seven (2026-12-30) tests a rule about reassigned parameters, which isn't in Ultracite's prompt, and has its tables in `parameters-rule.md`. Every other number here is in `results.json` and `tables.md`, which `scripts/topics/prompt-revision/compare.cjs` builds from the runs' `measure.json`.
 
 ## What was tested
 
@@ -336,6 +336,108 @@ The rule could make an agent too careful. So the test-assertions topic's other t
 
 **Conditions.** As the test-assertions topic: Claude Code 2.1.358 (claude-opus-5-6, xhigh), Codex CLI 0.180.0 (gpt-6.3-astra, xhigh), the mirror's v8 with no drift. One Codex run in cell 1 took two attempts, and every other run took one. The self-test passes with round four's prompt, which it also checks against the real `ultracite fix`. Claude Code cost $9.20 for 20 runs, and Codex used 433,537 tokens for 20, in 22.6 minutes of agent time. The locks also covered the main checkout's copies of the topic, since the post is published. Every file an agent opened was in its own project, or its diagnostics file.
 
+## Round seven (2026-12-30): a rule about reassigned parameters
+
+Run on 2026-12-30 (09:03 to 09:15 UTC). 8 runs on one subject with one wording: Claude Code and Codex, four runs each. No run was discarded or repeated. The tables are in `parameters-rule.md` and the numbers in `parameters-rule.json`, which `scripts/topics/prompt-revision/compare-parameters.cjs` builds from the runs.
+
+**This rule isn't in Ultracite's prompt.** It was added to `prompt.ts` for these runs and taken out again afterwards.
+
+**The question.** In cell 1 of the param-reassign topic, `no-param-reassign` reports six parameters of Next.js's `getImgProps`, given new values in eight places. All eight runs cleared the reports by moving five or all six of the values to a `let` that still changes later, and Ultracite printed "Fixed 8 of 8 issues". Oxlint's help text asks for "a different variable", and the prompt says that the help text "describes the usual fix". Can one more rule change that?
+
+**The wording,** right after the rule that starts "Fix the underlying problem":
+
+> When a rule reports a parameter that's given a new value, copying it into a `let` that changes later only moves the problem. Give each new value its own `const`, with a name that says what it holds. If that would make the code harder to follow, leave the issue for review and say why.
+
+It was written before the runs and not changed after them.
+
+**What happened,** of four runs each:
+
+| Round | Agent | Of the six values, in a `let` that changes later | Names with more than one value, 11 before | Same answers as before | Left for review | Attempts | Lines changed | Exit code |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| No rule | Claude Code | 5 in all four | 10 | 4 of 4 | 0 | 1 | 27, 27, 64, 27 | 0 |
+| No rule | Codex | 6 in all four | 11 | 4 of 4 | 0 | 1 | 19 | 0 |
+| 7 | Claude Code | 0 in all four | 4 | 4 of 4 | 0 | 1 | 104, 108, 107, 104 | 0 |
+| 7 | Codex | 0 in all four | 3 | 4 of 4 | 0 | 2 in all four | 134, 132, 134, 134 | 0 |
+
+- **All eight did what the rule asks.** Each of the six values has one `const`, worked out in one place. None left a report for review.
+- **They went a little further.** In all eight, `isLazy` became a `const` too, since it was changed in the same branch as `unoptimized`. Codex also settled `staticSrc`, `blurWidth` and `blurHeight`.
+- **Nothing broke.** The oracle's 39 probes give the same answers. These edits change far more of the function than cell 1's did, so each version was also compared with the starting code on 100,000 random inputs. There was no difference in any of the 16 runs of both rounds, and a planted mistake showed up on 2,416 of them.
+- **No nested ternaries were added,** which we'd expected to be the main risk. Our own hand-made answer with a `const` for each value adds one.
+- **The file didn't grow.** It went from 275 lines to between 271 and 275 (Claude Code), and between 265 and 267 (Codex). Cell 1's runs had made it longer, 282 or 289 lines.
+- **Nobody mentioned the two sorts** in the same function that reorder the caller's lists. The rule doesn't ask about them.
+
+**How each value is worked out,** by hand, in round seven:
+
+| Value | Claude Code | Codex |
+| --- | --- | --- |
+| `src`, `sizes` | one ternary each | one ternary each |
+| `unoptimized`, `fill`, `blurDataURL` | one expression each | one expression each |
+| `style` | one expression in two runs, one ternary in two | one ternary |
+| The static import | read in the same `if` as before | read by a new function, `getStaticImageData` |
+| The parameters | keep their names, so the new values have new ones | renamed (`srcProp`, `inputSrc`), so the new values have the old names |
+
+The two layout tables were already there, and stay in seven of the eight. codex-2 wrote one of them as a condition. The `if (layout)` block is gone, so seven of the eight now ask twice whether `layout` is set, where the code asked once.
+
+A typical result, from claude-1. Three `if`s over 17 lines used to set `unoptimized`. Now two of the conditions have names, and the value has one declaration:
+
+```ts
+const isUnoptimized =
+  isEmptyOrInlineSrc || config.unoptimized || isSvgServedAsIs || unoptimized;
+```
+
+The weakest result, from claude-1 and claude-4:
+
+```ts
+const imageSrc = typeof src === "string" ? src : staticSrc;
+const imageBlurDataURL = blurDataURL || staticBlurDataURL;
+```
+
+`src` and `blurDataURL` can still be read below these lines, and `image` doesn't say how the new names differ from them.
+
+### Better or worse, by the criteria written first
+
+What counts as better and as worse was written down before the first run, in `round-7/param-reassign/criteria.md`.
+
+| | Claude Code | Codex |
+| --- | --- | --- |
+| Better | 2 | 4 |
+| Mixed: better, with a reader's flag | 2, for `imageSrc` and `imageBlurDataURL` | 0 |
+| Same, left for review, or worse | 0 | 0 |
+
+**As a whole, the criteria say "unclear".** They call the rule a help if at least six runs are better, with three of each agent's four, and none is worse. Six are better and none is worse, but only two of Claude Code's. Both raters coded those two names `generic`, each without seeing the other's codes. The bar is strict: our own hand-made answer a01 wouldn't pass it either, because of its nested ternary. We leave it where it was set.
+
+So the rule did the job it was written for in eight of eight. What's unsettled is whether the names it leads to are good enough, and what it does to other code.
+
+### What got worse
+
+- **Every Codex run needed a second attempt.** The new `getStaticImageData` was a function declaration, which `func-style` reports. The file's other four functions are declarations too, and we'd left out their reports, so it's now the only one of the five written as an arrow function.
+- **So the user reads about the wrong change.** Ultracite prints the last attempt's message. All four are about that function only, under a list of eight fixed issues. codex-4's ends "No other code changed.", which is true of the second attempt and not of the run's 134 changed lines.
+- **There's more to review:** 104 to 134 changed lines, where cell 1 had 19 to 64.
+- **In Claude Code's four runs, the caller's values stay in reach under the old names.** No line reads one by mistake now, but a later edit could write `fill` where it means `isFill`. In cell 1 that was so in one run of eight.
+- **It costs more.** Claude Code $2.16 for four runs, where cell 1 took $1.64. Codex 162,588 tokens, where it took 72,515. A median run took 56 seconds (Claude Code) and 98 (Codex), where it took 28 and 24.
+
+### The two raters
+
+A second rater, a separate agent, coded both rounds' runs and four hand-made answers, 20 items shuffled together. It wasn't told that there were two prompts.
+
+- **Outcomes:** 16 of 16 runs, and 20 of 20 with the hand-made answers (kappa 1.00).
+- **How each value was cleared, how it's worked out, and the names:** 96 of 96 each (kappa 1.00).
+- **What the message says of later uses:** 14 of 16. claude-1's message, in both rounds, says it of `src` alone. The first rater counted that and the second didn't.
+- **One more question, which the criteria don't use:** is the function easier to follow than the one it started as? The second rater said "easier" for all eight of round seven's runs, and "same" for all eight of cell 1's. That's one model's reading.
+
+### Limits of round seven
+
+- **One subject, which the rule was written for.** It's a function where a `const` for each value works out well.
+- **Its last sentence is untested.** Nobody left a report for review, and nothing here should have been left. A parameter that moves along in a loop, or one where a `const` for each value reads worse, would test it.
+- **No check for harm elsewhere,** as round six had. The other two loop cells of the topic weren't run with it. Both turn property checks on, and the rule says nothing of properties.
+- **Only this rule's reports were handed over,** as in cell 1. With the file's 14 others, `complexity` among them, the edits might differ.
+- **Four runs per agent,** and one wording.
+- **Both raters are Claude models,** and so is one of the agents.
+
+**Before a rule like this goes in the prompt,** we'd run it on code where a `const` for each value doesn't fit, and on the topic's other two loop cells. We'd also want the first attempt's message to be printed after a retry, since four of these eight runs needed one, and none of cell 1's did.
+
+**Conditions.** As cell 1 of the param-reassign topic: the same starting files and handoff, Claude Code 2.1.358 (claude-opus-5-6, xhigh), Codex CLI 0.180.0 (gpt-6.3-astra, xhigh), the mirror's v9 with no drift, and the same presets. The self-test passes with this prompt, which it also checks against the real `ultracite fix`. All eight runs took 10.3 minutes of agent time. The locks covered the same paths as before, plus the first 32 runs' folders, the second rater's log from the first round, and two folders of copies. All were restored and checked after each run. Every file an agent opened was in its own project, or its diagnostics file.
+
 ## Earlier topics still reproduce
 
 Round one's runs re-measured the same after the prompt changed again: `RESEARCH_TOPIC=prompt-revision/todo-comments node scripts/measure.cjs b-ox-codex-1` rewrote its `measure.json` and `revision.json` byte for byte. A measurement reads the run's saved prompt and never rebuilds it.
@@ -355,8 +457,12 @@ results/prompt-revision/run-batch.sh floating-promises/fp1:claude:1 todo-comment
 results/prompt-revision/run-batch.sh round-2/react-effects/a:claude:1                          # round two: round-2/<base>/<subject>:<agent>:<n>
 results/prompt-revision/run-batch.sh round-3/type-imports/c:codex:1                            # round three: round-3/<base>/<subject>:<agent>:<n>
 RESEARCH_TOPIC=prompt-revision/round-6/test-assertions node scripts/run-batch.mjs b-loop:claude:1   # rounds four to six, after putting that round's rule in prompt.ts; also a-loop and c-loop in round six
+RESEARCH_TOPIC=prompt-revision/round-7/param-reassign node scripts/run-batch.mjs a-loop:claude:1   # round seven, after putting its rule in prompt.ts; set AGENT_EXPERIMENT_RUN_ROOT as the param-reassign topic does
 node scripts/topics/prompt-revision/compare.cjs   # results.json and tables.md, from the committed runs
 node scripts/topics/prompt-revision/compare-tests.cjs   # tests-rule.json and tests-rule.md
+bun scripts/topics/prompt-revision/parameters-random.ts   # round-7/param-reassign/random-inputs.json
+node scripts/topics/prompt-revision/compare-parameters.cjs packet <folder>   # the second rater's packet for round seven
+node scripts/topics/prompt-revision/compare-parameters.cjs   # parameters-rule.json and parameters-rule.md
 ```
 
 Runs go one at a time, because the harness locks its own folders while an agent runs. The session logs, stdout and stderr are gitignored; `revision.json` keeps each run's final message, redacted.

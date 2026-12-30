@@ -1,0 +1,23 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 8 issues in 1 file left for Claude Code.
+[?25hFixing src/get-img-props.ts (8 issues) with Claude Code…
+  ✓ src/get-img-props.ts:165:3  no-param-reassign — Assignment to function parameter 'src'.
+  ✓ src/get-img-props.ts:130:7  no-param-reassign — Assignment to function parameter 'sizes'.
+  ✓ src/get-img-props.ts:170:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:174:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:183:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:114:7  no-param-reassign — Assignment to function parameter 'fill'.
+  ✓ src/get-img-props.ts:126:7  no-param-reassign — Assignment to function parameter 'style'.
+  ✓ src/get-img-props.ts:152:5  no-param-reassign — Assignment to function parameter 'blurDataURL'.
+  Claude Code said:
+  I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`; none are left for review. I haven't run the linter, type checker or tests. From reading the code, runtime behaviour should be the same.
+  … out's default only when `sizes` wasn't given, as before.
+  - **`unoptimized` (3, 4, 5):** `isUnoptimized` combines the original conditions. Two of them now have names: `isEmptyOrInlineSrc` and `isSvgServedAsIs`. `isLazy` was turned off in the same `if` block, so it is now a `const` too.
+  - **`fill` (6):** `isFill` is true when `layout` is `"fill"`, and otherwise uses the `fill` prop.
+  - **`style` (7):** `styleWithLayout` merges the layout's styles over the `style` prop.
+  - **`blurDataURL` (8):** `imageBlurDataURL` uses the prop first, then the static import's value. That value is stored in `staticBlurDataURL`, the same way the code already handles `staticSrc` and `blurWidth`.
+  The `if (layout)` block is gone. Its two lookup tables now sit at function level and are only read when `layout` is set.
+│
+└  Fixed 8 of 8 issues with Claude Code.
+

@@ -1,0 +1,154 @@
+{
+  "generated": "2026-12-29",
+  "machine": {
+    "cpu": "Apple M1 Pro",
+    "cores": 10,
+    "node": "v24.14.1",
+    "v8": "13.6.233.17-node.44"
+  },
+  "how": "9 processes for each group, in a random order inside each. A parameter case is warmed up with 4 million calls, then timed over 20 million, five times; a process gives its median. The figures here are the median process, with the lowest and highest.",
+  "busyBefore": "12.2%",
+  "busyAfter": "8%",
+  "parametersNanosecondsPerCall": {
+    "strict, reads arguments[0] after": {
+      "reassigned": {
+        "median": 1.27,
+        "low": 1.252,
+        "high": 1.575
+      },
+      "new const": {
+        "median": 1.273,
+        "low": 1.256,
+        "high": 1.303
+      }
+    },
+    "strict, reads arguments.length": {
+      "reassigned": {
+        "median": 6.045,
+        "low": 5.94,
+        "high": 6.081
+      },
+      "new const": {
+        "median": 6.016,
+        "low": 5.967,
+        "high": 6.056
+      }
+    },
+    "strict, no arguments object": {
+      "new const": {
+        "median": 1.271,
+        "low": 1.248,
+        "high": 1.279
+      },
+      "reassigned": {
+        "median": 1.271,
+        "low": 1.249,
+        "high": 1.274
+      }
+    },
+    "sloppy, reads arguments[0] after": {
+      "reassigned": {
+        "median": 12.829,
+        "low": 12.75,
+        "high": 13.043
+      },
+      "new const": {
+        "median": 12.346,
+        "low": 12.279,
+        "high": 12.445
+      }
+    },
+    "sloppy, no arguments object": {
+      "reassigned": {
+        "median": 1.27,
+        "low": 1.258,
+        "high": 1.311
+      },
+      "new const": {
+        "median": 1.267,
+        "low": 1.249,
+        "high": 1.28
+      }
+    },
+    "sloppy, reads arguments.length": {
+      "reassigned": {
+        "median": 6.038,
+        "low": 5.916,
+        "high": 6.073
+      },
+      "new const": {
+        "median": 6.042,
+        "low": 5.927,
+        "high": 6.071
+      }
+    }
+  },
+  "accumulatorMicroseconds": {
+    "100": {
+      "Object.fromEntries": {
+        "median": 5.728,
+        "low": 5.334,
+        "high": 5.851
+      },
+      "{ ...acc, [k]: v }": {
+        "median": 104.737,
+        "low": 102.793,
+        "high": 116.076
+      },
+      "acc[k] = v": {
+        "median": 2.405,
+        "low": 2.343,
+        "high": 3.673
+      },
+      "for…of into a const": {
+        "median": 2.417,
+        "low": 2.024,
+        "high": 3.795
+      }
+    },
+    "1000": {
+      "acc[k] = v": {
+        "median": 50.639,
+        "low": 39.031,
+        "high": 134.672
+      },
+      "Object.fromEntries": {
+        "median": 101.217,
+        "low": 96.268,
+        "high": 106.602
+      },
+      "for…of into a const": {
+        "median": 121.742,
+        "low": 41.538,
+        "high": 127.423
+      },
+      "{ ...acc, [k]: v }": {
+        "median": 43743.646,
+        "low": 41050.889,
+        "high": 45581.174
+      }
+    },
+    "10000": {
+      "Object.fromEntries": {
+        "median": 1673.875,
+        "low": 1614.044,
+        "high": 1698.043
+      },
+      "for…of into a const": {
+        "median": 1192.575,
+        "low": 1111.874,
+        "high": 1285.207
+      },
+      "acc[k] = v": {
+        "median": 1236.222,
+        "low": 1039.856,
+        "high": 1323.872
+      },
+      "{ ...acc, [k]: v }": {
+        "median": 10707893.25,
+        "low": 10594805.166,
+        "high": 10800941.625
+      }
+    }
+  }
+}

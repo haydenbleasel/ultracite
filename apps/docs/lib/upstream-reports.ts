@@ -271,6 +271,31 @@ export const tracked: TrackedReport[] = [
       "Nothing to change in the preset. Mention the fix in the bump’s changeset.",
   },
   {
+    issue: "biomejs/biome#13935",
+    opened: "2026-12-30",
+    problem:
+      "`noParameterAssign` doesn’t report a destructured parameter that’s given a new value, which is how most React components take their props. ESLint and Oxlint report it.",
+    status: "open",
+    whenItLands:
+      "Nothing to change in the preset. Expect new reports in React components, so say so in the bump’s changeset, and update the sentence about Biome in `blog/param-reassign.mdx`.",
+  },
+  {
+    issue: "biomejs/biome#13936",
+    opened: "2026-12-30",
+    problem:
+      "With its option for property assignments on, `noParameterAssign` reports `p.n = p.n + 1` twice and `p.n = p.n + p.m` three times.",
+    status: "open",
+    whenItLands: "Nothing to change: the presets don’t set the option.",
+  },
+  {
+    issue: "colinhacks/zod#6885",
+    opened: "2026-12-30",
+    problem:
+      "`ctx.addIssue(issue)` writes onto the object it’s given. Reuse the object and the second failure shows the first one’s input. Freeze it and the call throws.",
+    status: "open",
+    whenItLands: "Nothing to change: the CLI doesn’t call `addIssue`.",
+  },
+  {
     issue: "oxc-project/oxc#32582",
     opened: "2026-12-29",
     problem:

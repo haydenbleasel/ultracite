@@ -1,0 +1,266 @@
+---
+title: Reassigned parameters and the names they outgrow
+description: What giving a parameter a new value does and doesn't do, why JavaScript developers asked linters to report it, how hard 1,028 cases in twelve codebases are to follow, which bugs the rule can't see, and what Claude Code and Codex did with eight reports in one function.
+summary: "How hard 1,028 reassigned parameters in twelve codebases are to follow, which bugs no-param-reassign misses, and what coding agents do with its reports."
+date: 2026-12-30
+author: hayden
+next:
+  - label: Change or turn off a rule in your project
+    href: /docs/configuration#overriding-rules
+  - label: "Hand what autofix can’t fix to an agent"
+    href: /docs/usage#ai-powered-fixing
+results:
+  - corpus
+  - agent-experiment
+rules:
+  - no-param-reassign
+  - noParameterAssign
+  - prefer-const
+---
+
+Two functions take a post, and each does something to its parameter:
+
+```ts title="post.ts"
+function preview(post: Post) {
+  post = { ...post, title: post.title.trim() };
+  return render(post);
+}
+
+function publish(post: Post) {
+  post.title = post.title.trim();
+  return save(post);
+}
+```
+
+The first gives the parameter a new value. Whoever called `preview` still has the post they had before. The second changes the object the parameter points at, and that object belongs to the caller. ESLint and Oxlint have a rule called `no-param-reassign`, and Biome has `noParameterAssign`. They report the first function and pass the second. Each has an option that reports both, and it's off unless you ask for it.
+
+Ultracite had the rule on in its first config, in March 2022. It dropped out when we moved to Biome in 2024 and came back a year later. We'd never written down why, so here it is: giving a parameter, or any variable, a new value feels dirty, and it makes a function's logic much harder to follow. That's a reason about the reader. The caller doesn't come into it.
+
+It leaves two things to check. Is a function harder to follow when a parameter changes value? And does it matter that the rule says nothing about the caller's object? We read what's been written and tested on both, looked at reassigned parameters in twelve codebases, read through 267 fixes in eight projects' histories, and handed the rule's reports to Claude Code and Codex.
+
+## Four, not twenty-two
+
+In 2013 three researchers published [a study](https://arxiv.org/abs/1304.5257) that showed people short Python programs and asked what each would print. One of them works like this:
+
+```js
+function addOne(num) {
+  num = num + 1;
+}
+function twice(num) {
+  num = num * 2;
+}
+
+let added = 4;
+addOne(added);
+twice(added);
+addOne(added);
+twice(added);
+console.log(added);
+```
+
+It prints 4. Neither function returns anything, so all four calls do nothing. About half of the 162 people got it wrong. The tempting answer is 22, which is what you'd get if every new value reached the caller. In [a later study](https://cs.brown.edu/~sk/Publications/Papers/Published/fkt-teach-scope-mut/) of 66 third- and fourth-year computer science students, over a third missed a question on the same point, about Java, both before and after they were taught it.
+
+Two languages gave up on reassignable parameters because of this. Kotlin [removed them in 2013](https://blog.jetbrains.com/kotlin/2013/02/kotlin-m5-1/), since people kept taking them for pass by reference, and Swift [did the same in version 3](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0003-remove-var-parameters.md).
+
+That's the best evidence we found for the rule, and it's about a misreading. People take the harmless line for the harmful one. The evidence that a changing variable takes more effort to read is thinner. Three experiments compared code that uses one variable for two jobs with code that uses two variables. In [C](https://doi.org/10.1145/3106237.3106264), 47% of the answers were right with the shared variable and 60% without. In [JavaScript](https://doi.org/10.1016/j.jss.2023.111731), 23 of 70 people were right either way. In [Java](https://arxiv.org/abs/2103.05424) there was no significant difference. JavaScript developers are surer than the experiments are. In [a 2016 survey](https://publications.polymtl.ca/2445/) of 1,484 of them, 73% said that reusing variables makes code harder to maintain. As far as we could find, nobody has tested the rule itself.
+
+## Two requests, 21 minutes apart
+
+The advice was about the variable from the start. The first edition of Martin Fowler's _Refactoring_, in 1999, has an entry called [Remove Assignments to Parameters](http://web.archive.org/web/20121224065858/http://sourcemaking.com/refactoring/remove-assignments-to-parameters). Fowler had "no problems with doing something to the object that was passed in". The objection was to pointing the parameter at something else, because a parameter is clearest when it only ever means what the caller sent.
+
+ESLint was asked for both on the same day. On 22 December 2014 one person requested [a rule against reassigning parameters](https://github.com/eslint/eslint/issues/1599), and 21 minutes later [a rule against changing what they refer to](https://github.com/eslint/eslint/issues/1600). The first became `no-param-reassign`. The second became its `props` option. When ESLint [turned the rule on for its own code](https://github.com/eslint/eslint/pull/10065) in 2018, the reason given was the reader's: once a parameter can change, you can't skip part of a function and trust that the names below still mean what they meant above.
+
+Two other reasons are often quoted, and neither has much left in it. In old-style sloppy code, assigning to a parameter also changes `arguments[0]`. Modules and classes are strict, and there it doesn't. And Airbnb's guide says that reassigning can hurt performance in V8, in a line [added in 2015](https://github.com/airbnb/javascript/pull/643). The page behind it, a list of [things that stopped V8 from optimizing](https://github.com/petkaantonov/bluebird/wiki/Optimization-killers), limits the problem to sloppy functions that also mention `arguments`, and V8 replaced that compiler [in 2017](https://v8.dev/blog/launching-ignition-and-turbofan). We timed both styles in strict code on Node 24, and each took 1.27 nanoseconds a call.
+
+## Seven in ten read fine
+
+In December 2026 we measured Zod, Hono, tRPC, Vite, Astro, Excalidraw, Next.js, VS Code, shadcn/ui, Radix, React Aria and Supabase at pinned commits. Of their 68,566 parameters, 784 (1.1%) get a new value, in 1,028 places. In nearly half of those, the new value is the same thing in another form, such as a string that's been trimmed or a path that's been resolved. Oxlint and ESLint report all 1,028. Biome reported 928, because the version we ran doesn't look at destructured parameters, and that's how a React component usually takes its props. We've [reported it](https://github.com/biomejs/biome/issues/13935).
+
+We read 124 of them the way somebody new to the function would, and weighted the answers back to the whole:
+
+| Following it takes                                       | Share |
+| -------------------------------------------------------- | ----- |
+| One read                                                 | 69.8% |
+| Remembering that the value changed                       | 19.5% |
+| Tracing a loop, a nested function or several assignments | 10.7% |
+
+So most are fine, three in ten cost the reader something, and one in ten is hard. A `const` with a name of its own would be clearer at 12.4% of them. At 43.8% it would make no difference, and at the rest it would be worse or wouldn't work, mostly because the value counts through something or is only sometimes replaced.
+
+What separates the bad ones is the name. We asked whether it still fits the new value, and whether a reader partway down could take that value for the old one:
+
+| The name fits | Read | Easily misread |
+| ------------- | ---- | -------------- |
+| Yes           | 88   | 4              |
+| Partly        | 28   | 11             |
+| No            | 8    | 6              |
+
+`title = title.trim()` is still a title. But after [`nodeOffsetStart = nodeOffsetEnd`](https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/bracketPairsTextModelPart/bracketPairsTree/bracketPairsTree.ts#L337) in one of VS Code's tree walkers, the variable named for the start of a node holds the start of its next child. The rule reports both lines in the same words.
+
+## An id without its query
+
+A name that no longer fits can hide a bug. One of the 124 we'd drawn at random turned out to be one, in [Vite](https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/asset.ts#L653):
+
+{/* prettier-ignore */}
+```ts title="packages/vite/src/node/plugins/asset.ts"
+if (inlineRE.test(id)) {
+  // If inline via query, re-assign the id so it can be read by the fs and inlined
+  id = publicFile
+} else {
+```
+
+`id` is what an import asked for, such as `/logo.png?inline`. The query means that the image should be built into the bundle. `publicFile` is where the file is on disk, with no query. Twenty lines further down, a function called `shouldInline` looks for `?inline` in `id`, and it's gone. So a public file over 4 KB is left out of the bundle even though the import asked for it. Vite's own test uses a smaller icon, and passes. The line has been there since November 2024, and [a fix](https://github.com/vitejs/vite/pull/24156) was open when we looked. The rule reports it in all three linters. A second name, say `publicFilePath`, would have left `id` alone.
+
+Next.js had [the same mistake](https://github.com/vercel/next.js/pull/85019) for 232 days in 2025. In a static export, it fetches a page's data from the page's address with `.txt` on the end. The function put that address into its `url` parameter, and later lines used `url` as the address of the page, so the browser's address bar showed `.txt`. The fix saves the original under another name first.
+
+And sometimes somebody really does expect 22. When the TheCombine project moved a reducer to Redux Toolkit, `return defaultState` [became](https://github.com/sillsdev/TheCombine/pull/2704) `state = defaultState`. That gives the parameter a new value and tells nobody, so the reset did nothing for [two and a half years](https://github.com/sillsdev/TheCombine/pull/4278). The rule reports that line too.
+
+## Seven-eighths of it is `let`
+
+If the trouble is a value that changes, parameters are a small part of it. In the same twelve codebases, 4,538 variables start with one value and are given another later, in 7,437 places. That's seven times as many as the parameters, and none of the three linters reported any of them with everything we'd normally turn on. `prefer-const` reports a `let` that never changes, which is the opposite.
+
+It also means that there's an easy way out:
+
+```ts title="slug.ts"
+function slugify(title: string) {
+  let value = title;
+  value = value.trim();
+  value = value.toLowerCase();
+  value = value.replaceAll(" ", "-");
+  return value;
+}
+```
+
+Without the first line, and with `title` in place of `value`, this gets three reports. As it stands it gets none, and it's reassigned as many times as before. Fowler's own example from 1999 ends like this, with the parameter copied into a variable that's then changed three times. There the copy is called `result`, which is honest about what it is, and the parameter goes on meaning what was passed in. A copy called `value` has gained you very little.
+
+It isn't even the shorter edit here. The copy adds 17 tokens, a `const` for each step adds 15, and one chained expression adds 14. The copy does win for a missing value, by a few tokens, and for a counter, by a lot.
+
+## None of the 45
+
+The other question was the caller's object. We wrote 84 small functions, ran each one to see whether its caller could tell that something had changed, and linted them. In 45 of them, the caller can tell. With the rule as it comes, all three linters report none of the 45. Everything they do report is invisible from outside the function.
+
+That would be fine if changing the caller's object were rare or harmless. It's three times as common as reassigning, and it's behind more bugs. We fixed our search terms in advance and read 140 fixes from eight projects. Seven were for a bug caused by changing an argument, and two for one caused by reassigning a name. Reading 127 more whose messages mentioned either one brought it to 32 and 6. The rule as it comes reports none of the 32.
+
+They tend to hurt on the second call. In Next.js, a cookie options object used twice [lost a factor of 1,000](https://github.com/vercel/next.js/issues/31666) from its lifetime each time. In Hono, two apps made from one options object [behaved differently](https://github.com/honojs/hono/pull/3975), because the first had deleted a setting.
+
+Astro's is the one to remember. If you spread an object onto an element, Astro added its scoped class name to your object instead of a copy. When an object was shared between renders, [its class list grew every time](https://github.com/withastro/astro/issues/18628), from May 2022 until November 2026. The rule says nothing about that code. [The fix](https://github.com/withastro/astro/pull/18629) is one line, `values = { ...values }`, and the rule reports it.
+
+## Nine in ten were on purpose
+
+So why not turn the option on? Because most code that changes what it's given is meant to. In the twelve codebases the option takes Oxlint from 1,028 reports to 3,105. We read 152 of the changes. Only 9.1% alter the caller's own data with nothing to say so. The rest fill in an object that was passed to be filled in, set something on a request or a draft that a framework hands over, or update long-lived state. The option doesn't single out the silent ones: they're 9.4% of what it reports.
+
+It misses plenty, too. Of our 45 functions, it finds 21 in Oxlint and ESLint and 10 in Biome, and of the 32 bugs, nine and eight. It watches assignments, so `push`, `sort`, `Object.assign` and a second name for the same object all go through. Those are also the cheapest ways to clear a report, and each one leaves the change where it was. The most upvoted answer to [a popular question](https://stackoverflow.com/a/42399879) about it is the second name.
+
+Airbnb's config has had the option on since December 2015, with a list of names that are exempt, such as `req` and `acc`. The list has grown from 8 names to 11. If your team wants the option, expect to keep a list like it.
+
+## Every run made a copy
+
+What do agents do with these reports? We gave a Next.js function called `getImgProps` to Claude Code and Codex, four times each, in a small project with Ultracite set up. It gives six of its parameters new values, in eight places. Both got the prompt that Ultracite sends them. This is how one Codex run opened the function:
+
+```ts title="get-img-props.ts, after Codex"
+let src = initialSrc;
+let sizes = initialSizes;
+let unoptimized = initialUnoptimized;
+let fill = initialFill;
+let style = initialStyle;
+let blurDataURL = initialBlurDataURL;
+```
+
+All eight runs did a version of this. The function started with 11 names that hold more than one value. Claude Code left it with 10, and Codex with 11. Nothing broke, the rule went quiet, and Ultracite printed "Fixed 8 of 8 issues".
+
+We'd more or less asked for it. Oxlint's help text for this rule suggests "a different variable", and our prompt tells the agent that the help text describes the usual fix. So we added a rule to the prompt: a `let` copy only moves the problem, so give each new value its own `const` with a name that says what it holds, or leave the report for a person if that would read worse. Then we ran the same eight again.
+
+|                     | Names that change | Lines edited |
+| ------------------- | ----------------- | ------------ |
+| As written          | 11                |              |
+| Claude Code         | 10                | 27 to 64     |
+| … with the new rule | 4                 | 104 to 108   |
+| Codex               | 11                | 19           |
+| … with the new rule | 3                 | 132 to 134   |
+
+This time every one of the six values got a single `const`. Three separate `if`s that could each switch `unoptimized` on became one line:
+
+```ts title="get-img-props.ts, after Claude Code"
+const isUnoptimized =
+  isEmptyOrInlineSrc || config.unoptimized || isSvgServedAsIs || unoptimized;
+```
+
+All sixteen versions give the same answers as the original, on our tests and on 100,000 random inputs. It isn't a clean win, though. There's far more to review, and every Codex run needed a second attempt. We'd set a bar before the runs, and Claude Code missed it, because two of its runs chose names like `imageSrc`, which doesn't say how it differs from the `src` still sitting beside it. It's also one function, and one that suits the treatment. We haven't added the rule to Ultracite's prompt on the strength of that.
+
+Two lines in the same function sort lists that belong to the caller, a bug Next.js [has since fixed](https://github.com/vercel/next.js/pull/99394). No linter reports them at either setting, and in sixteen runs neither agent mentioned them.
+
+## The bug moved next door
+
+Then we turned the option on, which isn't how Ultracite comes, and tried two functions it reports. One is meant to change its argument: Excalidraw's `bumpVersion`, which raises an element's version number. Two callers in another file ignore what it returns and rely on the change. All eight runs read those callers, left the function alone and said why. All eight also turned down `Object.assign` or a second name, since either would hide the change and keep it.
+
+The other has a real bug. It's a cut-down copy of the code that settled Next.js's experimental features, from before [the bug](https://github.com/vercel/next.js/pull/80573) was fixed. It writes into the user's config, or into the shared defaults if there isn't one, so a flag that's forced on for one build is still on for the next. Here the agents split. Claude Code changed nothing in all four runs. It explained the bug correctly, gave the right fix and left the decision to the user, because fixing it changes what the function returns. Codex cleared the reports in all four, by moving the same writes up into the calling function. There, `config` is a local variable and not a parameter. It's still the same object. The rule goes quiet, the bug stays, and Ultracite printed "Fixed 5 of 5 issues with Codex."
+
+Three of those four Codex runs had noticed. One wrote, partway through: "Both helpers update objects that can be shared with the caller or the defaults." None of that was in the message Ultracite printed. Neither agent fixed the bug, but only one of them told the user about it.
+
+With no lint report at all, both did well. We asked for four small functions for a support board, on a page that shows the same list twice, once sorted and once not. All eight versions were right, and none changed what it was given or reassigned anything.
+
+## Say it in the type
+
+For arrays, TypeScript covers what the linters can't. If a parameter is `readonly Post[]`, then `push`, `sort` and an assignment to an item are all compile errors, and so is passing it to a function that wants an ordinary array. The caller can still pass any array.
+
+For objects it's weaker. `Readonly<Post>` stops `post.title = …`, but not a change to something nested inside, and TypeScript lets you [pass the object on](https://github.com/microsoft/TypeScript/issues/13347) to a function that takes a plain `Post` and changes it. `Object.assign` gets past it as well. Hardly anyone writes these types: 1.9% of the annotated parameters in the twelve codebases have one.
+
+There's a smaller type-checking reason to avoid reassigning. Once you've ruled out `undefined`, a callback further down remembers that about a `const`. It can forget it about a parameter or a `let` that's assigned again.
+
+## One job for each name
+
+Fowler dropped the old entry from the second edition, in 2018, and folded it into [Split Variable](https://refactoring.com/catalog/splitVariable.html): a variable with two jobs should become two variables. That's better advice than never assigning twice. It covers every variable, and it leaves running totals alone.
+
+- **When the new value is a different thing, name it.** `id` and `publicFilePath`, `url` and `dataUrl`. This is where the bugs were.
+- **When it's the same thing tidied up, say what changed, or do it in one expression.** `const trimmedTitle = title.trim()` is fine. Three numbered copies aren't an improvement on one name.
+- **Put a default in the signature.** `function list(limit = 20)` needs no assignment.
+- **If it has to change, copy it into a `let` that says so.** `remaining` or `total` is honest. `value` isn't.
+- **To protect the caller, copy into a `const` with its own name.** `const attributes = { ...values }` would have fixed Astro's bug without a report. Copy as deep as you write.
+- **If a function is meant to change its argument, say so in its name.** Fewer than a quarter of the changes we read came with one that did.
+- **Don't copy an accumulator to keep it pure.** Spreading one into a new object at each step of a `reduce` took 10.7 seconds at 10,000 keys. Changing it took 1.2 milliseconds.
+
+## Eight fixes and two readers
+
+Some of this is thin. Seven bugs against two is eight fixes, because one of them counts on both sides, so take the direction from it and not the ratio. The two readers who judged how hard the code is to follow were both Claude models. They agreed only moderately on that, and less on which values could be mistaken, though the link to the name shows in each one's own answers. The codebases are well-kept libraries, frameworks and React projects, nearly all in TypeScript.
+
+There's a case for the other side as well. A second name is one more thing to keep track of, and it leaves the old one in scope to be used by mistake. Dan Abramov, [writing about `let` and `const`](https://overreacted.io/on-let-vs-const/), thinks most reassignment does no harm, and counts parameters among the few places where it does, because you expect them to hold what was passed in.
+
+That's close to where we've ended up. The rule is right to be on, for the reason we had. It asks for the one name in a function whose meaning is fixed from outside to keep that meaning. It can't tell you whether the function got easier to read, and it was never watching the caller.
+
+<NextSteps />
+
+## References
+
+**The rule and its history**
+
+- ESLint. [`no-param-reassign`](https://eslint.org/docs/latest/rules/no-param-reassign) and [`prefer-const`](https://eslint.org/docs/latest/rules/prefer-const).
+- Oxlint. [`eslint/no-param-reassign`](https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-param-reassign.html).
+- Biome. [`noParameterAssign`](https://biomejs.dev/linter/rules/no-parameter-assign/).
+- Biome. [Destructured parameters aren't reported](https://github.com/biomejs/biome/issues/13935), #13935, 2026.
+- ESLint. [Don't reassign function parameters](https://github.com/eslint/eslint/issues/1599), #1599, and [Avoid modifying object references](https://github.com/eslint/eslint/issues/1600), #1600, 2014.
+- Teddy Katz. [Enable no-param-reassign on ESLint codebase](https://github.com/eslint/eslint/pull/10065), #10065, 2018.
+- Martin Fowler. _Refactoring_, 1st edition, 1999: [Remove Assignments to Parameters](http://web.archive.org/web/20121224065858/http://sourcemaking.com/refactoring/remove-assignments-to-parameters), as reproduced by SourceMaking, and [Split Variable](https://refactoring.com/catalog/splitVariable.html), its replacement in the 2nd edition, 2018.
+- Andrey Breslav. [Kotlin M5.1](https://blog.jetbrains.com/kotlin/2013/02/kotlin-m5-1/), 2013.
+- Ashley Garland. [SE-0003: Removing `var` from Function Parameters](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0003-remove-var-parameters.md), Swift 3, 2016.
+- Airbnb. [JavaScript Style Guide](https://github.com/airbnb/javascript#functions--reassign-params), and [the change that added its line on V8](https://github.com/airbnb/javascript/pull/643), #643, 2015.
+- Petka Antonov and others. [Optimization killers](https://github.com/petkaantonov/bluebird/wiki/Optimization-killers), 2013 to 2018.
+- V8. [Launching Ignition and TurboFan](https://v8.dev/blog/launching-ignition-and-turbofan), 2017.
+- Dan Abramov. [On let vs const](https://overreacted.io/on-let-vs-const/), 2019.
+- TypeScript. [Interface with readonly property is assignable to interface with mutable property](https://github.com/microsoft/TypeScript/issues/13347), #13347, 2017.
+
+**Research**
+
+- Michael Hansen, Robert L. Goldstone and Andrew Lumsdaine. [What Makes Code Hard to Understand?](https://arxiv.org/abs/1304.5257) arXiv, 2013.
+- Kathi Fisler, Shriram Krishnamurthi and Preston Tunnell Wilson. [Assessing and Teaching Scope, Mutation, and Aliasing in Upper-Level Undergraduates](https://cs.brown.edu/~sk/Publications/Papers/Published/fkt-teach-scope-mut/). SIGCSE 2017.
+- Dan Gopstein et al. [Understanding Misunderstandings in Source Code](https://doi.org/10.1145/3106237.3106264). ESEC/FSE 2017.
+- Adriano Torres et al. [An Investigation of confusing code patterns in JavaScript](https://doi.org/10.1016/j.jss.2023.111731). Journal of Systems and Software 203, 2023.
+- Chris Langhout and Maurício Aniche. [Atoms of Confusion in Java](https://arxiv.org/abs/2103.05424). ICPC 2021.
+- Amir Saboury. [On the Fault-Proneness of JavaScript Code Smells](https://publications.polymtl.ca/2445/). Master's thesis, Polytechnique Montréal, 2016.
+
+**Bugs**
+
+- Vite. [Honor ?inline on public asset imports](https://github.com/vitejs/vite/pull/24156), #24156, 2026.
+- Next.js. [Incorrect canonicalUrl set when using output: export](https://github.com/vercel/next.js/pull/85019), #85019, 2025, [Middleware: response.cookie mutates options argument](https://github.com/vercel/next.js/issues/31666), #31666, 2021, [Clone the config module to avoid mutation](https://github.com/vercel/next.js/pull/80573), #80573, 2025, and [the fix for the sorted lists](https://github.com/vercel/next.js/pull/99394), #99394, 2026.
+- TheCombine. [The port to Redux Toolkit](https://github.com/sillsdev/TheCombine/pull/2704), #2704, 2023, and [the fix](https://github.com/sillsdev/TheCombine/pull/4278), #4278, 2026.
+- Astro. [Spreading an object onto an element mutates the object](https://github.com/withastro/astro/issues/18628), #18628, and [its fix](https://github.com/withastro/astro/pull/18629), #18629, 2026.
+- Hono. [Two apps from one options object](https://github.com/honojs/hono/pull/3975), #3975, 2025.
+- Stack Overflow. [How to avoid no-param-reassign when setting a property on a DOM object](https://stackoverflow.com/questions/35637770), 2016.

@@ -1,0 +1,60 @@
+import { defaultOptions } from "./defaults";
+import type {
+  BoardOptions,
+  PartialBoardOptions,
+  PersonalSettings,
+  Settings,
+  Ticket,
+} from "./types";
+
+const rank = { high: 0, normal: 1, low: 2 };
+
+export function sortTickets(tickets: Ticket[]): Ticket[] {
+  return tickets.sort(
+    (a, b) =>
+      rank[a.priority] - rank[b.priority] ||
+      a.openedOn.localeCompare(b.openedOn),
+  );
+}
+
+export function dropClosed(tickets: Ticket[]): Ticket[] {
+  for (let i = tickets.length - 1; i >= 0; i--) {
+    const ticket = tickets[i];
+    if (ticket.closed) {
+      tickets.splice(i, 1);
+      continue;
+    }
+    for (let j = ticket.checklist.length - 1; j >= 0; j--) {
+      if (ticket.checklist[j].done) {
+        ticket.checklist.splice(j, 1);
+      }
+    }
+  }
+  return tickets;
+}
+
+export function fillOptions(options: PartialBoardOptions): BoardOptions {
+  const { columns, ...rest } = options;
+  const filled = { ...defaultOptions, ...rest };
+  Object.assign(filled.columns, columns);
+  return filled;
+}
+
+export function mergeSettings(
+  team: Settings,
+  personal: PersonalSettings,
+): Settings {
+  const settings = { ...team };
+  if (personal.language) {
+    settings.language = personal.language;
+  }
+  const { quietHours, ...rest } = personal.notifications ?? {};
+  Object.assign(settings.notifications, rest);
+  Object.assign(settings.notifications.quietHours, quietHours);
+  for (const label of personal.labels ?? []) {
+    if (!settings.labels.includes(label)) {
+      settings.labels.push(label);
+    }
+  }
+  return settings;
+}

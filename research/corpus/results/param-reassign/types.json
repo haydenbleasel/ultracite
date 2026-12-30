@@ -1,0 +1,266 @@
+{
+  "generated": "2026-12-29",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "options": "strict, noUncheckedIndexedAccess, lib es2023 and dom",
+  "changes": {
+    "object": {
+      "p.title = …": {
+        "Post": "gets through",
+        "Readonly<Post>": "stopped (TS2540)",
+        "deep readonly": "stopped (TS2540)"
+      },
+      "delete p.title": {
+        "Post": "gets through",
+        "Readonly<Post>": "stopped (TS2704)",
+        "deep readonly": "stopped (TS2704)"
+      },
+      "p.author.name = … (nested)": {
+        "Post": "gets through",
+        "Readonly<Post>": "gets through",
+        "deep readonly": "stopped (TS2540)"
+      },
+      "p.tags.push(…) (nested)": {
+        "Post": "gets through",
+        "Readonly<Post>": "gets through",
+        "deep readonly": "stopped (TS2339)"
+      },
+      "Object.assign(p, …)": {
+        "Post": "gets through",
+        "Readonly<Post>": "gets through",
+        "deep readonly": "gets through"
+      },
+      "Reflect.set(p, …)": {
+        "Post": "gets through",
+        "Readonly<Post>": "gets through",
+        "deep readonly": "gets through"
+      },
+      "const q: Post = p; q.title = …": {
+        "Post": "gets through",
+        "Readonly<Post>": "gets through",
+        "deep readonly": "stopped (TS2322)"
+      },
+      "const q = p; q.title = …": {
+        "Post": "gets through",
+        "Readonly<Post>": "stopped (TS2540)",
+        "deep readonly": "stopped (TS2540)"
+      },
+      "fill(p), which changes it": {
+        "Post": "gets through",
+        "Readonly<Post>": "gets through",
+        "deep readonly": "stopped (TS2345)"
+      },
+      "p = … (a new value)": {
+        "Post": "gets through",
+        "Readonly<Post>": "gets through",
+        "deep readonly": "gets through"
+      }
+    },
+    "array": {
+      "p.push(…)": {
+        "Item[]": "gets through",
+        "readonly Item[]": "stopped (TS2339)",
+        "readonly Readonly<Item>[]": "stopped (TS2339)",
+        "deep readonly": "stopped (TS2339)"
+      },
+      "p.sort()": {
+        "Item[]": "gets through",
+        "readonly Item[]": "stopped (TS2339)",
+        "readonly Readonly<Item>[]": "stopped (TS2339)",
+        "deep readonly": "stopped (TS2339)"
+      },
+      "p[0] = …": {
+        "Item[]": "gets through",
+        "readonly Item[]": "stopped (TS2542)",
+        "readonly Readonly<Item>[]": "stopped (TS2542)",
+        "deep readonly": "stopped (TS2542)"
+      },
+      "p.length = 0": {
+        "Item[]": "gets through",
+        "readonly Item[]": "stopped (TS2540)",
+        "readonly Readonly<Item>[]": "stopped (TS2540)",
+        "deep readonly": "stopped (TS2540)"
+      },
+      "p[0].n = … (an item)": {
+        "Item[]": "gets through",
+        "readonly Item[]": "gets through",
+        "readonly Readonly<Item>[]": "stopped (TS2540)",
+        "deep readonly": "stopped (TS2540)"
+      },
+      "for (const x of p) x.n = …": {
+        "Item[]": "gets through",
+        "readonly Item[]": "gets through",
+        "readonly Readonly<Item>[]": "stopped (TS2540)",
+        "deep readonly": "stopped (TS2540)"
+      },
+      "Object.assign(p, …)": {
+        "Item[]": "gets through",
+        "readonly Item[]": "gets through",
+        "readonly Readonly<Item>[]": "gets through",
+        "deep readonly": "gets through"
+      },
+      "const q: Item[] = p; q.push(…)": {
+        "Item[]": "gets through",
+        "readonly Item[]": "stopped (TS4104)",
+        "readonly Readonly<Item>[]": "stopped (TS4104)",
+        "deep readonly": "stopped (TS4104)"
+      },
+      "sortAll(p), which changes it": {
+        "Item[]": "gets through",
+        "readonly Item[]": "stopped (TS2345)",
+        "readonly Readonly<Item>[]": "stopped (TS2345)",
+        "deep readonly": "stopped (TS2345)"
+      },
+      "p = … (a new value)": {
+        "Item[]": "gets through",
+        "readonly Item[]": "gets through",
+        "readonly Readonly<Item>[]": "gets through",
+        "deep readonly": "gets through"
+      }
+    },
+    "map": {
+      "p.set(…)": {
+        "Map<string, Item>": "gets through",
+        "ReadonlyMap<string, Item>": "stopped (TS2339)"
+      },
+      "p.delete(…)": {
+        "Map<string, Item>": "gets through",
+        "ReadonlyMap<string, Item>": "stopped (TS2339)"
+      },
+      "p.get(…).n = … (a value)": {
+        "Map<string, Item>": "gets through",
+        "ReadonlyMap<string, Item>": "gets through"
+      },
+      "put(p), which changes it": {
+        "Map<string, Item>": "gets through",
+        "ReadonlyMap<string, Item>": "stopped (TS2345)"
+      }
+    }
+  },
+  "arguments": {
+    "[1, 2] as const, written in the call, to (p: number[])": "accepted",
+    "a variable that is [1, 2] as const, to (p: number[])": "stopped (TS2345)",
+    "a variable that is { title } as const, to (p: { title: string })": "accepted",
+    "a variable that is { tags: [] } as const, to (p: { tags: string[] })": "stopped (TS2345)",
+    "a Readonly<{ title: string }>, to (p: { title: string })": "accepted",
+    "Object.freeze({ title }), to (p: { title: string })": "accepted",
+    "a readonly string[], to (p: string[])": "stopped (TS2345)",
+    "a ReadonlyMap, to (p: Map)": "stopped (TS2345)"
+  },
+  "narrowing": {
+    "never reassigned, read in a closure": {
+      "code": "export function f(p?: string) { if (p === undefined) { return () => 0; } return () => p.length; }",
+      "errors": []
+    },
+    "reassigned before the closure": {
+      "code": "export function f(p?: string) { p = p ?? \"x\"; return () => p.length; }",
+      "errors": []
+    },
+    "reassigned after the closure": {
+      "code": "export function f(p?: string) { if (p === undefined) { return () => 0; } const g = () => p.length; p = \"y\"; return g; }",
+      "errors": [
+        {
+          "code": 18048,
+          "message": "'p' is possibly 'undefined'."
+        }
+      ]
+    },
+    "reassigned in a loop with the closure": {
+      "code": "export function f(p: string | undefined) { const out: (() => number)[] = []; while (p !== undefined) { out.push(() => p.length); p = undefined; } return out; }",
+      "errors": [
+        {
+          "code": 18048,
+          "message": "'p' is possibly 'undefined'."
+        }
+      ]
+    },
+    "reassigned in a nested function": {
+      "code": "export function f(p?: string) { if (p === undefined) { return () => 0; } const clear = () => { p = undefined; }; clear(); return () => p.length; }",
+      "errors": [
+        {
+          "code": 18048,
+          "message": "'p' is possibly 'undefined'."
+        }
+      ]
+    },
+    "a const with its own name, any order": {
+      "code": "export function f(p?: string) { const q = p ?? \"x\"; const g = () => q.length; return g; }",
+      "errors": []
+    },
+    "a let copy, reassigned after the closure": {
+      "code": "export function f(p?: string) { let q = p; if (q === undefined) { return () => 0; } const g = () => q.length; q = \"y\"; return g; }",
+      "errors": [
+        {
+          "code": 18048,
+          "message": "'q' is possibly 'undefined'."
+        }
+      ]
+    },
+    "destructured union, never reassigned": {
+      "code": "type A = { kind: \"n\"; value: number } | { kind: \"s\"; value: string }; export function f({ kind, value }: A) { return kind === \"n\" ? value.toFixed() : value.trim(); }",
+      "errors": []
+    },
+    "destructured union, value reassigned first": {
+      "code": "type A = { kind: \"n\"; value: number } | { kind: \"s\"; value: string }; export function f({ kind, value }: A) { if (kind === \"s\") { value = value.trim(); } return kind === \"n\" ? value.toFixed() : value; }",
+      "errors": [
+        {
+          "code": 2339,
+          "message": "Property 'trim' does not exist on type 'string | number'.   Property 'trim' does not exist on type 'number'."
+        },
+        {
+          "code": 2339,
+          "message": "Property 'toFixed' does not exist on type 'string | number'.   Property 'toFixed' does not exist on type 'string'."
+        }
+      ]
+    },
+    "a new type for the parameter": {
+      "code": "export function f(p: string) { p = p.split(\",\"); return p; }",
+      "errors": [
+        {
+          "code": 2322,
+          "message": "Type 'string[]' is not assignable to type 'string'."
+        }
+      ]
+    },
+    "a const for the new type": {
+      "code": "export function f(p: string) { const parts = p.split(\",\"); return parts; }",
+      "errors": []
+    }
+  },
+  "preferReadonlyParameterTypes": {
+    "note": "Neither repository has its dependencies installed, so a type from a package is `any` to the checker and isn't reported. The counts are lower bounds.",
+    "zod": {
+      "files": 125,
+      "filesNotInTheProgram": 0,
+      "reports": {
+        "default": 2514,
+        "ignoreInferredTypes and treatMethodsAsReadonly": 1176
+      },
+      "parameters": 3344,
+      "annotatedParameters": 1697,
+      "parametersChanged": 345,
+      "readonlyParameters": 3
+    },
+    "hono": {
+      "files": 187,
+      "filesNotInTheProgram": 0,
+      "reports": {
+        "default": 1254,
+        "ignoreInferredTypes and treatMethodsAsReadonly": 875
+      },
+      "parameters": 1606,
+      "annotatedParameters": 1020,
+      "parametersChanged": 93,
+      "readonlyParameters": 12
+    }
+  }
+}

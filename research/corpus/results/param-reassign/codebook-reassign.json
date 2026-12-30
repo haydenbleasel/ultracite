@@ -1,0 +1,56 @@
+{
+  "written": "2026-12-29, before any sampled site was read",
+  "question": "Is a function harder to follow because one of its parameters gets a new value, and does it ever cause harm?",
+  "unit": "One place where a parameter gets a new value. The reader starts at the top of the function and reads down.",
+  "measured": {
+    "timesAssigned": "How many places in the function give this parameter a new value.",
+    "linesToLastUse": "Lines from this assignment to the last place below it that names the parameter.",
+    "conditional": "The assignment is inside an if, a ternary branch, a switch case, a catch, or the right side of && or ||.",
+    "inLoop": "The assignment is inside a loop's body or its head.",
+    "namesBefore, namesAfter": "Times the parameter is named above and below the assignment."
+  },
+  "labels": {
+    "kind": {
+      "default": "fills in a value when none was passed",
+      "conversion": "the same thing in another form: trimmed, parsed, resolved, clamped, wrapped, re-ordered",
+      "cursor": "a position or count that moves as the function works: a loop variable, a tree walk, a number of characters left",
+      "shuffle": "overloaded arguments moved to where they belong",
+      "accumulator": "a result built up in the parameter",
+      "copy": "a copy, with or without changes, so that the original isn't touched",
+      "reset": "emptied, cleared or switched off",
+      "merged": "the parameters are handed to a function, and its results take their names",
+      "other": "a different value from somewhere else"
+    },
+    "original": {
+      "not needed": "nothing after the assignment wants what was passed in",
+      "kept elsewhere": "something does, and the code saved it first or reads it another way",
+      "wrong": "something after the assignment (later code, a closure, an error message) names the parameter and should have had what was passed in"
+    },
+    "nameFits": {
+      "yes": "the name describes the new value as well as it did the old one",
+      "partly": "true in general, but the value is now something narrower or in another form, and the name doesn't say so",
+      "no": "the name now describes something else"
+    },
+    "mistakable": {
+      "no": "wherever the parameter is read below, there's one thing it can hold, or the difference doesn't matter to the line that reads it",
+      "yes": "a reader who starts partway down could take it for the other value and get the line wrong. Two values that differ only by a filled-in default don't count. Being far from the assignment isn't enough by itself; the two values have to mean different things at the line that reads them"
+    },
+    "effort": {
+      "easy": "you read it once",
+      "some care": "you have to keep in mind that it changed, or look back once",
+      "hard": "you have to trace more than one assignment, or a loop, or a nested function, to know what it holds"
+    },
+    "newConst": {
+      "clearer": "a const with its own name would say something the code doesn't say now",
+      "same": "a const would work and tell the reader nothing new",
+      "worse": "a const can't replace it without a second variable, recursion or a reshaped loop, or it leaves two near-identical names in scope of which one is now wrong to use"
+    },
+    "bug": {
+      "none": "",
+      "possible": "a wrong result for an input the types allow, that we can describe",
+      "shown": "a wrong result that we can trace line by line"
+    }
+  },
+  "sample": "Stratified by the kind the inventory's syntax rules gave: shuffle 10 (all), default 14, conversion 26, conversion after a type test 10, cursor 14, accumulator 10, copy 8, reset 10, destructuring 8, other new value 14. 124 in all, drawn at random in each stratum (seed 20261229) and weighted back to the 1,028.",
+  "raters": "One rater reads all of them. A second, who can't see the labels, reads at least 36."
+}

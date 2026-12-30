@@ -1,0 +1,6 @@
+interface Item { n: number }
+interface Post { author: { name: string }; tags: string[]; title: string }
+type Deep<T> = T extends (infer U)[] ? readonly Deep<U>[] : T extends object ? { readonly [K in keyof T]: Deep<T[K]> } : T;
+declare function fill(p: Post): void;
+declare function sortAll(p: Item[]): void;
+declare function put(p: Map<string, Item>): void;

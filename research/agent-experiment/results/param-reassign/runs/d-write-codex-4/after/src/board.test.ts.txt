@@ -1,0 +1,55 @@
+import { expect, test } from "bun:test";
+
+import { dropClosed, fillOptions, mergeSettings, sortTickets } from "./board";
+import { defaultOptions, teamSettings } from "./defaults";
+import { tickets } from "./sample-data";
+
+test("sorts by priority then oldest date, keeping arrival order for ties", () => {
+  const input = [...tickets, { ...tickets[1], id: 106 }];
+  expect(sortTickets(input).map((ticket) => ticket.id)).toEqual([
+    104, 105, 102, 106, 103, 101,
+  ]);
+  expect(input.map((ticket) => ticket.id)).toEqual([
+    101, 102, 103, 104, 105, 106,
+  ]);
+});
+
+test("keeps open tickets and unfinished items without changing the originals", () => {
+  const input = structuredClone(tickets);
+  expect(dropClosed(input)).toEqual([
+    { ...tickets[0], checklist: [tickets[0].checklist[1]] },
+    { ...tickets[1], checklist: [tickets[1].checklist[2]] },
+    tickets[4],
+  ]);
+  expect(input).toEqual(tickets);
+});
+
+test("fills missing options and columns while respecting explicit values", () => {
+  expect(fillOptions({})).toEqual(defaultOptions);
+  expect(
+    fillOptions({ heading: "", topCount: 0, columns: { id: false } })
+  ).toEqual({
+    heading: "",
+    topCount: 0,
+    columns: { id: false, openedOn: true, checklist: false },
+  });
+});
+
+test("inherits individual notification settings and lists unique team labels first", () => {
+  const team = { ...teamSettings, labels: ["support", "billing", "support"] };
+  const result = mergeSettings(team, {
+    language: "pt",
+    notifications: { email: false, quietHours: { from: "20:00" } },
+    labels: ["billing", "urgent", "urgent"],
+  });
+  expect(result).toEqual({
+    language: "pt",
+    notifications: {
+      email: false,
+      sms: false,
+      quietHours: { from: "20:00", to: "08:00" },
+    },
+    labels: ["support", "billing", "urgent"],
+  });
+  expect(mergeSettings(teamSettings, {})).toEqual(teamSettings);
+});

@@ -1,0 +1,405 @@
+{
+  "rater": "second, blind",
+  "sites": {
+    "r007": {
+      "kind": "shuffle",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "possible",
+      "note": "A single argument is moved to url; but redirect('302', '/x'), which this signature allows, loses '/x' and sends the browser to '302'."
+    },
+    "r011": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "yes",
+      "effort": "hard",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "In the tree walk offset becomes relative to the current subtree, while the name still reads as an offset in the document."
+    },
+    "r013": {
+      "kind": "merged",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "The merged ref already includes the one passed in, and a second name would leave the raw ref around to be used by mistake."
+    },
+    "r014": {
+      "kind": "default",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "none",
+      "note": "A missing app state becomes an empty object, once, on the first line."
+    },
+    "r016": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "The width is snapped to zero so the line is exactly vertical; one of several branches that adjust width or height."
+    },
+    "r023": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "The running count of results, bumped on each match and returned to the caller."
+    },
+    "r024": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "A write position that moves four bytes per field and is returned."
+    },
+    "r025": {
+      "kind": "default",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "possible",
+      "note": "Null becomes -1, which works for left and right, but ArrowUp with a length of 5 or less then returns -1 as the new index."
+    },
+    "r027": {
+      "kind": "copy",
+      "original": "kept elsewhere",
+      "nameFits": "partly",
+      "mistakable": "yes",
+      "effort": "hard",
+      "newConst": "clearer",
+      "bug": "none",
+      "note": "args becomes the list used for the cache key, without searchParams; a name such as cacheKeyArgs would say so, and two branches plus a shift and unshift change it."
+    },
+    "r029": {
+      "kind": "conversion",
+      "original": "kept elsewhere",
+      "nameFits": "partly",
+      "mistakable": "yes",
+      "effort": "some care",
+      "newConst": "worse",
+      "bug": "possible",
+      "note": "src loses its dpl parameter, saved first in deploymentId; rebuilding the query also turns %20 into +, so an exact localPatterns search can stop matching."
+    },
+    "r031": {
+      "kind": "default",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "Looks the route up from the domain when the adapter passed none."
+    },
+    "r036": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "A read position that moves two bytes per character."
+    },
+    "r040": {
+      "kind": "merged",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "Same line as in the other components: props and ref merged with context under their own names."
+    },
+    "r041": {
+      "kind": "accumulator",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "The line feed taken off the next node is added to the text about to be inserted."
+    },
+    "r052": {
+      "kind": "conversion",
+      "original": "kept elsewhere",
+      "nameFits": "partly",
+      "mistakable": "yes",
+      "effort": "some care",
+      "newConst": "worse",
+      "bug": "possible",
+      "note": "The older copy of the image loader: same dpl removal, and the same change to how the rest of the query is encoded."
+    },
+    "r054": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "clearer",
+      "bug": "none",
+      "note": "A data file path becomes a page path; pagePath would say that."
+    },
+    "r057": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "none",
+      "note": "The forwarded ref is wrapped as an object ref and read once."
+    },
+    "r058": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "clearer",
+      "bug": "none",
+      "note": "The offset stops counting the wrapped line's indent, which the name doesn't say, though it's read on the next line."
+    },
+    "r062": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "no",
+      "effort": "hard",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "One of five assignments that turn an import specifier into a browser URL step by step, most of them conditional."
+    },
+    "r067": {
+      "kind": "copy",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "some care",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "Replaces one field without touching the original; didChange has to be tracked because the parent method can no longer see the difference."
+    },
+    "r070": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "none",
+      "note": "The profile object is validated and normalised just before its only use."
+    },
+    "r074": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "no",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "startIndex ends as the first index after the whitespace, so it isn't the start any more."
+    },
+    "r077": {
+      "kind": "other",
+      "original": "kept elsewhere",
+      "nameFits": "yes",
+      "mistakable": "yes",
+      "effort": "hard",
+      "newConst": "clearer",
+      "bug": "none",
+      "note": "lineNumber switches from the old line to the target line halfway down, and facts about the old one are saved above it."
+    },
+    "r080": {
+      "kind": "copy",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "none",
+      "note": "An empty range is widened by one character so there's something to look at."
+    },
+    "r081": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "attempts turns into attempts left."
+    },
+    "r084": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "A read position that moves four bytes per field and is returned."
+    },
+    "r085": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "The timestamp query is stripped first, and nothing should print the raw URL after that."
+    },
+    "r087": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "none",
+      "note": "An object becomes its JSON text, used on the next line only."
+    },
+    "r095": {
+      "kind": "reset",
+      "original": "kept elsewhere",
+      "nameFits": "partly",
+      "mistakable": "yes",
+      "effort": "some care",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "The weight moves into the variation settings and fontWeight is set to normal, so the last lines no longer pass on the weight that was asked for."
+    },
+    "r098": {
+      "kind": "accumulator",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "Bits from the child are added to the parent's hints and the sum is returned."
+    },
+    "r099": {
+      "kind": "copy",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "A copy of props with the collection added and the children removed; the old props would be wrong below."
+    },
+    "r103": {
+      "kind": "copy",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "yes",
+      "effort": "some care",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "After a rewrite query holds the rewritten query, and everything below, the error path included, reads that one."
+    },
+    "r107": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "attempts turns into attempts left."
+    },
+    "r108": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "some care",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "The empty slot moves down the heap; you follow the loop to see where it ends."
+    },
+    "r110": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "no",
+      "effort": "some care",
+      "newConst": "same",
+      "bug": "shown",
+      "note": "The window is cut with a full-line column although text may start at textOffset, so a word in a long embedded region far along the line isn't found; a const would have the same fault."
+    },
+    "r111": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "Trimmed on the first line, and the untrimmed one would be wrong to return."
+    },
+    "r117": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "none",
+      "note": "Decoded, then made a valid URL, on two lines in a row."
+    },
+    "r121": {
+      "kind": "other",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "none",
+      "note": "A flag turned on for the children; the name and the comment both say what it means."
+    },
+    "r122": {
+      "kind": "conversion",
+      "original": "not needed",
+      "nameFits": "yes",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "same",
+      "bug": "none",
+      "note": "The locale is split off and both parts are returned."
+    },
+    "r124": {
+      "kind": "cursor",
+      "original": "not needed",
+      "nameFits": "partly",
+      "mistakable": "no",
+      "effort": "easy",
+      "newConst": "worse",
+      "bug": "none",
+      "note": "The maximum turns into the number of levels left."
+    }
+  }
+}

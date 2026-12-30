@@ -1,0 +1,1330 @@
+{
+  "generated": "2026-12-29",
+  "reassign": {
+    "population": 1028,
+    "read": 124,
+    "strata": [
+      {
+        "name": "overload shuffle",
+        "pool": 10,
+        "drawn": 10
+      },
+      {
+        "name": "default",
+        "pool": 85,
+        "drawn": 14
+      },
+      {
+        "name": "conversion",
+        "pool": 433,
+        "drawn": 26
+      },
+      {
+        "name": "conversion after a type test",
+        "pool": 52,
+        "drawn": 10
+      },
+      {
+        "name": "cursor or counter",
+        "pool": 61,
+        "drawn": 14
+      },
+      {
+        "name": "accumulator",
+        "pool": 31,
+        "drawn": 10
+      },
+      {
+        "name": "copy",
+        "pool": 22,
+        "drawn": 8
+      },
+      {
+        "name": "reset",
+        "pool": 43,
+        "drawn": 10
+      },
+      {
+        "name": "destructuring",
+        "pool": 160,
+        "drawn": 8
+      },
+      {
+        "name": "other new value",
+        "pool": 131,
+        "drawn": 14
+      }
+    ],
+    "shares": {
+      "kind": {
+        "default": {
+          "read": 13,
+          "share": 7.7,
+          "about": 79
+        },
+        "conversion": {
+          "read": 44,
+          "share": 45.3,
+          "about": 466
+        },
+        "cursor": {
+          "read": 27,
+          "share": 16.5,
+          "about": 170
+        },
+        "shuffle": {
+          "read": 3,
+          "share": 0.3,
+          "about": 3
+        },
+        "accumulator": {
+          "read": 12,
+          "share": 8.2,
+          "about": 84
+        },
+        "copy": {
+          "read": 8,
+          "share": 2.1,
+          "about": 22
+        },
+        "reset": {
+          "read": 4,
+          "share": 1.7,
+          "about": 17
+        },
+        "merged": {
+          "read": 8,
+          "share": 15.6,
+          "about": 160
+        },
+        "other": {
+          "read": 5,
+          "share": 2.6,
+          "about": 27
+        }
+      },
+      "original": {
+        "not needed": {
+          "read": 116,
+          "share": 95.3,
+          "about": 979
+        },
+        "kept elsewhere": {
+          "read": 7,
+          "share": 3.8,
+          "about": 39
+        },
+        "wrong": {
+          "read": 1,
+          "share": 0.9,
+          "about": 9
+        }
+      },
+      "nameFits": {
+        "yes": {
+          "read": 88,
+          "share": 72.7,
+          "about": 748
+        },
+        "partly": {
+          "read": 28,
+          "share": 24.1,
+          "about": 248
+        },
+        "no": {
+          "read": 8,
+          "share": 3.1,
+          "about": 32
+        }
+      },
+      "mistakable": {
+        "no": {
+          "read": 103,
+          "share": 86.3,
+          "about": 888
+        },
+        "yes": {
+          "read": 21,
+          "share": 13.7,
+          "about": 140
+        }
+      },
+      "effort": {
+        "easy": {
+          "read": 75,
+          "share": 69.8,
+          "about": 717
+        },
+        "some care": {
+          "read": 33,
+          "share": 19.5,
+          "about": 200
+        },
+        "hard": {
+          "read": 16,
+          "share": 10.7,
+          "about": 110
+        }
+      },
+      "newConst": {
+        "clearer": {
+          "read": 15,
+          "share": 12.4,
+          "about": 128
+        },
+        "same": {
+          "read": 53,
+          "share": 43.8,
+          "about": 451
+        },
+        "worse": {
+          "read": 56,
+          "share": 43.8,
+          "about": 450
+        }
+      },
+      "bug": {
+        "none": {
+          "read": 118,
+          "share": 96.2,
+          "about": 989
+        },
+        "possible": {
+          "read": 4,
+          "share": 1.3,
+          "about": 13
+        },
+        "shown": {
+          "read": 2,
+          "share": 2.5,
+          "about": 26
+        }
+      }
+    },
+    "effortByKind": {
+      "cursor": {
+        "some care": {
+          "read": 6,
+          "weight": 45.3
+        },
+        "hard": {
+          "read": 7,
+          "weight": 34.5
+        },
+        "easy": {
+          "read": 14,
+          "weight": 91.2
+        }
+      },
+      "other": {
+        "some care": {
+          "read": 4,
+          "weight": 25.9
+        },
+        "hard": {
+          "read": 1,
+          "weight": 1
+        }
+      },
+      "shuffle": {
+        "easy": {
+          "read": 1,
+          "weight": 1
+        },
+        "some care": {
+          "read": 2,
+          "weight": 2
+        }
+      },
+      "conversion": {
+        "easy": {
+          "read": 28,
+          "weight": 316.7
+        },
+        "some care": {
+          "read": 11,
+          "weight": 89.9
+        },
+        "hard": {
+          "read": 5,
+          "weight": 60.5
+        }
+      },
+      "default": {
+        "easy": {
+          "read": 12,
+          "weight": 73.2
+        },
+        "hard": {
+          "read": 1,
+          "weight": 6.1
+        }
+      },
+      "merged": {
+        "easy": {
+          "read": 8,
+          "weight": 160
+        }
+      },
+      "copy": {
+        "easy": {
+          "read": 3,
+          "weight": 8.3
+        },
+        "some care": {
+          "read": 5,
+          "weight": 13.8
+        }
+      },
+      "accumulator": {
+        "some care": {
+          "read": 3,
+          "weight": 15.6
+        },
+        "easy": {
+          "read": 9,
+          "weight": 68.7
+        }
+      },
+      "reset": {
+        "hard": {
+          "read": 2,
+          "weight": 8.6
+        },
+        "some care": {
+          "read": 2,
+          "weight": 8.6
+        }
+      }
+    },
+    "mistakableByKind": {
+      "cursor": {
+        "no": {
+          "read": 19,
+          "weight": 132.1
+        },
+        "yes": {
+          "read": 8,
+          "weight": 38.9
+        }
+      },
+      "other": {
+        "yes": {
+          "read": 2,
+          "weight": 2
+        },
+        "no": {
+          "read": 3,
+          "weight": 24.9
+        }
+      },
+      "shuffle": {
+        "no": {
+          "read": 3,
+          "weight": 3
+        }
+      },
+      "conversion": {
+        "no": {
+          "read": 35,
+          "weight": 374.3
+        },
+        "yes": {
+          "read": 9,
+          "weight": 92.8
+        }
+      },
+      "default": {
+        "no": {
+          "read": 13,
+          "weight": 79.3
+        }
+      },
+      "merged": {
+        "no": {
+          "read": 8,
+          "weight": 160
+        }
+      },
+      "copy": {
+        "no": {
+          "read": 7,
+          "weight": 19.4
+        },
+        "yes": {
+          "read": 1,
+          "weight": 2.8
+        }
+      },
+      "accumulator": {
+        "no": {
+          "read": 12,
+          "weight": 84.3
+        }
+      },
+      "reset": {
+        "no": {
+          "read": 3,
+          "weight": 12.9
+        },
+        "yes": {
+          "read": 1,
+          "weight": 4.3
+        }
+      }
+    },
+    "effortByNewConst": {
+      "some care": {
+        "worse": {
+          "read": 20,
+          "weight": 111
+        },
+        "clearer": {
+          "read": 6,
+          "weight": 39.4
+        },
+        "same": {
+          "read": 7,
+          "weight": 50.6
+        }
+      },
+      "easy": {
+        "clearer": {
+          "read": 5,
+          "weight": 33.3
+        },
+        "same": {
+          "read": 46,
+          "weight": 401.2
+        },
+        "worse": {
+          "read": 24,
+          "weight": 284.6
+        }
+      },
+      "hard": {
+        "worse": {
+          "read": 12,
+          "weight": 55.4
+        },
+        "clearer": {
+          "read": 4,
+          "weight": 55.3
+        }
+      }
+    },
+    "mistakableByNameFits": {
+      "yes": {
+        "no": {
+          "read": 84,
+          "weight": 712.3
+        },
+        "yes": {
+          "read": 4,
+          "weight": 37.1
+        }
+      },
+      "partly": {
+        "yes": {
+          "read": 11,
+          "weight": 80.8
+        },
+        "no": {
+          "read": 17,
+          "weight": 168
+        }
+      },
+      "no": {
+        "yes": {
+          "read": 6,
+          "weight": 22.8
+        },
+        "no": {
+          "read": 2,
+          "weight": 9.6
+        }
+      }
+    },
+    "measured": {
+      "everyPlace": {
+        "places": 1028,
+        "conditional": 513,
+        "inLoop": 114,
+        "linesToLastUse": {
+          "median": 12,
+          "p90": 89,
+          "max": 3704
+        },
+        "params": 784,
+        "paramsAssignedOnce": 647,
+        "paramsAssignedThreeTimesOrMore": 51,
+        "mostTimes": 9
+      },
+      "easy": {
+        "read": 75,
+        "medianLinesToLastUse": 8,
+        "medianTimesAssigned": 1,
+        "assignedMoreThanOnce": 15,
+        "conditional": 42,
+        "inLoop": 13
+      },
+      "some care": {
+        "read": 33,
+        "medianLinesToLastUse": 14,
+        "medianTimesAssigned": 2,
+        "assignedMoreThanOnce": 17,
+        "conditional": 30,
+        "inLoop": 6
+      },
+      "hard": {
+        "read": 16,
+        "medianLinesToLastUse": 16.5,
+        "medianTimesAssigned": 2,
+        "assignedMoreThanOnce": 12,
+        "conditional": 11,
+        "inLoop": 5
+      }
+    },
+    "wrongResults": [
+      {
+        "id": "r007",
+        "repo": "next.js",
+        "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/api-utils/index.ts#L64",
+        "code": "url = statusOrUrl",
+        "label": "possible",
+        "because": true,
+        "note": "the one-argument form sorted out; redirect('302', '/x') loses '/x', which the public types don't allow"
+      },
+      {
+        "id": "r025",
+        "repo": "excalidraw",
+        "link": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/excalidraw/components/ColorPicker/keyboardNavHandlers.ts#L25",
+        "code": "currentIndex = currentIndex ?? -1",
+        "label": "possible",
+        "because": false,
+        "note": "-1 when nothing is selected; ArrowUp from there in a list of five or fewer gives -1 back"
+      },
+      {
+        "id": "r029",
+        "repo": "next.js",
+        "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/shared/lib/image-loader.ts#L48",
+        "code": "src = src.slice(0, qIndex) + (remaining ? '?' + remaining : '')",
+        "label": "possible",
+        "because": false,
+        "note": "the deployment id taken off the URL, which also writes the rest of the query another way (%20 as +)"
+      },
+      {
+        "id": "r052",
+        "repo": "next.js",
+        "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/client/legacy/image.tsx#L141",
+        "code": "src = src.slice(0, qIndex) + (remaining ? '?' + remaining : '')",
+        "label": "possible",
+        "because": false,
+        "note": "the older copy of r029"
+      },
+      {
+        "id": "r089",
+        "repo": "vite",
+        "link": "https://github.com/vitejs/vite/blob/3b72997d42e7dd2b31898d0e68461e3025e836b6/packages/vite/src/node/plugins/asset.ts#L653",
+        "code": "id = publicFile",
+        "label": "shown",
+        "because": true,
+        "note": "the import id becomes a file path and loses ?inline, which shouldInline looks for 20 lines later"
+      },
+      {
+        "id": "r110",
+        "repo": "vscode",
+        "link": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/core/wordHelper.ts#L115",
+        "code": "text = text.substring(start, column + config.maxLen / 2)",
+        "label": "shown",
+        "because": false,
+        "note": "cut down to the part around the column, but the column counts from the start of the line and the text may not: far into a long embedded region no word is found"
+      }
+    ],
+    "secondRater": {
+      "read": 40,
+      "by": {
+        "kind": {
+          "agree": 37,
+          "kappa": {
+            "agreement": 92.5,
+            "kappa": 0.9,
+            "n": 40
+          },
+          "disagreements": [
+            "r027: conversion / copy",
+            "r062: accumulator / conversion",
+            "r080: conversion / copy"
+          ]
+        },
+        "original": {
+          "agree": 37,
+          "kappa": {
+            "agreement": 92.5,
+            "kappa": 0.63,
+            "n": 40
+          },
+          "disagreements": [
+            "r029: not needed / kept elsewhere",
+            "r052: not needed / kept elsewhere",
+            "r121: kept elsewhere / not needed"
+          ]
+        },
+        "nameFits": {
+          "agree": 30,
+          "kappa": {
+            "agreement": 75,
+            "kappa": 0.44,
+            "n": 40
+          },
+          "disagreements": [
+            "r029: yes / partly",
+            "r052: yes / partly",
+            "r054: yes / partly",
+            "r074: partly / no",
+            "r081: yes / partly",
+            "r087: yes / partly",
+            "r095: no / partly",
+            "r107: yes / partly",
+            "r122: partly / yes",
+            "r124: yes / partly"
+          ]
+        },
+        "mistakable": {
+          "agree": 31,
+          "kappa": {
+            "agreement": 77.5,
+            "kappa": 0.26,
+            "n": 40
+          },
+          "disagreements": [
+            "r029: no / yes",
+            "r052: no / yes",
+            "r058: yes / no",
+            "r062: yes / no",
+            "r074: yes / no",
+            "r077: no / yes",
+            "r080: yes / no",
+            "r103: no / yes",
+            "r121: yes / no"
+          ]
+        },
+        "effort": {
+          "agree": 29,
+          "kappa": {
+            "agreement": 72.5,
+            "kappa": 0.49,
+            "n": 40
+          },
+          "disagreements": [
+            "r007: some care / easy",
+            "r016: some care / easy",
+            "r023: some care / easy",
+            "r031: some care / easy",
+            "r041: some care / easy",
+            "r058: some care / easy",
+            "r067: easy / some care",
+            "r074: some care / easy",
+            "r077: some care / hard",
+            "r080: some care / easy",
+            "r121: some care / easy"
+          ]
+        },
+        "newConst": {
+          "agree": 29,
+          "kappa": {
+            "agreement": 72.5,
+            "kappa": 0.52,
+            "n": 40
+          },
+          "disagreements": [
+            "r029: same / worse",
+            "r031: same / worse",
+            "r041: same / worse",
+            "r052: same / worse",
+            "r054: same / clearer",
+            "r077: worse / clearer",
+            "r080: clearer / same",
+            "r085: same / worse",
+            "r099: same / worse",
+            "r111: same / worse",
+            "r121: clearer / same"
+          ]
+        },
+        "bug": {
+          "agree": 35,
+          "kappa": {
+            "agreement": 87.5,
+            "kappa": 0,
+            "n": 40
+          },
+          "disagreements": [
+            "r007: none / possible",
+            "r025: none / possible",
+            "r029: none / possible",
+            "r052: none / possible",
+            "r110: none / shown"
+          ]
+        }
+      }
+    }
+  },
+  "change": {
+    "population": 3361,
+    "read": 152,
+    "strata": [
+      {
+        "name": "property",
+        "pool": 1521,
+        "drawn": 40
+      },
+      {
+        "name": "nested property",
+        "pool": 465,
+        "drawn": 20
+      },
+      {
+        "name": "array method that adds",
+        "pool": 351,
+        "drawn": 16
+      },
+      {
+        "name": "array method that reorders or removes",
+        "pool": 45,
+        "drawn": 10
+      },
+      {
+        "name": "Map or Set method",
+        "pool": 271,
+        "drawn": 12
+      },
+      {
+        "name": "Object.assign and the like",
+        "pool": 95,
+        "drawn": 10
+      },
+      {
+        "name": "delete or update",
+        "pool": 79,
+        "drawn": 8
+      },
+      {
+        "name": "other built-in",
+        "pool": 95,
+        "drawn": 6
+      },
+      {
+        "name": "alias",
+        "pool": 274,
+        "drawn": 12
+      },
+      {
+        "name": "destructured",
+        "pool": 82,
+        "drawn": 6
+      },
+      {
+        "name": "loop",
+        "pool": 34,
+        "drawn": 4
+      },
+      {
+        "name": "lookup",
+        "pool": 36,
+        "drawn": 4
+      },
+      {
+        "name": "shallow copy",
+        "pool": 13,
+        "drawn": 4
+      }
+    ],
+    "shares": {
+      "purpose": {
+        "output": {
+          "read": 62,
+          "share": 44.2,
+          "about": 1486
+        },
+        "platform": {
+          "read": 35,
+          "share": 23.2,
+          "about": 780
+        },
+        "state": {
+          "read": 24,
+          "share": 17.5,
+          "about": 588
+        },
+        "fresh": {
+          "read": 5,
+          "share": 2.5,
+          "about": 84
+        },
+        "cache": {
+          "read": 6,
+          "share": 3.2,
+          "about": 109
+        },
+        "silent": {
+          "read": 19,
+          "share": 9.1,
+          "about": 305
+        },
+        "other": {
+          "read": 1,
+          "share": 0.3,
+          "about": 9
+        }
+      },
+      "says so": {
+        "name": {
+          "read": 36,
+          "share": 23.3,
+          "about": 783
+        },
+        "comment": {
+          "read": 12,
+          "share": 7.7,
+          "about": 259
+        },
+        "convention": {
+          "read": 62,
+          "share": 46.1,
+          "about": 1549
+        },
+        "no": {
+          "read": 42,
+          "share": 22.9,
+          "about": 770
+        }
+      },
+      "callerCanTell": {
+        "yes": {
+          "read": 144,
+          "share": 96.4,
+          "about": 3241
+        },
+        "no": {
+          "read": 7,
+          "share": 3.3,
+          "about": 111
+        },
+        "unknown": {
+          "read": 1,
+          "share": 0.3,
+          "about": 10
+        }
+      },
+      "harm": {
+        "none": {
+          "read": 145,
+          "share": 97.9,
+          "about": 3291
+        },
+        "possible": {
+          "read": 5,
+          "share": 1.6,
+          "about": 55
+        },
+        "shown": {
+          "read": 2,
+          "share": 0.4,
+          "about": 14
+        }
+      }
+    },
+    "callerCanTellByPurpose": {
+      "output": {
+        "yes": {
+          "read": 62,
+          "weight": 1485.7
+        }
+      },
+      "platform": {
+        "yes": {
+          "read": 35,
+          "weight": 779.6
+        }
+      },
+      "silent": {
+        "yes": {
+          "read": 17,
+          "weight": 290.4
+        },
+        "unknown": {
+          "read": 1,
+          "weight": 9.9
+        },
+        "no": {
+          "read": 1,
+          "weight": 4.5
+        }
+      },
+      "other": {
+        "yes": {
+          "read": 1,
+          "weight": 9.5
+        }
+      },
+      "fresh": {
+        "no": {
+          "read": 5,
+          "weight": 83.5
+        }
+      },
+      "cache": {
+        "yes": {
+          "read": 6,
+          "weight": 109.1
+        }
+      },
+      "state": {
+        "yes": {
+          "read": 23,
+          "weight": 565
+        },
+        "no": {
+          "read": 1,
+          "weight": 22.6
+        }
+      }
+    },
+    "saysSoByPurpose": {
+      "output": {
+        "convention": {
+          "read": 28,
+          "weight": 729
+        },
+        "no": {
+          "read": 9,
+          "weight": 220.6
+        },
+        "name": {
+          "read": 17,
+          "weight": 320.7
+        },
+        "comment": {
+          "read": 8,
+          "weight": 215.2
+        }
+      },
+      "platform": {
+        "convention": {
+          "read": 28,
+          "weight": 631.1
+        },
+        "name": {
+          "read": 5,
+          "weight": 124.1
+        },
+        "comment": {
+          "read": 2,
+          "weight": 24.3
+        }
+      },
+      "silent": {
+        "no": {
+          "read": 19,
+          "weight": 304.7
+        }
+      },
+      "other": {
+        "no": {
+          "read": 1,
+          "weight": 9.5
+        }
+      },
+      "fresh": {
+        "no": {
+          "read": 5,
+          "weight": 83.5
+        }
+      },
+      "cache": {
+        "name": {
+          "read": 4,
+          "weight": 76.3
+        },
+        "no": {
+          "read": 1,
+          "weight": 23.3
+        },
+        "comment": {
+          "read": 1,
+          "weight": 9.5
+        }
+      },
+      "state": {
+        "no": {
+          "read": 7,
+          "weight": 128.1
+        },
+        "convention": {
+          "read": 6,
+          "weight": 188.5
+        },
+        "name": {
+          "read": 10,
+          "weight": 261.3
+        },
+        "comment": {
+          "read": 1,
+          "weight": 9.9
+        }
+      }
+    },
+    "reportedByPurpose": {
+      "oxlint, props": {
+        "output": {
+          "read": 62,
+          "reported": 29,
+          "about": 897,
+          "shareOfReports": 43.5
+        },
+        "platform": {
+          "read": 35,
+          "reported": 17,
+          "about": 518,
+          "shareOfReports": 25.1
+        },
+        "silent": {
+          "read": 19,
+          "reported": 7,
+          "about": 195,
+          "shareOfReports": 9.4
+        },
+        "other": {
+          "read": 1,
+          "reported": 0,
+          "about": 0,
+          "shareOfReports": 0
+        },
+        "fresh": {
+          "read": 5,
+          "reported": 1,
+          "about": 38,
+          "shareOfReports": 1.8
+        },
+        "cache": {
+          "read": 6,
+          "reported": 1,
+          "about": 23,
+          "shareOfReports": 1.1
+        },
+        "state": {
+          "read": 24,
+          "reported": 13,
+          "about": 394,
+          "shareOfReports": 19.1
+        }
+      },
+      "eslint, props": {
+        "output": {
+          "read": 62,
+          "reported": 29,
+          "about": 897,
+          "shareOfReports": 43.5
+        },
+        "platform": {
+          "read": 35,
+          "reported": 17,
+          "about": 518,
+          "shareOfReports": 25.1
+        },
+        "silent": {
+          "read": 19,
+          "reported": 7,
+          "about": 195,
+          "shareOfReports": 9.4
+        },
+        "other": {
+          "read": 1,
+          "reported": 0,
+          "about": 0,
+          "shareOfReports": 0
+        },
+        "fresh": {
+          "read": 5,
+          "reported": 1,
+          "about": 38,
+          "shareOfReports": 1.8
+        },
+        "cache": {
+          "read": 6,
+          "reported": 1,
+          "about": 23,
+          "shareOfReports": 1.1
+        },
+        "state": {
+          "read": 24,
+          "reported": 13,
+          "about": 394,
+          "shareOfReports": 19.1
+        }
+      },
+      "biome, props": {
+        "output": {
+          "read": 62,
+          "reported": 26,
+          "about": 826,
+          "shareOfReports": 44.9
+        },
+        "platform": {
+          "read": 35,
+          "reported": 13,
+          "about": 450,
+          "shareOfReports": 24.5
+        },
+        "silent": {
+          "read": 19,
+          "reported": 5,
+          "about": 175,
+          "shareOfReports": 9.5
+        },
+        "other": {
+          "read": 1,
+          "reported": 0,
+          "about": 0,
+          "shareOfReports": 0
+        },
+        "fresh": {
+          "read": 5,
+          "reported": 1,
+          "about": 38,
+          "shareOfReports": 2.1
+        },
+        "cache": {
+          "read": 6,
+          "reported": 0,
+          "about": 0,
+          "shareOfReports": 0
+        },
+        "state": {
+          "read": 24,
+          "reported": 10,
+          "about": 351,
+          "shareOfReports": 19.1
+        }
+      },
+      "oxlint, props, Airbnb's names": {
+        "output": {
+          "read": 62,
+          "reported": 27,
+          "about": 821,
+          "shareOfReports": 50.2
+        },
+        "platform": {
+          "read": 35,
+          "reported": 7,
+          "about": 166,
+          "shareOfReports": 10.1
+        },
+        "silent": {
+          "read": 19,
+          "reported": 7,
+          "about": 195,
+          "shareOfReports": 11.9
+        },
+        "other": {
+          "read": 1,
+          "reported": 0,
+          "about": 0,
+          "shareOfReports": 0
+        },
+        "fresh": {
+          "read": 5,
+          "reported": 1,
+          "about": 38,
+          "shareOfReports": 2.3
+        },
+        "cache": {
+          "read": 6,
+          "reported": 1,
+          "about": 23,
+          "shareOfReports": 1.4
+        },
+        "state": {
+          "read": 24,
+          "reported": 13,
+          "about": 394,
+          "shareOfReports": 24.1
+        }
+      },
+      "eslint, props, Airbnb's names": {
+        "output": {
+          "read": 62,
+          "reported": 27,
+          "about": 821,
+          "shareOfReports": 50.2
+        },
+        "platform": {
+          "read": 35,
+          "reported": 7,
+          "about": 166,
+          "shareOfReports": 10.1
+        },
+        "silent": {
+          "read": 19,
+          "reported": 7,
+          "about": 195,
+          "shareOfReports": 11.9
+        },
+        "other": {
+          "read": 1,
+          "reported": 0,
+          "about": 0,
+          "shareOfReports": 0
+        },
+        "fresh": {
+          "read": 5,
+          "reported": 1,
+          "about": 38,
+          "shareOfReports": 2.3
+        },
+        "cache": {
+          "read": 6,
+          "reported": 1,
+          "about": 23,
+          "shareOfReports": 1.4
+        },
+        "state": {
+          "read": 24,
+          "reported": 13,
+          "about": 394,
+          "shareOfReports": 24.1
+        }
+      }
+    },
+    "wrongResults": [
+      {
+        "id": "c024",
+        "repo": "astro",
+        "link": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/integrations/hooks.ts#L268",
+        "code": "updatedSettings.watchFiles.push(path instanceof URL ? fileURLToPath(path) : path)",
+        "label": "possible",
+        "because": true,
+        "note": "pushed into an array the settings' shallow copy still shares, so a second run on the same settings would add it twice"
+      },
+      {
+        "id": "c080",
+        "repo": "zod",
+        "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/schemas.ts#L2269",
+        "code": "_issue.continue = false",
+        "label": "possible",
+        "because": true,
+        "note": "the caller's issue object is changed; the line two below also writes the value being checked to it"
+      },
+      {
+        "id": "c131",
+        "repo": "next.js",
+        "link": "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/lib/patch-fetch.ts#L1185",
+        "code": "delete init.cache",
+        "label": "shown",
+        "because": true,
+        "note": "the caller's fetch options lose cache here and next 100 lines later, so a shared options object stops working after its first use"
+      },
+      {
+        "id": "c135",
+        "repo": "vscode",
+        "link": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/cursor/cursorDeleteOperations.ts#L238",
+        "code": "selections.sort((a, b) => Position.compare(a.getStartPosition(), b.getEndPosition()))",
+        "label": "shown",
+        "because": false,
+        "note": "selections sorted, then the commands made from them are matched by index to cursors that weren't"
+      },
+      {
+        "id": "c148",
+        "repo": "astro",
+        "link": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/integrations/hooks.ts#L247",
+        "code": "updatedSettings.scripts.push({ stage, content })",
+        "label": "possible",
+        "because": true,
+        "note": "as c024"
+      },
+      {
+        "id": "c150",
+        "repo": "astro",
+        "link": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/packages/astro/src/integrations/hooks.ts#L271",
+        "code": "updatedSettings.devToolbarApps.push(entrypoint)",
+        "label": "possible",
+        "because": true,
+        "note": "as c024"
+      },
+      {
+        "id": "c151",
+        "repo": "zod",
+        "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/zod/src/v4/classic/schemas.ts#L2272",
+        "code": "_issue.inst ??= inst",
+        "label": "possible",
+        "because": true,
+        "note": "as c080"
+      }
+    ],
+    "secondRater": {
+      "read": 40,
+      "by": {
+        "purpose": {
+          "agree": 35,
+          "kappa": {
+            "agreement": 87.5,
+            "kappa": 0.84,
+            "n": 40
+          },
+          "disagreements": [
+            "c010: state / output",
+            "c019: output / platform",
+            "c053: cache / output",
+            "c098: output / fresh",
+            "c109: state / output"
+          ]
+        },
+        "says so": {
+          "agree": 30,
+          "kappa": {
+            "agreement": 75,
+            "kappa": 0.64,
+            "n": 40
+          },
+          "disagreements": [
+            "c010: name / comment",
+            "c078: convention / name",
+            "c095: convention / name",
+            "c098: no / comment",
+            "c109: no / convention",
+            "c123: name / comment",
+            "c127: comment / name",
+            "c139: name / convention",
+            "c142: convention / name",
+            "c145: no / name"
+          ]
+        },
+        "callerCanTell": {
+          "agree": 38,
+          "kappa": {
+            "agreement": 95,
+            "kappa": 0.48,
+            "n": 40
+          },
+          "disagreements": [
+            "c031: no / yes",
+            "c109: no / yes"
+          ]
+        },
+        "harm": {
+          "agree": 37,
+          "kappa": {
+            "agreement": 92.5,
+            "kappa": 0.38,
+            "n": 40
+          },
+          "disagreements": [
+            "c135: none / shown",
+            "c148: none / possible",
+            "c150: none / possible"
+          ]
+        }
+      }
+    }
+  }
+}

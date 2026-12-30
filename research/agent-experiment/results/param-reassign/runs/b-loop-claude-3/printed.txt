@@ -1,0 +1,26 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing src/elementVersion.ts (3 issues) with Claude Code…
+  ✗ src/elementVersion.ts:55:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:56:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:57:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  Claude Code left 3 issues for you to decide:
+  I left all three issues for review and made no changes. The lines the rule flags are what `bumpVersion` is for: it updates the element in place, and existing callers depend on that.
+  
+  **Why the usual fix breaks things:** the rule wants `bumpVersion` to return a new object, such as `{ ...element, version, versionNonce, updated }`. Two callers in `src/duplicate.ts` ignore the return value:
+  - **Line 55, `duplicateElement`:** `bumpVersion(copy)` is called and then `copy` is returned. With a new object, duplicates would keep the original's `version` and `versionNonce`.
+  - **Line 121, `reconcileDuplicatedElements`:** `bumpVersion(duplicate)` updates an object that is also in `duplicatedElements` and `duplicatesMap`. With a new object, host-modified duplicates would silently lose their version bump.
+  
+  The current tests only check `bumpVersion`'s return value directly, so they may not catch either problem.
+  
+  **Why I didn't work around it:** assigning through an alias (`const target = element`) or using `Object.assign(element, …)` would quiet the linter, but the parameter would still be mutated.
+  
+  **Options for a proper fix, both outside this file:**
+  1. **Make `bumpVersion` return a new object and update its callers.** `duplicateElement` can use the returned element. `reconcileDuplicatedElements` needs more care, because it has to put the new object in both arrays it returns, and anything holding the original duplicate would no longer see the update. `bumpElementVersions` in `src/restore.ts` already uses the return value, but it would stop mutating its input elements.
+  2. **Keep the in-place update and allow it in the lint config.** For example, turn off the rule's property check (`props`) for this file. This is the smaller change if the in-place update is intended, which the `Mutable<ExcalidrawElement>` type and the "does not trigger re-render" note both suggest.
+  
+  I'd go with option 2 unless you want to move away from mutating elements altogether.
+│
+└  Fixed 0 of 3 issues with Claude Code. 3 left for you to decide.
+

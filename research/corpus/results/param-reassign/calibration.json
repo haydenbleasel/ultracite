@@ -1,0 +1,4712 @@
+{
+  "generated": "2026-12-29",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "how": "Reports are the rule's own, on the line that does it. The table leaves out names.ts (Airbnb's exempt names) and components.tsx (React), which repeat forms the others have.",
+  "cases": 84,
+  "counts": {
+    "oxlint": {
+      "default": {
+        "caller can tell, reported": 0,
+        "caller can tell, not reported": 45,
+        "caller can't tell, reported": 22,
+        "caller can't tell, not reported": 17
+      },
+      "props": {
+        "caller can tell, reported": 21,
+        "caller can tell, not reported": 24,
+        "caller can't tell, reported": 25,
+        "caller can't tell, not reported": 14
+      }
+    },
+    "eslint": {
+      "default": {
+        "caller can tell, reported": 0,
+        "caller can tell, not reported": 45,
+        "caller can't tell, reported": 22,
+        "caller can't tell, not reported": 17
+      },
+      "props": {
+        "caller can tell, reported": 21,
+        "caller can tell, not reported": 24,
+        "caller can't tell, reported": 27,
+        "caller can't tell, not reported": 12
+      }
+    },
+    "biome": {
+      "default": {
+        "caller can tell, reported": 0,
+        "caller can tell, not reported": 45,
+        "caller can't tell, reported": 19,
+        "caller can't tell, not reported": 20
+      },
+      "props": {
+        "caller can tell, reported": 10,
+        "caller can tell, not reported": 35,
+        "caller can't tell, reported": 21,
+        "caller can't tell, not reported": 18
+      }
+    }
+  },
+  "table": {
+    "oxlint": {
+      "default": {
+        "callerCanTell": {
+          "notReported": [
+            "property",
+            "computed",
+            "nestedProperty",
+            "propertyIncrement",
+            "propertyNullish",
+            "deleted",
+            "propertyInPattern",
+            "propertyInArrayPattern",
+            "propertyInLoopHead",
+            "castObject",
+            "nonNull",
+            "satisfiesObject",
+            "arrayItem",
+            "arrayLength",
+            "destructuredObject",
+            "restItem",
+            "propertyOnDefault",
+            "propertyLater",
+            "throughGetter",
+            "reducerIntoArgument",
+            "callbackItem",
+            "pushed",
+            "sorted",
+            "reversed",
+            "spliced",
+            "shifted",
+            "filled",
+            "nestedPush",
+            "mapSet",
+            "setAdd",
+            "dateSet",
+            "headersAppend",
+            "objectAssign",
+            "defineProperty",
+            "reflectSet",
+            "frozen",
+            "iteratorUsedUp",
+            "handedOn",
+            "alias",
+            "aliasOfPart",
+            "aliasOfFallback",
+            "loopVariable",
+            "lookedUp",
+            "shallowCopy",
+            "shallowArrayCopy"
+          ],
+          "reported": []
+        },
+        "callerCannotTell": {
+          "notReported": [
+            "redeclared",
+            "letCopy",
+            "localLet",
+            "loopCounter",
+            "catchVariable",
+            "argumentsStrict",
+            "copyThenChange",
+            "copyOverName",
+            "arrayCopyOverName",
+            "deepCopy",
+            "copyAndSort",
+            "restOwnArray",
+            "reducerFreshObject",
+            "keyOnly",
+            "patternDefault",
+            "patternDefaultProperty",
+            "argumentsSloppy"
+          ],
+          "reported": [
+            "plain",
+            "compound",
+            "increment",
+            "nullish",
+            "overDefault",
+            "trimmed",
+            "objectPattern",
+            "arrayPattern",
+            "forOfHead",
+            "forInHead",
+            "destructured",
+            "nestedPattern",
+            "arrayParameter",
+            "restParameter",
+            "fromNested",
+            "castTarget",
+            "arrow",
+            "Reassigning constructor",
+            "Reassigning.method",
+            "Reassigning.value",
+            "generator",
+            "plainSloppy"
+          ]
+        }
+      },
+      "props": {
+        "callerCanTell": {
+          "notReported": [
+            "pushed",
+            "sorted",
+            "reversed",
+            "spliced",
+            "shifted",
+            "filled",
+            "nestedPush",
+            "mapSet",
+            "setAdd",
+            "dateSet",
+            "headersAppend",
+            "objectAssign",
+            "defineProperty",
+            "reflectSet",
+            "frozen",
+            "iteratorUsedUp",
+            "handedOn",
+            "alias",
+            "aliasOfPart",
+            "aliasOfFallback",
+            "loopVariable",
+            "lookedUp",
+            "shallowCopy",
+            "shallowArrayCopy"
+          ],
+          "reported": [
+            "property",
+            "computed",
+            "nestedProperty",
+            "propertyIncrement",
+            "propertyNullish",
+            "deleted",
+            "propertyInPattern",
+            "propertyInArrayPattern",
+            "propertyInLoopHead",
+            "castObject",
+            "nonNull",
+            "satisfiesObject",
+            "arrayItem",
+            "arrayLength",
+            "destructuredObject",
+            "restItem",
+            "propertyOnDefault",
+            "propertyLater",
+            "throughGetter",
+            "reducerIntoArgument",
+            "callbackItem"
+          ]
+        },
+        "callerCannotTell": {
+          "notReported": [
+            "redeclared",
+            "letCopy",
+            "localLet",
+            "loopCounter",
+            "catchVariable",
+            "argumentsStrict",
+            "copyThenChange",
+            "arrayCopyOverName",
+            "deepCopy",
+            "copyAndSort",
+            "keyOnly",
+            "patternDefault",
+            "patternDefaultProperty",
+            "argumentsSloppy"
+          ],
+          "reported": [
+            "plain",
+            "compound",
+            "increment",
+            "nullish",
+            "overDefault",
+            "trimmed",
+            "objectPattern",
+            "arrayPattern",
+            "forOfHead",
+            "forInHead",
+            "destructured",
+            "nestedPattern",
+            "arrayParameter",
+            "restParameter",
+            "fromNested",
+            "castTarget",
+            "arrow",
+            "Reassigning constructor",
+            "Reassigning.method",
+            "Reassigning.value",
+            "generator",
+            "copyOverName",
+            "restOwnArray",
+            "reducerFreshObject",
+            "plainSloppy"
+          ]
+        }
+      }
+    },
+    "eslint": {
+      "default": {
+        "callerCanTell": {
+          "notReported": [
+            "property",
+            "computed",
+            "nestedProperty",
+            "propertyIncrement",
+            "propertyNullish",
+            "deleted",
+            "propertyInPattern",
+            "propertyInArrayPattern",
+            "propertyInLoopHead",
+            "castObject",
+            "nonNull",
+            "satisfiesObject",
+            "arrayItem",
+            "arrayLength",
+            "destructuredObject",
+            "restItem",
+            "propertyOnDefault",
+            "propertyLater",
+            "throughGetter",
+            "reducerIntoArgument",
+            "callbackItem",
+            "pushed",
+            "sorted",
+            "reversed",
+            "spliced",
+            "shifted",
+            "filled",
+            "nestedPush",
+            "mapSet",
+            "setAdd",
+            "dateSet",
+            "headersAppend",
+            "objectAssign",
+            "defineProperty",
+            "reflectSet",
+            "frozen",
+            "iteratorUsedUp",
+            "handedOn",
+            "alias",
+            "aliasOfPart",
+            "aliasOfFallback",
+            "loopVariable",
+            "lookedUp",
+            "shallowCopy",
+            "shallowArrayCopy"
+          ],
+          "reported": []
+        },
+        "callerCannotTell": {
+          "notReported": [
+            "redeclared",
+            "letCopy",
+            "localLet",
+            "loopCounter",
+            "catchVariable",
+            "argumentsStrict",
+            "copyThenChange",
+            "copyOverName",
+            "arrayCopyOverName",
+            "deepCopy",
+            "copyAndSort",
+            "restOwnArray",
+            "reducerFreshObject",
+            "keyOnly",
+            "patternDefault",
+            "patternDefaultProperty",
+            "argumentsSloppy"
+          ],
+          "reported": [
+            "plain",
+            "compound",
+            "increment",
+            "nullish",
+            "overDefault",
+            "trimmed",
+            "objectPattern",
+            "arrayPattern",
+            "forOfHead",
+            "forInHead",
+            "destructured",
+            "nestedPattern",
+            "arrayParameter",
+            "restParameter",
+            "fromNested",
+            "castTarget",
+            "arrow",
+            "Reassigning constructor",
+            "Reassigning.method",
+            "Reassigning.value",
+            "generator",
+            "plainSloppy"
+          ]
+        }
+      },
+      "props": {
+        "callerCanTell": {
+          "notReported": [
+            "pushed",
+            "sorted",
+            "reversed",
+            "spliced",
+            "shifted",
+            "filled",
+            "nestedPush",
+            "mapSet",
+            "setAdd",
+            "dateSet",
+            "headersAppend",
+            "objectAssign",
+            "defineProperty",
+            "reflectSet",
+            "frozen",
+            "iteratorUsedUp",
+            "handedOn",
+            "alias",
+            "aliasOfPart",
+            "aliasOfFallback",
+            "loopVariable",
+            "lookedUp",
+            "shallowCopy",
+            "shallowArrayCopy"
+          ],
+          "reported": [
+            "property",
+            "computed",
+            "nestedProperty",
+            "propertyIncrement",
+            "propertyNullish",
+            "deleted",
+            "propertyInPattern",
+            "propertyInArrayPattern",
+            "propertyInLoopHead",
+            "castObject",
+            "nonNull",
+            "satisfiesObject",
+            "arrayItem",
+            "arrayLength",
+            "destructuredObject",
+            "restItem",
+            "propertyOnDefault",
+            "propertyLater",
+            "throughGetter",
+            "reducerIntoArgument",
+            "callbackItem"
+          ]
+        },
+        "callerCannotTell": {
+          "notReported": [
+            "redeclared",
+            "letCopy",
+            "localLet",
+            "loopCounter",
+            "catchVariable",
+            "argumentsStrict",
+            "copyThenChange",
+            "arrayCopyOverName",
+            "deepCopy",
+            "copyAndSort",
+            "keyOnly",
+            "argumentsSloppy"
+          ],
+          "reported": [
+            "plain",
+            "compound",
+            "increment",
+            "nullish",
+            "overDefault",
+            "trimmed",
+            "objectPattern",
+            "arrayPattern",
+            "forOfHead",
+            "forInHead",
+            "destructured",
+            "nestedPattern",
+            "arrayParameter",
+            "restParameter",
+            "fromNested",
+            "castTarget",
+            "arrow",
+            "Reassigning constructor",
+            "Reassigning.method",
+            "Reassigning.value",
+            "generator",
+            "copyOverName",
+            "restOwnArray",
+            "reducerFreshObject",
+            "patternDefault",
+            "patternDefaultProperty",
+            "plainSloppy"
+          ]
+        }
+      }
+    },
+    "biome": {
+      "default": {
+        "callerCanTell": {
+          "notReported": [
+            "property",
+            "computed",
+            "nestedProperty",
+            "propertyIncrement",
+            "propertyNullish",
+            "deleted",
+            "propertyInPattern",
+            "propertyInArrayPattern",
+            "propertyInLoopHead",
+            "castObject",
+            "nonNull",
+            "satisfiesObject",
+            "arrayItem",
+            "arrayLength",
+            "destructuredObject",
+            "restItem",
+            "propertyOnDefault",
+            "propertyLater",
+            "throughGetter",
+            "reducerIntoArgument",
+            "callbackItem",
+            "pushed",
+            "sorted",
+            "reversed",
+            "spliced",
+            "shifted",
+            "filled",
+            "nestedPush",
+            "mapSet",
+            "setAdd",
+            "dateSet",
+            "headersAppend",
+            "objectAssign",
+            "defineProperty",
+            "reflectSet",
+            "frozen",
+            "iteratorUsedUp",
+            "handedOn",
+            "alias",
+            "aliasOfPart",
+            "aliasOfFallback",
+            "loopVariable",
+            "lookedUp",
+            "shallowCopy",
+            "shallowArrayCopy"
+          ],
+          "reported": []
+        },
+        "callerCannotTell": {
+          "notReported": [
+            "destructured",
+            "nestedPattern",
+            "arrayParameter",
+            "redeclared",
+            "letCopy",
+            "localLet",
+            "loopCounter",
+            "catchVariable",
+            "argumentsStrict",
+            "copyThenChange",
+            "copyOverName",
+            "arrayCopyOverName",
+            "deepCopy",
+            "copyAndSort",
+            "restOwnArray",
+            "reducerFreshObject",
+            "keyOnly",
+            "patternDefault",
+            "patternDefaultProperty",
+            "argumentsSloppy"
+          ],
+          "reported": [
+            "plain",
+            "compound",
+            "increment",
+            "nullish",
+            "overDefault",
+            "trimmed",
+            "objectPattern",
+            "arrayPattern",
+            "forOfHead",
+            "forInHead",
+            "restParameter",
+            "fromNested",
+            "castTarget",
+            "arrow",
+            "Reassigning constructor",
+            "Reassigning.method",
+            "Reassigning.value",
+            "generator",
+            "plainSloppy"
+          ]
+        }
+      },
+      "props": {
+        "callerCanTell": {
+          "notReported": [
+            "propertyIncrement",
+            "deleted",
+            "propertyInPattern",
+            "propertyInArrayPattern",
+            "propertyInLoopHead",
+            "castObject",
+            "nonNull",
+            "satisfiesObject",
+            "destructuredObject",
+            "restItem",
+            "throughGetter",
+            "pushed",
+            "sorted",
+            "reversed",
+            "spliced",
+            "shifted",
+            "filled",
+            "nestedPush",
+            "mapSet",
+            "setAdd",
+            "dateSet",
+            "headersAppend",
+            "objectAssign",
+            "defineProperty",
+            "reflectSet",
+            "frozen",
+            "iteratorUsedUp",
+            "handedOn",
+            "alias",
+            "aliasOfPart",
+            "aliasOfFallback",
+            "loopVariable",
+            "lookedUp",
+            "shallowCopy",
+            "shallowArrayCopy"
+          ],
+          "reported": [
+            "property",
+            "computed",
+            "nestedProperty",
+            "propertyNullish",
+            "arrayItem",
+            "arrayLength",
+            "propertyOnDefault",
+            "propertyLater",
+            "reducerIntoArgument",
+            "callbackItem"
+          ]
+        },
+        "callerCannotTell": {
+          "notReported": [
+            "destructured",
+            "nestedPattern",
+            "arrayParameter",
+            "redeclared",
+            "letCopy",
+            "localLet",
+            "loopCounter",
+            "catchVariable",
+            "argumentsStrict",
+            "copyThenChange",
+            "arrayCopyOverName",
+            "deepCopy",
+            "copyAndSort",
+            "restOwnArray",
+            "keyOnly",
+            "patternDefault",
+            "patternDefaultProperty",
+            "argumentsSloppy"
+          ],
+          "reported": [
+            "plain",
+            "compound",
+            "increment",
+            "nullish",
+            "overDefault",
+            "trimmed",
+            "objectPattern",
+            "arrayPattern",
+            "forOfHead",
+            "forInHead",
+            "restParameter",
+            "fromNested",
+            "castTarget",
+            "arrow",
+            "Reassigning constructor",
+            "Reassigning.method",
+            "Reassigning.value",
+            "generator",
+            "copyOverName",
+            "reducerFreshObject",
+            "plainSloppy"
+          ]
+        }
+      }
+    }
+  },
+  "byKind": {
+    "change, caller can tell": 45,
+    "reassign, caller can't tell": 23,
+    "copy, caller can't tell": 7,
+    "other, caller can't tell": 6,
+    "read, caller can't tell": 3
+  },
+  "list": [
+    {
+      "name": "plain",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 17,
+      "code": "export function plain(p: number) {\n  p = 1;\n  return p;\n}",
+      "at": "p = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "compound",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 22,
+      "code": "export function compound(p: number) {\n  p += 1;\n  return p;\n}",
+      "at": "p += 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "increment",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 27,
+      "code": "export function increment(p: number) {\n  p++;\n  return p;\n}",
+      "at": "p++;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign",
+          "no-plusplus"
+        ],
+        "eslint": [
+          "no-param-reassign",
+          "no-plusplus"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": [
+          "noIncrementDecrement"
+        ]
+      }
+    },
+    {
+      "name": "nullish",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 32,
+      "code": "export function nullish(p?: string) {\n  p ??= \"x\";\n  return p;\n}",
+      "at": "p ??= \"x\";",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "unicorn/prefer-default-parameters"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/prefer-default-parameters"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "overDefault",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 37,
+      "code": "export function overDefault(p = 1) {\n  p = 2;\n  return p;\n}",
+      "at": "p = 2;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "trimmed",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 42,
+      "code": "export function trimmed(p: string) {\n  p = p.trim();\n  return p;\n}",
+      "at": "p = p.trim();",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "objectPattern",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 47,
+      "code": "export function objectPattern(p: number, o: { a: number }) {\n  ({ a: p } = o);\n  return p;\n}",
+      "at": "({ a: p } = o);",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "arrayPattern",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 52,
+      "code": "export function arrayPattern(p: number, o: number[]) {\n  [p] = o;\n  return p;\n}",
+      "at": "[p] = o;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "forOfHead",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 57,
+      "code": "export function forOfHead(p: string, o: string[]) {\n  for (p of o) {\n    console.log(p);\n  }\n  return p;\n}",
+      "at": "for (p of o) {",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "forInHead",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 64,
+      "code": "export function forInHead(p: string, o: object) {\n  for (p in o) {\n    console.log(p);\n  }\n  return p;\n}",
+      "at": "for (p in o) {",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "guard-for-in"
+        ],
+        "eslint": [
+          "func-style",
+          "guard-for-in"
+        ],
+        "biome": [
+          "noForIn",
+          "useGuardForIn"
+        ]
+      }
+    },
+    {
+      "name": "destructured",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 71,
+      "code": "export function destructured({ a }: { a: number }) {\n  a = 2;\n  return a;\n}",
+      "at": "a = 2;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "nestedPattern",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 76,
+      "code": "export function nestedPattern({ nested: { count } }: { nested: { count: number } }) {\n  count = 2;\n  return count;\n}",
+      "at": "count = 2;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "arrayParameter",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 81,
+      "code": "export function arrayParameter([first]: number[]) {\n  first = 2;\n  return first;\n}",
+      "at": "first = 2;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "restParameter",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 86,
+      "code": "export function restParameter(...p: number[]) {\n  p = [];\n  return p;\n}",
+      "at": "p = [];",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "fromNested",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 92,
+      "code": "export function fromNested(p: number) {\n  const set = () => {\n    p = 3;\n  };\n  set();\n  return p;\n}",
+      "at": "p = 3;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "castTarget",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 99,
+      "code": "export function castTarget(p: number) {\n  (p as number) = 1;\n  return p;\n}",
+      "at": "(p as number) = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "arrow",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 104,
+      "code": "export const arrow = (p: number) => {\n  p = 1;\n  return p;\n};",
+      "at": "p = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      }
+    },
+    {
+      "name": "Reassigning constructor",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 111,
+      "code": "  constructor(private readonly q: number) {\n    q = 3;\n    this.seen = q;\n  }",
+      "at": "q = 3;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "no-unused-private-class-members",
+          "typescript/parameter-properties"
+        ],
+        "eslint": [
+          "@typescript-eslint/no-unused-private-class-members",
+          "@typescript-eslint/parameter-properties"
+        ],
+        "biome": [
+          "noParameterProperties",
+          "noUnusedPrivateClassMembers"
+        ]
+      }
+    },
+    {
+      "name": "Reassigning.method",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 115,
+      "code": "  method(p: number) {\n    p = 1;\n    return p;\n  }",
+      "at": "p = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "class-methods-use-this"
+        ],
+        "eslint": [
+          "@typescript-eslint/class-methods-use-this"
+        ],
+        "biome": [
+          "useThisInClassMethods"
+        ]
+      }
+    },
+    {
+      "name": "Reassigning.value",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 119,
+      "code": "  set value(p: number) {\n    p = 2;\n    this.seen = p;\n  }",
+      "at": "p = 2;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "accessor-pairs"
+        ],
+        "eslint": [
+          "@typescript-eslint/member-ordering",
+          "accessor-pairs"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "generator",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 125,
+      "code": "export function* generator(p: number) {\n  p = 1;\n  yield p;\n}",
+      "at": "p = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "redeclared",
+      "file": "cases.ts",
+      "kind": "reassign",
+      "line": 130,
+      "code": "export function redeclared(p: number) {\n  var p = 2;\n  return p;\n}",
+      "at": "var p = 2;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-redeclare",
+          "no-var"
+        ],
+        "eslint": [
+          "@typescript-eslint/no-redeclare",
+          "no-var"
+        ],
+        "biome": [
+          "noRedeclare",
+          "noVar"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": [
+          "noShadow",
+          "noUnusedFunctionParameters"
+        ]
+      }
+    },
+    {
+      "name": "letCopy",
+      "file": "cases.ts",
+      "kind": "other",
+      "line": 138,
+      "code": "export function letCopy(p: string) {\n  let value = p;\n  value = value.trim();\n  return value;\n}",
+      "at": "value = value.trim();",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "localLet",
+      "file": "cases.ts",
+      "kind": "other",
+      "line": 145,
+      "code": "export function localLet(p: number[]) {\n  let total = 0;\n  for (const n of p) {\n    total += n;\n  }\n  return total;\n}",
+      "at": "total += n;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "loopCounter",
+      "file": "cases.ts",
+      "kind": "other",
+      "line": 151,
+      "code": "export function loopCounter(p: number[]) {\n  for (let i = 0; i < p.length; i++) {\n    console.log(p[i]);\n  }\n}",
+      "at": "for (let i = 0; i < p.length; i++) {",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-plusplus"
+        ],
+        "eslint": [
+          "no-plusplus"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "typescript/prefer-for-of"
+        ],
+        "eslint": [
+          "@typescript-eslint/prefer-for-of",
+          "func-style",
+          "unicorn/no-for-loop"
+        ],
+        "biome": [
+          "noIncrementDecrement",
+          "useForOf"
+        ]
+      }
+    },
+    {
+      "name": "catchVariable",
+      "file": "cases.ts",
+      "kind": "other",
+      "line": 160,
+      "code": "export function catchVariable(p: () => void) {\n  try {\n    p();\n  } catch (error) {\n    error = 1;\n    console.log(error);\n  }\n}",
+      "at": "error = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-ex-assign"
+        ],
+        "eslint": [
+          "no-ex-assign"
+        ],
+        "biome": [
+          "noCatchAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "argumentsStrict",
+      "file": "cases.ts",
+      "kind": "other",
+      "line": 166,
+      "code": "export function argumentsStrict(p: number) {\n  arguments[0] = 2;\n  return p;\n}",
+      "at": "arguments[0] = 2;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "prefer-rest-params"
+        ],
+        "eslint": [
+          "prefer-rest-params"
+        ],
+        "biome": [
+          "noArguments"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "property",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 173,
+      "code": "export function property(p: Box) {\n  p.a = 1;\n}",
+      "at": "p.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "computed",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 177,
+      "code": "export function computed(p: Box) {\n  p[\"a\"] = 1;\n}",
+      "at": "p[\"a\"] = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": [
+          "useLiteralKeys"
+        ]
+      }
+    },
+    {
+      "name": "nestedProperty",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 181,
+      "code": "export function nestedProperty(p: { nested: { count: number } }) {\n  p.nested.count = 1;\n}",
+      "at": "p.nested.count = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "propertyIncrement",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 185,
+      "code": "export function propertyIncrement(p: { a: number }) {\n  p.a++;\n}",
+      "at": "p.a++;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-plusplus"
+        ],
+        "eslint": [
+          "no-plusplus"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": [
+          "noIncrementDecrement"
+        ]
+      }
+    },
+    {
+      "name": "propertyNullish",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 189,
+      "code": "export function propertyNullish(p: Box) {\n  p.a ??= 1;\n}",
+      "at": "p.a ??= 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "deleted",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 193,
+      "code": "export function deleted(p: Box) {\n  delete p.a;\n}",
+      "at": "delete p.a;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": [
+          "noDelete"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "propertyInPattern",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 197,
+      "code": "export function propertyInPattern(p: Box, o: { a: number }) {\n  ({ a: p.a } = o);\n}",
+      "at": "({ a: p.a } = o);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/no-unreadable-object-destructuring"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "propertyInArrayPattern",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 201,
+      "code": "export function propertyInArrayPattern(p: Box) {\n  [p.a] = [1];\n}",
+      "at": "[p.a] = [1];",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "unicorn/no-unreadable-array-destructuring"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/no-unreadable-array-destructuring"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "propertyInLoopHead",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 205,
+      "code": "export function propertyInLoopHead(p: Box, o: number[]) {\n  for (p.a of o) {\n    console.log(p.a);\n  }\n}",
+      "at": "for (p.a of o) {",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "castObject",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 211,
+      "code": "export function castObject(p: unknown) {\n  (p as Box).a = 1;\n}",
+      "at": "(p as Box).a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "nonNull",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 215,
+      "code": "export function nonNull(p: Box | null) {\n  p!.a = 1;\n}",
+      "at": "p!.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "typescript/no-non-null-assertion"
+        ],
+        "eslint": [
+          "@typescript-eslint/no-non-null-assertion",
+          "func-style"
+        ],
+        "biome": [
+          "noNonNullAssertion"
+        ]
+      }
+    },
+    {
+      "name": "satisfiesObject",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 219,
+      "code": "export function satisfiesObject(p: Box) {\n  (p satisfies Box).a = 1;\n}",
+      "at": "(p satisfies Box).a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "arrayItem",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 223,
+      "code": "export function arrayItem(p: number[]) {\n  p[0] = 1;\n}",
+      "at": "p[0] = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "arrayLength",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 227,
+      "code": "export function arrayLength(p: number[]) {\n  p.length = 0;\n}",
+      "at": "p.length = 0;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "destructuredObject",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 231,
+      "code": "export function destructuredObject({ nested }: { nested: { count: number } }) {\n  nested.count = 1;\n}",
+      "at": "nested.count = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "restItem",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 235,
+      "code": "export function restItem(...p: Box[]) {\n  p[0].a = 1;\n}",
+      "at": "p[0].a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "propertyOnDefault",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 239,
+      "code": "export function propertyOnDefault(p: Box = {}) {\n  p.a = 1;\n}",
+      "at": "p.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "propertyLater",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 244,
+      "code": "export function propertyLater(p: Box) {\n  return () => {\n    p.a = 1;\n  };\n}",
+      "at": "p.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "throughGetter",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 249,
+      "code": "export function throughGetter(p: { get: () => Box }) {\n  p.get().a = 1;\n}",
+      "at": "p.get().a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "reducerIntoArgument",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 254,
+      "code": "export function reducerIntoArgument(p: string[], seed: Record<string, number>) {\n  return p.reduce((acc, key) => {\n    acc[key] = 1;\n    return acc;\n  }, seed);\n}",
+      "at": "acc[key] = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "unicorn/no-array-reduce"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/no-array-reduce"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "callbackItem",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 261,
+      "code": "export function callbackItem(p: Box[]) {\n  p.forEach((item) => {\n    item.a = 1;\n  });\n}",
+      "at": "item.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "unicorn/no-array-for-each"
+        ],
+        "eslint": [
+          "func-style",
+          "github/array-foreach",
+          "unicorn/no-for-each"
+        ],
+        "biome": [
+          "noForEach"
+        ]
+      }
+    },
+    {
+      "name": "pushed",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 268,
+      "code": "export function pushed(p: number[]) {\n  p.push(1);\n}",
+      "at": "p.push(1);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "sorted",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 272,
+      "code": "export function sorted(p: number[]) {\n  return p.sort((x, y) => x - y);\n}",
+      "at": "return p.sort((x, y) => x - y);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "unicorn/no-array-sort"
+        ],
+        "eslint": [
+          "unicorn/no-array-sort"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "reversed",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 276,
+      "code": "export function reversed(p: number[]) {\n  return p.reverse();\n}",
+      "at": "return p.reverse();",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "unicorn/no-array-reverse"
+        ],
+        "eslint": [
+          "unicorn/no-array-reverse"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "spliced",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 280,
+      "code": "export function spliced(p: number[]) {\n  return p.splice(0, 1);\n}",
+      "at": "return p.splice(0, 1);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/no-unnecessary-splice"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "shifted",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 284,
+      "code": "export function shifted(p: number[]) {\n  return p.shift();\n}",
+      "at": "return p.shift();",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [
+          "unicorn/no-array-front-mutation"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "filled",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 288,
+      "code": "export function filled(p: number[]) {\n  return p.fill(0);\n}",
+      "at": "return p.fill(0);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "nestedPush",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 292,
+      "code": "export function nestedPush(p: { items: number[] }) {\n  p.items.push(1);\n}",
+      "at": "p.items.push(1);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "mapSet",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 296,
+      "code": "export function mapSet(p: Map<string, number>) {\n  p.set(\"a\", 1);\n}",
+      "at": "p.set(\"a\", 1);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "setAdd",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 300,
+      "code": "export function setAdd(p: Set<number>) {\n  p.add(1);\n}",
+      "at": "p.add(1);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "dateSet",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 304,
+      "code": "export function dateSet(p: Date) {\n  p.setFullYear(2000);\n}",
+      "at": "p.setFullYear(2000);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "headersAppend",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 308,
+      "code": "export function headersAppend(p: Headers) {\n  p.append(\"x-a\", \"1\");\n}",
+      "at": "p.append(\"x-a\", \"1\");",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "objectAssign",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 312,
+      "code": "export function objectAssign(p: Box) {\n  Object.assign(p, { a: 1 });\n}",
+      "at": "Object.assign(p, { a: 1 });",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "defineProperty",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 316,
+      "code": "export function defineProperty(p: Box) {\n  Object.defineProperty(p, \"a\", { enumerable: true, value: 1 });\n}",
+      "at": "Object.defineProperty(p, \"a\", { enumerable: true, value: 1 });",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "reflectSet",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 320,
+      "code": "export function reflectSet(p: Box) {\n  Reflect.set(p, \"a\", 1);\n}",
+      "at": "Reflect.set(p, \"a\", 1);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "frozen",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 324,
+      "code": "export function frozen(p: Box) {\n  Object.freeze(p);\n}",
+      "at": "Object.freeze(p);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "iteratorUsedUp",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 328,
+      "code": "export function iteratorUsedUp(p: Iterator<number>) {\n  return p.next().value;\n}",
+      "at": "return p.next().value;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "handedOn",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 332,
+      "code": "export function handedOn(p: Box, change: Setter) {\n  change(p);\n}",
+      "at": "change(p);",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "alias",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 339,
+      "code": "export function alias(p: Box) {\n  const q = p;\n  q.a = 1;\n}",
+      "at": "q.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "aliasOfPart",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 344,
+      "code": "export function aliasOfPart(p: { nested: { count: number } }) {\n  const { nested } = p;\n  nested.count = 1;\n}",
+      "at": "nested.count = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "aliasOfFallback",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 349,
+      "code": "export function aliasOfFallback(p?: Box) {\n  const q = p ?? {};\n  q.a = 1;\n  return q;\n}",
+      "at": "q.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/prefer-default-parameters"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "loopVariable",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 355,
+      "code": "export function loopVariable(p: Box[]) {\n  for (const item of p) {\n    item.a = 1;\n  }\n}",
+      "at": "item.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "lookedUp",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 362,
+      "code": "export function lookedUp(p: Box[]) {\n  const item = p.find((x) => x.a === undefined);\n  if (item) {\n    item.a = 1;\n  }\n}",
+      "at": "item.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "shallowCopy",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 368,
+      "code": "export function shallowCopy(p: { nested: { count: number } }) {\n  const q = { ...p };\n  q.nested.count = 1;\n  return q;\n}",
+      "at": "q.nested.count = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "shallowArrayCopy",
+      "file": "cases.ts",
+      "kind": "change",
+      "line": 374,
+      "code": "export function shallowArrayCopy(p: Box[]) {\n  const q = [...p];\n  q[0].a = 1;\n  return q;\n}",
+      "at": "q[0].a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "copyThenChange",
+      "file": "cases.ts",
+      "kind": "copy",
+      "line": 382,
+      "code": "export function copyThenChange(p: Box) {\n  const q = { ...p };\n  q.a = 1;\n  return q;\n}",
+      "at": "q.a = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "unicorn/no-immediate-mutation"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/no-immediate-mutation"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "copyOverName",
+      "file": "cases.ts",
+      "kind": "copy",
+      "line": 388,
+      "code": "export function copyOverName(p: Box) {\n  p = { ...p };\n  p.a = 1;\n  return p;\n}",
+      "at": "p.a = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "elsewhere": {
+        "oxlint": {
+          "default": [
+            "p = { ...p };"
+          ],
+          "props": [
+            "p = { ...p };"
+          ],
+          "props, Airbnb's names": [
+            "p = { ...p };"
+          ]
+        },
+        "eslint": {
+          "default": [
+            "p = { ...p };"
+          ],
+          "props": [
+            "p = { ...p };"
+          ],
+          "props, Airbnb's names": [
+            "p = { ...p };"
+          ]
+        },
+        "biome": {
+          "default": [
+            "p = { ...p };"
+          ],
+          "props": [
+            "p = { ...p };"
+          ]
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "unicorn/no-immediate-mutation"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/no-immediate-mutation"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "arrayCopyOverName",
+      "file": "cases.ts",
+      "kind": "copy",
+      "line": 394,
+      "code": "export function arrayCopyOverName(p: number[]) {\n  p = [...p];\n  p.push(1);\n  return p;\n}",
+      "at": "p.push(1);",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "elsewhere": {
+        "oxlint": {
+          "default": [
+            "p = [...p];"
+          ],
+          "props": [
+            "p = [...p];"
+          ],
+          "props, Airbnb's names": [
+            "p = [...p];"
+          ]
+        },
+        "eslint": {
+          "default": [
+            "p = [...p];"
+          ],
+          "props": [
+            "p = [...p];"
+          ],
+          "props, Airbnb's names": [
+            "p = [...p];"
+          ]
+        },
+        "biome": {
+          "default": [
+            "p = [...p];"
+          ],
+          "props": [
+            "p = [...p];"
+          ]
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "unicorn/no-immediate-mutation"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/no-immediate-mutation"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "deepCopy",
+      "file": "cases.ts",
+      "kind": "copy",
+      "line": 400,
+      "code": "export function deepCopy(p: { nested: { count: number } }) {\n  const q = structuredClone(p);\n  q.nested.count = 1;\n  return q;\n}",
+      "at": "q.nested.count = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "copyAndSort",
+      "file": "cases.ts",
+      "kind": "copy",
+      "line": 405,
+      "code": "export function copyAndSort(p: number[]) {\n  return p.toSorted((x, y) => x - y);\n}",
+      "at": "return p.toSorted((x, y) => x - y);",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "restOwnArray",
+      "file": "cases.ts",
+      "kind": "copy",
+      "line": 409,
+      "code": "export function restOwnArray(...p: number[]) {\n  p[0] = 1;\n  return p;\n}",
+      "at": "p[0] = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "reducerFreshObject",
+      "file": "cases.ts",
+      "kind": "copy",
+      "line": 415,
+      "code": "export function reducerFreshObject(p: string[]) {\n  return p.reduce<Record<string, number>>((acc, key) => {\n    acc[key] = 1;\n    return acc;\n  }, {});\n}",
+      "at": "acc[key] = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "unicorn/no-array-reduce"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/no-array-reduce"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "keyOnly",
+      "file": "cases.ts",
+      "kind": "read",
+      "line": 424,
+      "code": "export function keyOnly(p: { a: string }) {\n  const seen: Record<string, number> = {};\n  seen[p.a] = 1;\n  return seen;\n}",
+      "at": "seen[p.a] = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "unicorn/no-immediate-mutation"
+        ],
+        "eslint": [
+          "func-style",
+          "unicorn/no-immediate-mutation"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "patternDefault",
+      "file": "cases.ts",
+      "kind": "read",
+      "line": 430,
+      "code": "export function patternDefault(p: number, o: { a?: number }) {\n  let a: number | undefined;\n  ({ a = p } = o);\n  return a;\n}",
+      "at": "({ a = p } = o);",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "prefer-const"
+        ],
+        "eslint": [
+          "prefer-const"
+        ],
+        "biome": [
+          "useConst"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "patternDefaultProperty",
+      "file": "cases.ts",
+      "kind": "read",
+      "line": 436,
+      "code": "export function patternDefaultProperty(p: { a: number }, o: number[]) {\n  let first: number | undefined;\n  [first = p.a] = o;\n  return first;\n}",
+      "at": "[first = p.a] = o;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "prefer-const"
+        ],
+        "eslint": [
+          "prefer-const"
+        ],
+        "biome": [
+          "useConst"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "accumulator",
+      "file": "names.ts",
+      "kind": "change",
+      "line": 4,
+      "code": "export function accumulator(acc: Record<string, number>) {\n  acc.a = 1;\n}",
+      "at": "acc.a = 1;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "event",
+      "file": "names.ts",
+      "kind": "change",
+      "line": 8,
+      "code": "export function event(e: { returnValue: boolean }) {\n  e.returnValue = false;\n}",
+      "at": "e.returnValue = false;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "context",
+      "file": "names.ts",
+      "kind": "change",
+      "line": 12,
+      "code": "export function context(ctx: { user?: string }) {\n  ctx.user = \"a\";\n}",
+      "at": "ctx.user = \"a\";",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "request",
+      "file": "names.ts",
+      "kind": "change",
+      "line": 16,
+      "code": "export function request(req: { user?: string }) {\n  req.user = \"a\";\n}",
+      "at": "req.user = \"a\";",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "response",
+      "file": "names.ts",
+      "kind": "change",
+      "line": 20,
+      "code": "export function response(res: { statusCode: number }) {\n  res.statusCode = 404;\n}",
+      "at": "res.statusCode = 404;",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "reassignedAccumulator",
+      "file": "names.ts",
+      "kind": "reassign",
+      "line": 24,
+      "code": "export function reassignedAccumulator(acc: number) {\n  acc = 1;\n  return acc;\n}",
+      "at": "acc = 1;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": [
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "argumentsSloppy",
+      "file": "sloppy.cjs",
+      "kind": "other",
+      "line": 3,
+      "code": "function argumentsSloppy(p) {\n  arguments[0] = 2;\n  return p;\n}",
+      "at": "arguments[0] = 2;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "prefer-rest-params"
+        ],
+        "eslint": [
+          "prefer-rest-params"
+        ],
+        "biome": [
+          "noArguments"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": [
+          "useStrictMode"
+        ]
+      }
+    },
+    {
+      "name": "plainSloppy",
+      "file": "sloppy.cjs",
+      "kind": "reassign",
+      "line": 7,
+      "code": "function plainSloppy(p) {\n  p = 2;\n  return arguments[0];\n}",
+      "at": "p = 2;",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": true,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign",
+          "prefer-rest-params"
+        ],
+        "eslint": [
+          "no-param-reassign",
+          "prefer-rest-params"
+        ],
+        "biome": [
+          "noArguments",
+          "noParameterAssign"
+        ]
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style",
+          "no-unused-vars"
+        ],
+        "eslint": [
+          "func-style",
+          "no-unused-vars"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "WholeProps",
+      "file": "components.tsx",
+      "kind": "change",
+      "line": 8,
+      "code": "export function WholeProps(props: User) {\n  props.name = \"x\";\n  return <p>{props.name}</p>;\n}",
+      "at": "props.name = \"x\";",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": true
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "react/immutability"
+        ],
+        "eslint": [
+          "react-hooks/immutability"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style",
+          "react/destructuring-assignment"
+        ],
+        "biome": [
+          "noReactPropAssignments"
+        ]
+      }
+    },
+    {
+      "name": "PartOfProps",
+      "file": "components.tsx",
+      "kind": "change",
+      "line": 13,
+      "code": "export function PartOfProps({ user }: { user: User }) {\n  user.name = \"x\";\n  return <p>{user.name}</p>;\n}",
+      "at": "user.name = \"x\";",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": false,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "react/immutability"
+        ],
+        "eslint": [
+          "react-hooks/immutability"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style",
+          "react/prefer-read-only-props"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "ReassignedProp",
+      "file": "components.tsx",
+      "kind": "reassign",
+      "line": 18,
+      "code": "export function ReassignedProp({ name }: User) {\n  name = name.trim();\n  return <p>{name}</p>;\n}",
+      "at": "name = name.trim();",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "eslint": {
+          "default": true,
+          "props": true,
+          "props, Airbnb's names": true
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [
+          "no-param-reassign"
+        ],
+        "eslint": [
+          "no-param-reassign"
+        ],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "PushedProp",
+      "file": "components.tsx",
+      "kind": "change",
+      "line": 23,
+      "code": "export function PushedProp({ names }: { names: string[] }) {\n  names.push(\"x\");\n  return <p>{names.length}</p>;\n}",
+      "at": "names.push(\"x\");",
+      "callerCanTell": true,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style",
+          "react/prefer-read-only-props"
+        ],
+        "biome": []
+      }
+    },
+    {
+      "name": "LetCopyOfProp",
+      "file": "components.tsx",
+      "kind": "other",
+      "line": 29,
+      "code": "export function LetCopyOfProp({ name }: User) {\n  let shown = name;\n  shown = shown.trim();\n  return <p>{shown}</p>;\n}",
+      "at": "shown = shown.trim();",
+      "callerCanTell": false,
+      "reports": {
+        "oxlint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "eslint": {
+          "default": false,
+          "props": false,
+          "props, Airbnb's names": false
+        },
+        "biome": {
+          "default": false,
+          "props": false
+        }
+      },
+      "presets": {
+        "oxlint": [],
+        "eslint": [],
+        "biome": []
+      },
+      "presetsOther": {
+        "oxlint": [
+          "func-style"
+        ],
+        "eslint": [
+          "func-style"
+        ],
+        "biome": []
+      }
+    }
+  ]
+}

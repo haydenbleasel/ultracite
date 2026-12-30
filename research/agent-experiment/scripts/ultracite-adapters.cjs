@@ -179,7 +179,7 @@ const EXPECTED = {
   "diff.ts": "c164c9834c95764158f9511790b1cfbd2f0944023f06c8af609c54391e40f8c9",
 };
 
-// The mirror has two revisions, picked with ULTRACITE_MIRROR (added with the prompt-revision
+// The mirror has revisions, picked with ULTRACITE_MIRROR (added with the prompt-revision
 // topic). "v1", the default, is the agent-fix code as every topic up to func-style ran it, kept
 // unchanged so their committed runs re-measure to the committed numbers. "v2" is the agent-fix
 // code the prompt-revision runs used: the working tree on 2026-11-11, on top of 8eb46ade, not yet
@@ -279,21 +279,43 @@ const EXPECTED = {
 //     the first of its rules.
 // prompt.ts gained a rule about an empty `catch`. It isn't mirrored: a topic's runs import it. v1 to
 // v7 are unchanged: no code path of theirs reads anything v8 adds.
+// "v9" (added with the param-reassign topic, which selects it) is the agent-fix code at 3fdf0b07. The
+// passes run v8's commands with v8's arguments in v8's order. What changed since 6f78b36d:
+//   - index.ts, ae74959f: describeFinalMessage cuts a long final message in the middle. It used to
+//     print the end only (the last 8 lines, up to 800 characters); now the first line goes ahead of it
+//     (up to 500 characters), with "… " where something is missing between the two;
+//   - diff.ts, 2f5bf4ef: when several lines read alike, a report is paired first with the original
+//     from the same place (pairOnSameLine, which only the leftovers used before), then as before;
+//   - linters.ts, 53ef8793, c24d5dd4 and 55fc9750, all about a linter that couldn't do its job: one
+//     that explains itself on stdout, where the report would be, is quoted like one that uses stderr;
+//     Oxlint's report has to start a line, so the braces of a config it quotes aren't taken for it;
+//     Oxlint failing with nothing to report stops the pass ("oxlint couldn't run:"), and so does Biome
+//     failing on nothing but files it couldn't read or write; those files' errors (check, fs/*,
+//     internalError/*) are never handed to an agent. A linter that isn't installed is reported by
+//     run-command.ts readExitCode, which the harness, running the linters by path, has no use for;
+//   - linter-args.ts: a target that isn't on disk reaches Oxlint, which then says so. The topic's
+//     targets exist, so nothing changes for them. toStylelintTargets differs in an `export`;
+//   - sonarjs.ts: reads the configs a config imports (inherited-configs.ts) when it looks for the
+//     plugin. assertAgentDiagnostics is the same.
+// prompt.ts gained a rule about changing what a test asserts (607ed469); a topic's runs import it. v1
+// to v8 are unchanged: no code path of theirs reads anything v9 adds.
 function revision() {
   return process.env.ULTRACITE_MIRROR ?? "v1";
 }
-// v2 to v8 share every change v2 made, except where v3 differs (above).
+// v2 to v9 share every change v2 made, except where v3 differs (above).
 const atLeastV2 = () =>
-  ["v2", "v3", "v4", "v5", "v6", "v7", "v8"].includes(revision());
-// v3 to v8 share every change v3 made.
+  ["v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"].includes(revision());
+// v3 to v9 share every change v3 made.
 const atLeastV3 = () =>
-  ["v3", "v4", "v5", "v6", "v7", "v8"].includes(revision());
-// v4 to v8 share every change v4 made.
-const atLeastV4 = () => ["v4", "v5", "v6", "v7", "v8"].includes(revision());
-// v5 to v8 share every change v5 made (v6 is v5's code with two more slices hashed).
-const atLeastV5 = () => ["v5", "v6", "v7", "v8"].includes(revision());
-// v7 and v8 share every change v7 made.
-const atLeastV7 = () => ["v7", "v8"].includes(revision());
+  ["v3", "v4", "v5", "v6", "v7", "v8", "v9"].includes(revision());
+// v4 to v9 share every change v4 made.
+const atLeastV4 = () =>
+  ["v4", "v5", "v6", "v7", "v8", "v9"].includes(revision());
+// v5 to v9 share every change v5 made (v6 is v5's code with two more slices hashed).
+const atLeastV5 = () => ["v5", "v6", "v7", "v8", "v9"].includes(revision());
+// v7 to v9 share every change v7 made.
+const atLeastV7 = () => ["v7", "v8", "v9"].includes(revision());
+const atLeastV9 = () => revision() === "v9";
 
 const EXPECTED_V2 = {
   ...EXPECTED,
@@ -387,6 +409,25 @@ const EXPECTED_V8 = {
   "sonarjs.ts":
     "5afb333a66ea60b251c375101560f546b57fedd3afb1b3da3c14f7c0d86f4e6a",
 };
+// The slices at 3fdf0b07 (see "v9" above); the rest are v8's.
+const EXPECTED_V9 = {
+  ...EXPECTED_V8,
+  "linters.ts runPiped":
+    "6d4875e7bc980c7ae26576c881733acdf1d69a8aea7fd14c19e09e77942cfdd4",
+  "linters.ts oxlint":
+    "7e364e27e815084fa6126f9477dd69e2f01e12e216bd9b7825805cb4c1d9d91e",
+  "linters.ts biome":
+    "73620a98f99af5fa923c97564799997be658b5f4df979f3f7211df9ab56ae4c1",
+  "linters.ts eslint":
+    "d69a57ab3bb028a8ce802964027e1ece052b930e4c7267915945c74022182a6d",
+  "linter-args.ts toStylelintTargets":
+    "d5ebe2ca2f85a73c55964fd76317761b0e1cab44d7fc8d614889d90a431d9009",
+  "index.ts fixFileGroup":
+    "f03909864e13f00bfe48978302c99825a3f6d0b7d8e8c8b886e3c9d8d2b588a1",
+  "diff.ts": "824963e137df874794a1a2e686ea5fe2ec76889a84716ca6136c8e43847823d7",
+  "sonarjs.ts":
+    "8a12ef0593b68919abfeeecfe4431dded5666c4135f4ee964809550eb7f78c61",
+};
 const EXPECTED_BY_REVISION = {
   v2: EXPECTED_V2,
   v3: EXPECTED_V3,
@@ -395,6 +436,7 @@ const EXPECTED_BY_REVISION = {
   v6: EXPECTED_V6,
   v7: EXPECTED_V7,
   v8: EXPECTED_V8,
+  v9: EXPECTED_V9,
 };
 const expectedHashes = () => EXPECTED_BY_REVISION[revision()] ?? EXPECTED;
 
@@ -496,13 +538,18 @@ const runPiped = (label, bin, args, cwd) =>
   runPipedCommand(label, bin, args, cwd).stdout;
 
 const STDERR_TAIL_LENGTH = 500;
-// `stderr` is read from v7 on: a linter that rejects its config or a flag explains it there.
+const REPORT_START_RE = /^\s*[{[]/u;
+// `stderr` is read from v7 on: a linter that rejects its config or a flag explains it there. From v9
+// on, so is a stdout that isn't a report.
 function parseJsonOutput(label, stdout, stderr = "") {
   try {
     return JSON.parse(stdout);
   } catch {
-    if (atLeastV7() && stderr.trim()) {
-      throw new Error(`${label} couldn't run:\n\n${stderr.trim()}`);
+    const reason =
+      stderr.trim() ||
+      (atLeastV9() && !REPORT_START_RE.test(stdout) ? stdout.trim() : "");
+    if (atLeastV7() && reason) {
+      throw new Error(`${label} couldn't run:\n\n${reason}`);
     }
     throw new Error(
       `Failed to parse JSON output from ${label}: ${stdout.slice(0, STDERR_TAIL_LENGTH) || "(empty output)"}`
@@ -530,7 +577,7 @@ const isOxlintFatal = (diagnostic) =>
 // linters.ts stripOxlintNotice: with nothing to lint, Oxlint prints "No files found to lint…" on
 // stdout ahead of its JSON report.
 function stripOxlintNotice(stdout) {
-  const start = stdout.indexOf("{");
+  const start = atLeastV9() ? stdout.search(/^\{/mu) : stdout.indexOf("{");
   return start > 0 ? stdout.slice(start) : stdout;
 }
 
@@ -584,8 +631,10 @@ function jsPluginRuleDocs(ruleName) {
   };
 }
 
-function parseOxlintDiagnostics(stdout, stderr = "") {
-  const parsed = parseJsonOutput("oxlint", stripOxlintNotice(stdout), stderr);
+// `status` is read from v9 on: Oxlint failing with nothing to report couldn't run.
+function parseOxlintDiagnostics(stdout, stderr = "", status = 0) {
+  const report = stripOxlintNotice(stdout);
+  const parsed = parseJsonOutput("oxlint", report, stderr);
   const diagnostics = [];
   for (const diagnostic of parsed.diagnostics ?? []) {
     if (!diagnostic.filename) {
@@ -609,6 +658,13 @@ function parseOxlintDiagnostics(stdout, stderr = "") {
       severity: diagnostic.severity ?? "error",
       url: diagnostic.url ?? docs.url,
     });
+  }
+  if (atLeastV9() && diagnostics.length === 0 && status !== 0) {
+    const notice = stdout.slice(0, stdout.length - report.length);
+    const output = `${stderr}\n${notice}`.trim();
+    throw new Error(
+      `oxlint couldn't run:\n\n${output || `It exited with code ${status}.`}`
+    );
   }
   return diagnostics;
 }
@@ -665,7 +721,11 @@ function oxlintPassV7({ cwd, files, config, fmtConfig, passthrough }) {
   if (lint(fixFlags).status !== 0) lint(fixFlags);
   const formatted = formatWithOxfmt({ cwd, files, fmtConfig });
   const run = lint([...withoutOxlintReporter(lintFlags), "-f", "json"]);
-  const diagnostics = parseOxlintDiagnostics(run.stdout, run.stderr);
+  const diagnostics = parseOxlintDiagnostics(
+    run.stdout,
+    run.stderr,
+    run.status
+  );
   checkFormatter("oxfmt", formatted, diagnostics);
   return { diagnostics, stdout: run.stdout };
 }
@@ -792,12 +852,25 @@ function explainBiomeRule(category) {
   return help;
 }
 
-function parseBiomeDiagnostics(stdout, stderr = "") {
+// linters.ts isBiomeFileError (v9): what Biome couldn't process, not code to fix.
+const isBiomeFileError = (category) =>
+  category === "check" ||
+  category.startsWith("fs/") ||
+  category.startsWith("internalError/");
+// `status` is read from v9 on: Biome failing on nothing but such files couldn't run.
+function parseBiomeDiagnostics(stdout, stderr = "", status = 0) {
   const parsed = parseJsonOutput("biome", stdout, stderr);
   const diagnostics = [];
+  const fileErrors = [];
   for (const diagnostic of parsed.diagnostics ?? []) {
     const file = biomeDiagnosticFile(diagnostic);
     const category = diagnostic.category ?? "biome";
+    if (atLeastV9() && isBiomeFileError(category)) {
+      fileErrors.push(
+        [file, diagnostic.message].filter(Boolean).join(": ") || category
+      );
+      continue;
+    }
     // An internal error (internalError/io for a file Biome can't write) isn't a lint issue.
     if (!file || category.startsWith("internalError/")) {
       continue;
@@ -815,6 +888,9 @@ function parseBiomeDiagnostics(stdout, stderr = "") {
       url: biomeRuleUrl(category),
     });
   }
+  if (diagnostics.length === 0 && status !== 0 && fileErrors.length > 0) {
+    throw new Error(`biome couldn't run:\n\n${fileErrors.join("\n")}`);
+  }
   return diagnostics;
 }
 
@@ -827,7 +903,7 @@ function parseBiomeDiagnostics(stdout, stderr = "") {
  * findUnresolvableBiomeConfig check has nothing to check here.
  */
 function biomePass({ cwd, files = [], configDir = null, passthrough = [] }) {
-  const { stdout, stderr } = runPipedCommand(
+  const { status, stdout, stderr } = runPipedCommand(
     "biome",
     biomeBin,
     [
@@ -849,7 +925,10 @@ function biomePass({ cwd, files = [], configDir = null, passthrough = [] }) {
     ],
     cwd
   );
-  return { diagnostics: parseBiomeDiagnostics(stdout, stderr), stdout };
+  return {
+    diagnostics: parseBiomeDiagnostics(stdout, stderr, status),
+    stdout,
+  };
 }
 
 // ---------------------------------------------------------------- ESLint (linters.ts, linter-args.ts)
@@ -1481,14 +1560,15 @@ function placeOriginals(originals, reports) {
   });
 }
 function pairGroupV3(originals, fresh) {
-  const pairs = new Map();
-  const matched = new Set();
+  // v9 (2f5bf4ef): lines that read alike are told apart by their place first.
+  const pairs = atLeastV9() ? pairOnSameLine(originals, fresh) : new Map();
+  const matched = new Set(pairs.values());
   const pair = (report, original) => {
     pairs.set(report, original);
     matched.add(original);
   };
   for (const report of fresh) {
-    const text = sourceLineV3(report);
+    const text = pairs.has(report) ? undefined : sourceLineV3(report);
     const match =
       text === undefined
         ? undefined
@@ -1647,7 +1727,23 @@ function describeLeftForReview(agentLabel, { explanation, issues }) {
 // index.ts (v2) describeFinalMessage: the end of the last attempt's final message.
 const AGENT_MESSAGE_MAX_LINES = 8;
 const AGENT_MESSAGE_MAX_LENGTH = 800;
+const AGENT_MESSAGE_MAX_OPENING_LENGTH = 500;
+/** index.ts (v9, ae74959f): the first line and the end, cut in between when that leaves anything out. */
+function describeFinalMessageV9(agentLabel, message) {
+  const lines = message.split("\n").filter((line) => line.trim().length > 0);
+  const text = lines.join("\n");
+  const end = lines
+    .slice(-AGENT_MESSAGE_MAX_LINES)
+    .join("\n")
+    .slice(-AGENT_MESSAGE_MAX_LENGTH);
+  const [firstLine = ""] = text.slice(0, -end.length).split("\n");
+  const opening = firstLine.slice(0, AGENT_MESSAGE_MAX_OPENING_LENGTH);
+  if (`${opening}${end}` === text || `${opening}\n${end}` === text)
+    return `${agentLabel} said:\n${text}`;
+  return `${agentLabel} said:\n${opening}\n… ${end.trimStart()}`;
+}
 function describeFinalMessage(agentLabel, message) {
+  if (atLeastV9()) return describeFinalMessageV9(agentLabel, message);
   const lines = message.split("\n").filter((line) => line.trim().length > 0);
   const kept = lines.slice(-AGENT_MESSAGE_MAX_LINES).join("\n");
   const capped = kept.slice(-AGENT_MESSAGE_MAX_LENGTH).trimStart();

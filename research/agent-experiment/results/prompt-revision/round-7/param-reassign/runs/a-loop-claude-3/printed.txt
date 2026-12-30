@@ -1,0 +1,25 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 8 issues in 1 file left for Claude Code.
+[?25hFixing src/get-img-props.ts (8 issues) with Claude Code…
+  ✓ src/get-img-props.ts:165:3  no-param-reassign — Assignment to function parameter 'src'.
+  ✓ src/get-img-props.ts:130:7  no-param-reassign — Assignment to function parameter 'sizes'.
+  ✓ src/get-img-props.ts:170:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:174:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:183:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:114:7  no-param-reassign — Assignment to function parameter 'fill'.
+  ✓ src/get-img-props.ts:126:7  no-param-reassign — Assignment to function parameter 'style'.
+  ✓ src/get-img-props.ts:152:5  no-param-reassign — Assignment to function parameter 'blurDataURL'.
+  Claude Code said:
+  I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`, and nothing is left for review. I haven't run the linter, type checker or tests, as you asked. From reading the code, runtime behaviour should be the same.
+  … optimized`: combines `isEmptyOrInlineSrc`, `config.unoptimized`, `isSvgServedAsIs` and the `unoptimized` prop |
+  | 6 | `fill` | `isFill`: true for `layout="fill"`, otherwise the `fill` prop |
+  | 7 | `style` | `styleWithLayout`: `style` with the layout's styles merged on top |
+  | 8 | `blurDataURL` | `resolvedBlurDataURL`: the prop, or the static import's value |
+  Three related changes in the same code:
+  - **Layout lookup tables:** the `if (layout)` block is gone. Its two tables now sit at function level and are only consulted when `layout` is set.
+  - **`isLazy`:** this is now a single `const`, because it shared a branch with one of the `unoptimized` assignments.
+  - **`staticBlurDataURL`:** this new `let` is set once in the static import branch, the same way `staticSrc` and `blurWidth` already are.
+│
+└  Fixed 8 of 8 issues with Claude Code.
+

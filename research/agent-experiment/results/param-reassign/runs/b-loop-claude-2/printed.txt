@@ -1,0 +1,25 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing src/elementVersion.ts (3 issues) with Claude Code…
+  ✗ src/elementVersion.ts:55:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:56:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:57:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  Claude Code left 3 issues for you to decide:
+  I left all three issues for review and didn't edit the file. Changing the parameter in place is what `bumpVersion` is for, so a real fix changes behavior and needs edits in other files.
+  
+  **Why it can't be fixed in this file**
+  - `src/duplicate.ts:55` and `src/duplicate.ts:121` call `bumpVersion(...)` and ignore the return value. If it returned a new object instead, `version`, `versionNonce` and `updated` would silently stop being bumped on those duplicated elements. TypeScript wouldn't report an error.
+  - At `src/duplicate.ts:121`, the element being bumped is the same object held in `duplicatedElements` and returned to the caller, so its identity matters too.
+  - Using `Object.assign(element, …)` or assigning `element` to a local variable first would quiet the linter, but the parameter would still be mutated.
+  
+  **What the fix would be**
+  1. Have `bumpVersion` return a new object: `{ ...element, version: (version ?? element.version) + 1, versionNonce: randomInteger(), updated: getUpdatedTimestamp() }`. Update its doc comment and types to match.
+  2. In `duplicateElement`, use the returned value, for example by making `copy` a `let` and reassigning it.
+  3. In `reconcileDuplicatedElements`, build the merged and bumped duplicate as a new object and store it back in `duplicatesMap`. Then return those new objects in both `elements` and `duplicatedElements`.
+  4. `src/restore.ts:38` already uses the return value, so it needs no edit. It would stop mutating the caller's `targetElements`, so check that nothing relies on that.
+  
+  If the in-place change is intentional, which the `Mutable<ExcalidrawElement>` type suggests, the alternative is to allow it for this function in the lint configuration.
+│
+└  Fixed 0 of 3 issues with Claude Code. 3 left for you to decide.
+

@@ -1,0 +1,55 @@
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -28,6 +28,23 @@
+   };
+ }
+ 
++function addConfiguredExperimentalFeature<
++  KeyType extends keyof ExperimentalConfig,
++>(
++  configuredExperimentalFeatures: ConfiguredExperimentalFeature[],
++  key: KeyType,
++  value: ExperimentalConfig[KeyType],
++  reason?: string
++) {
++  if (value !== defaultConfig.experimental[key]) {
++    configuredExperimentalFeatures.push({ key, value, reason });
++  }
++}
++
++function supportsDebugPrerender(phase: PHASE_TYPE) {
++  return phase === PHASE_PRODUCTION_BUILD || phase === PHASE_EXPORT;
++}
++
+ /**
+  * @param phase - The command being run.
+  * @param userConfigModule - What importing `next.config.js` gave, if there is one.
+@@ -64,10 +81,7 @@
+ 
+   config.experimental ??= {};
+ 
+-  if (
+-    debugPrerender &&
+-    (phase === PHASE_PRODUCTION_BUILD || phase === PHASE_EXPORT)
+-  ) {
++  if (debugPrerender && supportsDebugPrerender(phase)) {
+     const experimentalConfig = config.experimental;
+     const setFeature = <KeyType extends keyof ExperimentalConfig>(
+       key: KeyType,
+@@ -140,16 +154,3 @@
+     configuredExperimentalFeatures,
+   };
+ }
+-
+-function addConfiguredExperimentalFeature<
+-  KeyType extends keyof ExperimentalConfig,
+->(
+-  configuredExperimentalFeatures: ConfiguredExperimentalFeature[],
+-  key: KeyType,
+-  value: ExperimentalConfig[KeyType],
+-  reason?: string
+-) {
+-  if (value !== defaultConfig.experimental[key]) {
+-    configuredExperimentalFeatures.push({ key, value, reason });
+-  }
+-}

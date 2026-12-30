@@ -1,0 +1,31 @@
+--- a/src/get-img-props.ts
++++ b/src/get-img-props.ts
+@@ -49,7 +49,7 @@
+     return Number.isFinite(x) ? x : Number.NaN;
+   }
+   if (typeof x === "string" && /^[0-9]+$/.test(x)) {
+-    return Number.parseInt(x, 10);
++    return Math.trunc(Number(x));
+   }
+   return Number.NaN;
+ }
+@@ -186,7 +186,7 @@
+       throw new TypeError(
+         `Image with src "${src}" is missing required "width" property.`
+       );
+-    } else if (isNaN(widthInt)) {
++    } else if (Number.isNaN(widthInt)) {
+       throw new TypeError(
+         `Image with src "${src}" has invalid "width" property. Expected a numeric value in pixels but received "${width}".`
+       );
+--- a/src/img-attrs.ts
++++ b/src/img-attrs.ts
+@@ -14,7 +14,7 @@
+     const viewportWidthRe = /(^|\s)(1?\d?\d)vw/g;
+     const percentSizes = [];
+     for (let match; (match = viewportWidthRe.exec(sizes)); match) {
+-      percentSizes.push(Number.parseInt(match[2]));
++      percentSizes.push(Math.trunc(Number(match[2])));
+     }
+     if (percentSizes.length) {
+       const smallestRatio = Math.min(...percentSizes) * 0.01;

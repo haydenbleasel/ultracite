@@ -1,0 +1,181 @@
+--- a/src/get-img-props.ts
++++ b/src/get-img-props.ts
+@@ -26,6 +26,21 @@
+   );
+ }
+ 
++const getStaticImageData = (src: string | StaticImport) => {
++  if (!isStaticImport(src)) {
++    return;
++  }
++  const staticImageData = isStaticRequire(src) ? src.default : src;
++  if (!staticImageData.src) {
++    throw new Error(
++      `An object should only be passed to the image component src parameter if it comes from a static image import. It must include src. Received ${JSON.stringify(
++        staticImageData
++      )}`
++    );
++  }
++  return staticImageData;
++};
++
+ function getInt(x: unknown): number | undefined {
+   if (x === undefined) {
+     return x;
+@@ -44,20 +59,20 @@
+  */
+ export function getImgProps(
+   {
+-    src,
+-    sizes,
+-    unoptimized = false,
++    src: srcProp,
++    sizes: sizesProp,
++    unoptimized: unoptimizedProp = false,
+     preload = false,
+     loading,
+     className,
+     quality,
+     width,
+     height,
+-    fill = false,
+-    style,
++    fill: fillProp = false,
++    style: styleProp,
+     overrideSrc,
+     placeholder = "empty",
+-    blurDataURL,
++    blurDataURL: blurDataURLProp,
+     layout,
+     ...rest
+   }: ImageProps,
+@@ -94,7 +109,7 @@
+   if (isDefaultLoader) {
+     if (config.loader === "custom") {
+       throw new Error(
+-        `Image with src "${src}" is missing "loader" prop.` +
++        `Image with src "${srcProp}" is missing "loader" prop.` +
+           `\nRead more: https://nextjs.org/docs/messages/next-image-missing-loader`
+       );
+     }
+@@ -109,79 +124,56 @@
+     };
+   }
+ 
+-  if (layout) {
+-    if (layout === "fill") {
+-      fill = true;
+-    }
+-    const layoutToStyle: Record<string, Record<string, string> | undefined> = {
+-      intrinsic: { maxWidth: "100%", height: "auto" },
+-      responsive: { width: "100%", height: "auto" },
+-    };
+-    const layoutToSizes: Record<string, string | undefined> = {
+-      responsive: "100vw",
+-      fill: "100vw",
+-    };
+-    const layoutStyle = layoutToStyle[layout];
+-    if (layoutStyle) {
+-      style = { ...style, ...layoutStyle };
+-    }
+-    const layoutSizes = layoutToSizes[layout];
+-    if (layoutSizes && !sizes) {
+-      sizes = layoutSizes;
+-    }
+-  }
++  const fill = layout === "fill" || fillProp;
++  const layoutToStyle: Record<string, Record<string, string> | undefined> = {
++    intrinsic: { maxWidth: "100%", height: "auto" },
++    responsive: { width: "100%", height: "auto" },
++  };
++  const layoutToSizes: Record<string, string | undefined> = {
++    responsive: "100vw",
++    fill: "100vw",
++  };
++  const layoutStyle = layout && layoutToStyle[layout];
++  const style = layoutStyle ? { ...styleProp, ...layoutStyle } : styleProp;
++  const layoutSizes = layout && layoutToSizes[layout];
++  const sizes = layoutSizes && !sizesProp ? layoutSizes : sizesProp;
+ 
+-  let staticSrc = "";
+   let widthInt = getInt(width);
+   let heightInt = getInt(height);
+-  let blurWidth: number | undefined;
+-  let blurHeight: number | undefined;
+-  if (isStaticImport(src)) {
+-    const staticImageData = isStaticRequire(src) ? src.default : src;
++  const staticImageData = getStaticImageData(srcProp);
++  const blurWidth = staticImageData?.blurWidth;
++  const blurHeight = staticImageData?.blurHeight;
++  const blurDataURL = blurDataURLProp || staticImageData?.blurDataURL;
++  const src =
++    typeof srcProp === "string" ? srcProp : (staticImageData?.src ?? "");
+ 
+-    if (!staticImageData.src) {
+-      throw new Error(
+-        `An object should only be passed to the image component src parameter if it comes from a static image import. It must include src. Received ${JSON.stringify(
+-          staticImageData
+-        )}`
+-      );
++  if (staticImageData && !fill) {
++    if (!widthInt && !heightInt) {
++      widthInt = staticImageData.width;
++      heightInt = staticImageData.height;
++    } else if (widthInt && !heightInt) {
++      const ratio = widthInt / staticImageData.width;
++      heightInt = Math.round(staticImageData.height * ratio);
+     }
+-
+-    blurWidth = staticImageData.blurWidth;
+-    blurHeight = staticImageData.blurHeight;
+-    blurDataURL = blurDataURL || staticImageData.blurDataURL;
+-    staticSrc = staticImageData.src;
+-
+-    if (!fill) {
+-      if (!widthInt && !heightInt) {
+-        widthInt = staticImageData.width;
+-        heightInt = staticImageData.height;
+-      } else if (widthInt && !heightInt) {
+-        const ratio = widthInt / staticImageData.width;
+-        heightInt = Math.round(staticImageData.height * ratio);
+-      }
+-    }
+   }
+-  src = typeof src === "string" ? src : staticSrc;
+ 
+-  let isLazy = !preload && (loading === "lazy" || loading === undefined);
+-  if (!src || src.startsWith("data:") || src.startsWith("blob:")) {
+-    // https://developer.mozilla.org/docs/Web/HTTP/Basics_of_HTTP/Data_URIs
+-    unoptimized = true;
+-    isLazy = false;
+-  }
+-  if (config.unoptimized) {
+-    unoptimized = true;
+-  }
+-  if (
++  // https://developer.mozilla.org/docs/Web/HTTP/Basics_of_HTTP/Data_URIs
++  const isMissingOrInline =
++    !src || src.startsWith("data:") || src.startsWith("blob:");
++  const isLazy =
++    !isMissingOrInline &&
++    !preload &&
++    (loading === "lazy" || loading === undefined);
++  // Serve SVGs as-is to avoid proxying through the Image Optimization API.
++  const bypassSvgOptimization =
+     isDefaultLoader &&
+     !config.dangerouslyAllowSVG &&
+-    src.split("?", 1)[0].endsWith(".svg")
+-  ) {
+-    // Special case to make svg serve as-is to avoid proxying
+-    // through the built-in Image Optimization API.
+-    unoptimized = true;
+-  }
++    src.split("?", 1)[0].endsWith(".svg");
++  const unoptimized =
++    isMissingOrInline ||
++    config.unoptimized ||
++    bypassSvgOptimization ||
++    unoptimizedProp;
+ 
+   if (fill) {
+     if (width) {

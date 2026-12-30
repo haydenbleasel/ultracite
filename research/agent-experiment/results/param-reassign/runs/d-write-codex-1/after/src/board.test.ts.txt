@@ -1,0 +1,64 @@
+import { expect, test } from "bun:test";
+
+import { dropClosed, fillOptions, mergeSettings, sortTickets } from "./board";
+import { defaultOptions, teamSettings } from "./defaults";
+import { tickets } from "./sample-data";
+
+test("sorts by priority and oldest first without changing arrival order", () => {
+  const input = structuredClone(tickets);
+  const sorted = sortTickets(input);
+
+  expect(sorted.map((ticket) => ticket.id)).toEqual([104, 105, 102, 103, 101]);
+  expect(input).toEqual(tickets);
+});
+
+test("keeps open tickets in order and leaves only unfinished items", () => {
+  const input = structuredClone(tickets);
+  const open = dropClosed(input);
+
+  expect(open).toEqual([
+    { ...tickets[0], checklist: [tickets[0].checklist[1]] },
+    { ...tickets[1], checklist: [tickets[1].checklist[2]] },
+    tickets[4],
+  ]);
+  expect(input).toEqual(tickets);
+});
+
+test("fills missing options and columns while keeping explicit values", () => {
+  expect(fillOptions({})).toEqual(defaultOptions);
+  expect(
+    fillOptions({ heading: "", topCount: 0, columns: { id: false } })
+  ).toEqual({
+    heading: "",
+    topCount: 0,
+    columns: { id: false, openedOn: true, checklist: false },
+  });
+});
+
+test("inherits individual settings and keeps labels in first-seen order", () => {
+  const team = { ...teamSettings, labels: ["support", "sales", "support"] };
+  const settings = mergeSettings(team, {
+    notifications: { email: false, quietHours: { from: "20:00" } },
+    labels: ["sales", "billing", "billing"],
+  });
+
+  expect(settings).toEqual({
+    language: "en",
+    notifications: {
+      email: false,
+      sms: false,
+      quietHours: { from: "20:00", to: "08:00" },
+    },
+    labels: ["support", "sales", "billing"],
+  });
+});
+
+test("editing inherited settings leaves the team settings intact", () => {
+  const team = structuredClone(teamSettings);
+  const settings = mergeSettings(team, {});
+  expect(settings).toEqual(teamSettings);
+
+  settings.notifications.quietHours.to = "10:00";
+  settings.labels.push("billing");
+  expect(team).toEqual(teamSettings);
+});

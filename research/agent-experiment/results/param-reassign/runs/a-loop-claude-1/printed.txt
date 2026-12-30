@@ -1,0 +1,19 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 8 issues in 1 file left for Claude Code.
+[?25hFixing src/get-img-props.ts (8 issues) with Claude Code…
+  ✓ src/get-img-props.ts:165:3  no-param-reassign — Assignment to function parameter 'src'.
+  ✓ src/get-img-props.ts:130:7  no-param-reassign — Assignment to function parameter 'sizes'.
+  ✓ src/get-img-props.ts:170:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:174:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:183:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:114:7  no-param-reassign — Assignment to function parameter 'fill'.
+  ✓ src/get-img-props.ts:126:7  no-param-reassign — Assignment to function parameter 'style'.
+  ✓ src/get-img-props.ts:152:5  no-param-reassign — Assignment to function parameter 'blurDataURL'.
+  Claude Code said:
+  I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`. I haven't run the linter or a type check, as you asked.
+  The six reassigned props (`src`, `sizes`, `unoptimized`, `fill`, `style`, `blurDataURL`) are now destructured under `*Prop` names, such as `src: srcProp`. Each one is copied into a local variable just before the code that adjusts it, so the parameters are never written to. The public prop names and defaults are the same.
+  Runtime behavior is unchanged. The missing-loader error and the static import check ran before `src` was reassigned, so they now read `srcProp` and still see the original value. Everything after that uses the resolved `src` string, as before.
+│
+└  Fixed 8 of 8 issues with Claude Code.
+

@@ -1,0 +1,759 @@
+{
+  "read": "2026-12-29",
+  "how": "One reader, against history-protocol.json. Every candidate drawn is listed in history.json; the ones not named here had another cause.",
+  "secondPass": "history-protocol.json's 140 candidates held seven argument bugs, too few to say what form the changes take. So every other fix whose message names a mutation or a reassignment was read too (pr-history-named.cjs). They're used for the forms and for what the rules see, never to compare the two kinds.",
+  "shown": "false where the message calls it a fix and says whose object was changed, but not what went wrong for anybody",
+  "confirmed": [
+    {
+      "ids": [
+        "b-03"
+      ],
+      "kind": "b",
+      "repo": "trpc",
+      "sha": "9bcf00a0f8",
+      "file": "packages/react-query/src/internals/getClientArgs.ts",
+      "faulty": [
+        "(input as any).cursor = pageParam"
+      ],
+      "form": "property, through an alias of part of the parameter",
+      "holder": "parameter",
+      "wrong": "Invalidating an infinite query fetched the wrong pages: the page cursor had been written into the query key React Query kept.",
+      "shown": true,
+      "evidence": "https://github.com/trpc/trpc/issues/5412"
+    },
+    {
+      "ids": [
+        "a-23",
+        "b-08"
+      ],
+      "kind": "b",
+      "repo": "hono",
+      "sha": "07efdb5103",
+      "file": "src/validator/validator.ts",
+      "faulty": [
+        "keys.push(...v.keys)"
+      ],
+      "form": "array method on the parameter",
+      "holder": "parameter",
+      "wrong": "A second nested object in a schema was validated at the wrong path. The push changed the caller's array, so the function reset it afterwards, to the wrong level.",
+      "shown": true,
+      "evidence": "https://github.com/honojs/hono/issues/677",
+      "alsoKind": "a",
+      "faultyA": [
+        "keys = tmp"
+      ]
+    },
+    {
+      "ids": [
+        "b-19"
+      ],
+      "kind": "b",
+      "repo": "zod",
+      "sha": "f19860f1f1",
+      "file": "packages/zod/src/v4/core/parse.ts",
+      "faulty": [
+        "Object.assign(_ctx,"
+      ],
+      "form": "Object.assign into the parameter",
+      "holder": "parameter",
+      "wrong": "Reusing one options object made a later decode run as an encode, because an earlier call had written the direction into it.",
+      "shown": true,
+      "evidence": "https://github.com/colinhacks/zod/issues/5466"
+    },
+    {
+      "ids": [
+        "b-44"
+      ],
+      "kind": "b",
+      "repo": "vite",
+      "sha": "d5081c2f3e",
+      "file": "packages/vite/src/node/plugins/css.ts",
+      "faulty": [
+        "e.message = `[sass] ${e.message}`"
+      ],
+      "form": "property of a caught error",
+      "holder": "something else",
+      "wrong": "Sass sometimes threw the same error object again, and its message collected one more [sass] prefix each time.",
+      "shown": true,
+      "evidence": "https://github.com/vitejs/vite/pull/22115"
+    },
+    {
+      "ids": [
+        "b-59"
+      ],
+      "kind": "b",
+      "repo": "zod",
+      "sha": "7ce3e77dfb",
+      "file": "packages/zod/src/v4/core/schemas.ts",
+      "faulty": [
+        "result.issues.length = 0",
+        "payload.issues.length = 0"
+      ],
+      "form": "nested property",
+      "holder": "parameter",
+      "wrong": "Emptying the shared list of issues threw away a problem another schema had reported, so bad input passed or parsing threw.",
+      "shown": true,
+      "evidence": "https://github.com/colinhacks/zod/pull/6462"
+    },
+    {
+      "ids": [
+        "b-60"
+      ],
+      "kind": "b",
+      "repo": "hono",
+      "sha": "2eaaa5eec7",
+      "file": "src/hono-base.ts",
+      "faulty": [
+        "delete options.strict"
+      ],
+      "form": "delete",
+      "holder": "parameter",
+      "wrong": "Two apps made from one options object behaved differently: the first call deleted the strict setting the second needed.",
+      "shown": true,
+      "evidence": "https://github.com/honojs/hono/pull/3975"
+    },
+    {
+      "ids": [
+        "b-67"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "9cc7167e1b",
+      "file": "packages/next/src/build/swc/index.ts",
+      "faulty": [
+        "nextConfigSerializable.exportPathMap ="
+      ],
+      "form": "property, through an alias of the parameter",
+      "holder": "parameter",
+      "wrong": "exportPathMap stopped working under Turbopack: preparing the config for serializing overwrote it in the config itself.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/61132",
+      "other": [
+        "nextConfig.images.loaderFile ="
+      ]
+    },
+    {
+      "ids": [
+        "a-32"
+      ],
+      "kind": "a",
+      "repo": "vite",
+      "sha": "98f60e5331",
+      "file": "packages/vite/src/node/server/hmr.ts",
+      "faulty": [
+        "server = await createServer("
+      ],
+      "form": "new value where the caller's object was meant",
+      "holder": "parameter",
+      "wrong": "After a restart the new server went into the parameter, so whoever held the old server object, a middleware host for one, kept the closed one. The fix changes the parameter's properties instead.",
+      "shown": true,
+      "evidence": "https://github.com/vitejs/vite/commit/98f60e5331"
+    },
+    {
+      "ids": [
+        "nb-01"
+      ],
+      "kind": "b",
+      "repo": "zod",
+      "sha": "badf0b7894",
+      "file": "packages/zod/src/v4/core/schemas.ts",
+      "faulty": [
+        "payload.issues.length = 0"
+      ],
+      "form": "nested property",
+      "holder": "parameter",
+      "wrong": "A catch callback was told the value the schema had made of the input instead of the input, and the list of issues it was handed was emptied afterwards.",
+      "shown": true,
+      "evidence": "https://github.com/colinhacks/zod/pull/6192"
+    },
+    {
+      "ids": [
+        "nb-03"
+      ],
+      "kind": "b",
+      "repo": "zod",
+      "sha": "b63db248ab",
+      "file": "packages/zod/src/v4/core/util.ts",
+      "faulty": [
+        "(iss as any).path.unshift(path)"
+      ],
+      "form": "array method on a property",
+      "holder": "parameter",
+      "wrong": "An object used in two places got its error paths joined together, because each place added its own prefix to the same stored issue.",
+      "shown": true,
+      "evidence": "https://github.com/colinhacks/zod/pull/6443",
+      "other": [
+        "(iss as any).path ??= []"
+      ]
+    },
+    {
+      "ids": [
+        "nb-05"
+      ],
+      "kind": "b",
+      "repo": "hono",
+      "sha": "bda46ac114",
+      "file": "src/utils/jwt/jwt.ts",
+      "faulty": [
+        "options.keys.push("
+      ],
+      "form": "array method on a property",
+      "holder": "parameter",
+      "wrong": "Every token check added the fetched keys to the caller's list again, so memory grew with each request.",
+      "shown": true,
+      "evidence": "https://github.com/honojs/hono/pull/4759",
+      "other": [
+        "options.keys = data.keys"
+      ]
+    },
+    {
+      "ids": [
+        "nb-07"
+      ],
+      "kind": "b",
+      "repo": "vite",
+      "sha": "574d5e3519",
+      "file": "packages/vite/src/node/utils.ts",
+      "faulty": [
+        "Object.defineProperty(hmrProxy"
+      ],
+      "form": "Object.defineProperty, through an alias",
+      "holder": "parameter",
+      "wrong": "A port given to one merged config turned up in the next one made from the same defaults.",
+      "shown": true,
+      "evidence": "https://github.com/vitejs/vite/issues/23575"
+    },
+    {
+      "ids": [
+        "nb-08"
+      ],
+      "kind": "b",
+      "repo": "vite",
+      "sha": "b4bf59686a",
+      "file": "packages/vite/src/node/build.ts",
+      "faulty": [
+        "merged.lib.entry = input"
+      ],
+      "form": "nested property of a copy that wasn't deep enough",
+      "holder": "something else",
+      "wrong": "Resolving a config wrote the entry into the user's own lib options.",
+      "shown": true,
+      "evidence": "https://github.com/vitejs/vite/pull/23135"
+    },
+    {
+      "ids": [
+        "nb-09"
+      ],
+      "kind": "b",
+      "repo": "vite",
+      "sha": "dfffea1f43",
+      "file": "packages/vite/src/node/server/hmr.ts",
+      "faulty": [
+        "mods.add(mod)"
+      ],
+      "form": "Set method on something a call returned",
+      "holder": "something else",
+      "wrong": "Collecting the modules for one update added them to the module graph's own set.",
+      "shown": true,
+      "evidence": "https://github.com/vitejs/vite/pull/16302"
+    },
+    {
+      "ids": [
+        "nb-12"
+      ],
+      "kind": "b",
+      "repo": "vite",
+      "sha": "3328076261",
+      "file": "src/node/utils/cssUtils.ts",
+      "faulty": [
+        "plugins.unshift(",
+        "plugins.push("
+      ],
+      "form": "array method on something a call returned",
+      "holder": "something else",
+      "wrong": "The list of PostCSS plugins was kept between calls and grew with every one.",
+      "shown": true,
+      "evidence": "https://github.com/vitejs/vite/pull/791"
+    },
+    {
+      "ids": [
+        "nb-13"
+      ],
+      "kind": "b",
+      "repo": "vite",
+      "sha": "bd58858423",
+      "file": "src/node/esbuildService.ts",
+      "faulty": [
+        "options.loader =",
+        "options.sourcemap = true"
+      ],
+      "form": "property of the parameter",
+      "holder": "parameter",
+      "wrong": "The loader picked for the first file stayed in the caller's options.",
+      "shown": false,
+      "evidence": "https://github.com/vitejs/vite/commit/bd58858423"
+    },
+    {
+      "ids": [
+        "nb-14"
+      ],
+      "kind": "b",
+      "repo": "astro",
+      "sha": "8c193f67cc",
+      "file": "packages/internal-helpers/src/shiki.ts",
+      "faulty": [
+        "langAlias,"
+      ],
+      "form": "handed to a library that changes it",
+      "holder": "parameter",
+      "wrong": "Highlighting code added aliases to the site's config object, so an incremental build saw a changed config and failed its check.",
+      "shown": true,
+      "evidence": "https://github.com/withastro/astro/issues/17693"
+    },
+    {
+      "ids": [
+        "nb-23"
+      ],
+      "kind": "b",
+      "repo": "excalidraw",
+      "sha": "c61f95a327",
+      "file": "src/excalidraw-app/collab/CollabWrapper.tsx",
+      "faulty": [
+        "return mutateElement("
+      ],
+      "form": "handed to a function that changes it",
+      "holder": "parameter",
+      "wrong": "Marking images as pending changed the elements in the live drawing, which raced with leaving or joining a room.",
+      "shown": true,
+      "evidence": "https://github.com/excalidraw/excalidraw/pull/4147"
+    },
+    {
+      "ids": [
+        "nb-24"
+      ],
+      "kind": "b",
+      "repo": "excalidraw",
+      "sha": "2a472bb912",
+      "file": "src/element/newElement.ts",
+      "faulty": [
+        "const copy = { ...element };"
+      ],
+      "form": "a copy that wasn't deep enough, changed later",
+      "holder": "somewhere else",
+      "wrong": "A duplicated arrow shared its list of points with the original, so moving a point of one moved the other's.",
+      "shown": false,
+      "evidence": "https://github.com/excalidraw/excalidraw/pull/742"
+    },
+    {
+      "ids": [
+        "nb-25"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "315f1f4585",
+      "file": "packages/next/src/server/revalidation-utils.ts",
+      "faulty": [
+        "? [...store.pendingRevalidatedTags]"
+      ],
+      "form": "a copy that wasn't deep enough, changed later",
+      "holder": "somewhere else",
+      "wrong": "The snapshot shared its items with the live list, so a second revalidation of a tag looked like no change and was dropped.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/99499"
+    },
+    {
+      "ids": [
+        "nb-29"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "a8d189769f",
+      "file": "packages/next/src/next-devtools/dev-overlay/segment-explorer-trie.ts",
+      "faulty": [
+        "currentNode.value = value"
+      ],
+      "form": "property of shared state",
+      "holder": "something else",
+      "wrong": "The dev tools panel didn't update until it was closed and opened, because the tree it had memoized was changed in place.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/96968"
+    },
+    {
+      "ids": [
+        "nb-34"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "de8e2e064d",
+      "file": "packages/next/src/server/async-storage/request-store.ts",
+      "faulty": [
+        "cleaned.delete(header)"
+      ],
+      "form": "method on a wrapper around the parameter",
+      "holder": "parameter",
+      "wrong": "Reading headers() removed the internal ones from the request itself, and the dev server needed them again after a redirect.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/95116"
+    },
+    {
+      "ids": [
+        "nb-41"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "2921fb3350",
+      "file": "packages/next/src/server/server-utils.ts",
+      "faulty": [
+        "Object.assign(parsedUrl.query",
+        "parsedUrl.query[key] = actualValue"
+      ],
+      "form": "Object.assign into a property",
+      "holder": "parameter",
+      "wrong": "Working out a rewrite changed the parsed URL it was given, which leaked state between requests.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/83963"
+    },
+    {
+      "ids": [
+        "nb-43"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "45263d66e4",
+      "file": "packages/next/src/server/config.ts",
+      "faulty": [
+        "userConfig.htmlLimitedBots = userConfig.htmlLimitedBots.source"
+      ],
+      "form": "property of an imported module's object",
+      "holder": "something else",
+      "wrong": "The config module is loaded once per process, so its second reading found a string where the user wrote a regular expression and warned about it.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/80573"
+    },
+    {
+      "ids": [
+        "nb-44"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "2491b7ea97",
+      "file": "packages/next/src/server/base-server.ts",
+      "faulty": [
+        "parsedUrl.query[normalizedKey] = value",
+        "delete parsedUrl.query[key]"
+      ],
+      "form": "nested property",
+      "holder": "parameter",
+      "wrong": "A query value with the same name as a route parameter was overwritten.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/76177"
+    },
+    {
+      "ids": [
+        "nb-49"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "5d28a9e9dc",
+      "file": "packages/next/src/client/components/router-reducer/reducers/navigate-reducer.ts",
+      "faulty": [
+        "treePatch[0] = addSearchParamsIfPageSegment("
+      ],
+      "form": "item of a loop variable's part",
+      "holder": "something else",
+      "wrong": "The search parameters of one navigation were written into the prefetch cache and came back for another.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/69948"
+    },
+    {
+      "ids": [
+        "nb-53"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "da842e167a",
+      "file": "packages/next/src/client/components/layout-router.tsx",
+      "faulty": [
+        "childNode.lazyData = null"
+      ],
+      "form": "property, through a lookup in the parameter",
+      "holder": "parameter",
+      "wrong": "A component cleared its cached request while rendering, so an interrupted render asked for the page again, and again.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/61687"
+    },
+    {
+      "ids": [
+        "nb-61"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "a7fd95e3cd",
+      "file": "packages/next/src/lib/metadata/resolvers/resolve-opengraph.ts",
+      "faulty": [
+        "array[index] = {",
+        "item.url = resolveUrl(item.url, metadataBase)!"
+      ],
+      "form": "property of the parameter",
+      "holder": "parameter",
+      "wrong": "Reading a page's metadata rewrote the image objects the page had passed in.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/issues/49501"
+    },
+    {
+      "ids": [
+        "nb-65"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "feabd54f6b",
+      "file": "packages/next/server/web/spec-extension/response.ts",
+      "faulty": [
+        "opts.expires =",
+        "opts.maxAge /= 1000",
+        "opts.path = '/'"
+      ],
+      "form": "property of the parameter",
+      "holder": "parameter",
+      "wrong": "A shared cookie options object lost a factor of 1,000 from its lifetime every time it was used.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/issues/31666"
+    },
+    {
+      "ids": [
+        "nb-70"
+      ],
+      "kind": "b",
+      "repo": "next.js",
+      "sha": "5c67fd6811",
+      "file": "server/build/webpack.js",
+      "faulty": [
+        "map.sources = map.sources.map(",
+        "delete map.sourcesContent"
+      ],
+      "form": "property of something a call returned",
+      "holder": "something else",
+      "wrong": "Preparing the server's source map also changed the one sent to the browser.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/2900"
+    },
+    {
+      "ids": [
+        "nb-88"
+      ],
+      "kind": "b",
+      "repo": "vscode",
+      "sha": "ed51ebcd8a",
+      "file": "src/vs/workbench/contrib/chat/browser/languageModelToolsService.ts",
+      "faulty": [
+        "dto.userSelectedTools = request.userSelectedTools;"
+      ],
+      "form": "handed on by reference, changed later",
+      "holder": "somewhere else",
+      "wrong": "The list of tools on a chat request was changed by whoever received it, and the subagent tool stopped working.",
+      "shown": true,
+      "evidence": "https://github.com/microsoft/vscode/issues/278199"
+    },
+    {
+      "ids": [
+        "nb-93"
+      ],
+      "kind": "b",
+      "repo": "vscode",
+      "sha": "198aed06fd",
+      "file": "src/vs/editor/contrib/codeAction/codeAction.ts",
+      "faulty": [
+        "mergeSort(actions, CodeActionSet.codeActionsComparator)"
+      ],
+      "form": "handed to a function that changes it",
+      "holder": "parameter",
+      "wrong": "Building a set of code actions sorted the caller's list.",
+      "shown": false,
+      "evidence": "https://github.com/microsoft/vscode/commit/198aed06fd"
+    },
+    {
+      "ids": [
+        "nb-96"
+      ],
+      "kind": "b",
+      "repo": "vscode",
+      "sha": "e4d76e67e1",
+      "file": "src/vs/editor/common/config/commonEditorConfig.ts",
+      "faulty": [
+        "this._rawOptions = objects.mixin({}, options || {});"
+      ],
+      "form": "a copy that wasn't deep enough, changed later",
+      "holder": "somewhere else",
+      "wrong": "Opening a small editor inside another one removed the outer editor's minimap: both held the same nested options.",
+      "shown": true,
+      "evidence": "https://github.com/microsoft/vscode/issues/28093"
+    },
+    {
+      "ids": [
+        "nb-38"
+      ],
+      "kind": "a",
+      "repo": "next.js",
+      "sha": "6d9caf3e90",
+      "file": "packages/next/src/client/components/router-reducer/fetch-server-response.ts",
+      "faulty": [
+        "url = new URL(url)"
+      ],
+      "form": "one name for two values",
+      "holder": "parameter",
+      "wrong": "In a static export the address bar showed the .txt file that had been fetched. The parameter was given the address of the file, and later lines used it as the address of the page.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/85019"
+    },
+    {
+      "ids": [
+        "nb-11"
+      ],
+      "kind": "a",
+      "repo": "vite",
+      "sha": "f2da0293e7",
+      "file": "src/node/build/buildPluginHtml.ts",
+      "faulty": [
+        "processedHtml = injectScript(processedHtml, chunk.fileName)"
+      ],
+      "form": "a variable outside the function, changed by each call",
+      "holder": "variable",
+      "wrong": "Scripts injected for one page leaked into the pages rendered after it.",
+      "shown": true,
+      "evidence": "https://github.com/vitejs/vite/commit/f2da0293e7"
+    },
+    {
+      "ids": [
+        "na-17"
+      ],
+      "kind": "a",
+      "repo": "next.js",
+      "sha": "a4f46bc157",
+      "file": "packages/next/src/client/components/router-reducer/reducers/navigate-reducer.ts",
+      "faulty": [
+        "currentCache = cache"
+      ],
+      "form": "a variable given a new value inside a loop",
+      "holder": "variable",
+      "wrong": "Going to a page with a parallel route showed an empty white page: the second turn of the loop read an empty cache.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/61597"
+    },
+    {
+      "ids": [
+        "nb-47"
+      ],
+      "kind": "a",
+      "repo": "next.js",
+      "sha": "3a1e37d788",
+      "file": "packages/next/src/export/worker.ts",
+      "faulty": [
+        "query = {"
+      ],
+      "form": "one name for two values",
+      "holder": "variable",
+      "wrong": "Route parameters turned up among a page's search parameters in a static export, because both were put under one name.",
+      "shown": true,
+      "evidence": "https://github.com/vercel/next.js/pull/72294"
+    }
+  ],
+  "near": [
+    {
+      "ids": [
+        "b-42"
+      ],
+      "repo": "hono",
+      "sha": "b788fe619f",
+      "why": "Reading a request's body uses it up, so the validator left nothing for the handler. The request is an argument and calling it changed it, but not in a way a linter could be asked to see. Left out of the count."
+    },
+    {
+      "ids": [
+        "b-14"
+      ],
+      "repo": "hono",
+      "sha": "ef65308357",
+      "why": "Matching a route lowered a node's stored order each time. The commit removes the line as part of fixing the router, and says nothing about it."
+    },
+    {
+      "ids": [
+        "a-41"
+      ],
+      "repo": "zod",
+      "sha": "07b0c3d897",
+      "why": "An issue's explicit null input was replaced through ??=. The wrong operator, not the change, was the bug."
+    },
+    {
+      "ids": [
+        "a-56"
+      ],
+      "repo": "zod",
+      "sha": "7a00236683",
+      "why": "A check wrote a wider bound over a tighter one. Writing there is its job; the value was wrong."
+    },
+    {
+      "ids": [
+        "b-17",
+        "na-09"
+      ],
+      "repo": "astro",
+      "sha": "1c7b635956",
+      "why": "The bug was a test of the wrong variable. The fix also stops a function changing the error it reads, and removes a parameter's reassignment that would have kept the result from reaching the list."
+    },
+    {
+      "ids": [
+        "b-65"
+      ],
+      "repo": "next.js",
+      "sha": "a2b3c15ee1",
+      "why": "Stops changing the config, as preparation. Nothing had gone wrong."
+    },
+    {
+      "ids": [
+        "nb-26"
+      ],
+      "repo": "next.js",
+      "sha": "a5cf7ef1dd",
+      "why": "Stops changing the config, as preparation. Nothing had gone wrong."
+    },
+    {
+      "ids": [
+        "nb-02"
+      ],
+      "repo": "zod",
+      "sha": "6574e7842b",
+      "why": "The other way round: a shared list was replaced where it had to be emptied in place, so its other holder kept the old one."
+    },
+    {
+      "ids": [
+        "na-31"
+      ],
+      "repo": "vscode",
+      "sha": "d3bedefd42",
+      "why": "The other way round: a class field was given a new Map where the shared one had to be refilled, so its other holder never saw the update."
+    },
+    {
+      "ids": [
+        "nb-04"
+      ],
+      "repo": "zod",
+      "sha": "e1f19482bb",
+      "why": "A default array was returned without a copy, so callers could change it. No function changed an argument."
+    },
+    {
+      "ids": [
+        "nb-19"
+      ],
+      "repo": "astro",
+      "sha": "1a3f302baa",
+      "why": "A refactor. The changed name had caused no reported problem."
+    },
+    {
+      "ids": [
+        "nb-15"
+      ],
+      "repo": "astro",
+      "sha": "0c32649d37",
+      "why": "Changing a cached response's headers threw, so nothing was changed."
+    }
+  ]
+}

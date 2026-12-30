@@ -1,0 +1,891 @@
+{
+  "generated": "2026-12-29",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "biomeMisses": {
+    "unit": "places on a line that Oxlint reports and Biome doesn't, leaving out changes to an object the function made. A line that also reassigns an ordinary parameter counts as reported.",
+    "reassigned": {
+      "a destructured parameter": 99
+    },
+    "changed": {
+      "a destructured parameter": 121,
+      "a cast or a non-null assertion": 66,
+      "delete": 64,
+      "more than two levels down, or through a computed key": 59,
+      "not a statement of its own": 29,
+      "update": 12
+    }
+  },
+  "cases": [
+    {
+      "what": "a destructured parameter",
+      "code": "export function f({ q }) { q = 1; return q; }",
+      "does": "reassigns",
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 1
+        },
+        "eslint": {
+          "default": 1,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "an array-destructured parameter",
+      "code": "export function f([q]) { q = 1; return q; }",
+      "does": "reassigns",
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 1
+        },
+        "eslint": {
+          "default": 1,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a destructured rest",
+      "code": "export function f({ a, ...rest }) { rest = a; return rest; }",
+      "does": "reassigns",
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 1
+        },
+        "eslint": {
+          "default": 1,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a destructured parameter with a default",
+      "code": "export function f({ q = 1 }) { q = 2; return q; }",
+      "does": "reassigns",
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 1
+        },
+        "eslint": {
+          "default": 1,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a rest parameter",
+      "code": "export function f(...p) { p = []; return p; }",
+      "does": "reassigns",
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 1
+        },
+        "eslint": {
+          "default": 1,
+          "props": 1
+        },
+        "biome": {
+          "default": 1,
+          "props": 1
+        }
+      }
+    },
+    {
+      "what": "an arrow without parentheses",
+      "code": "export const f = p => { p = 1; return p; };",
+      "does": "reassigns",
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 1
+        },
+        "eslint": {
+          "default": 1,
+          "props": 1
+        },
+        "biome": {
+          "default": 1,
+          "props": 1
+        }
+      }
+    },
+    {
+      "what": "a statement of its own",
+      "code": "export function f(p) { p.a = 1; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 1
+        }
+      }
+    },
+    {
+      "what": "an arrow without parentheses, property",
+      "code": "export const f = p => { p.a = 1; };",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "returned",
+      "code": "export function f(p) { return (p.a = 1); }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "an arrow's body",
+      "code": "export const f = (p) => (p.a = 1);",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "the right of ||",
+      "code": "export function f(p) { p.a || (p.a = 1); }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a variable's initialiser",
+      "code": "export function f(p) { const x = (p.a = 1); return x; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "two levels down",
+      "code": "export function f(p) { p.a.b = 1; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 1
+        }
+      }
+    },
+    {
+      "what": "three levels down",
+      "code": "export function f(p) { p.a.b.c = 1; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "through a computed key",
+      "code": "export function f(p, k) { p[k].a = 1; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "an update",
+      "code": "export function f(p) { p.a++; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "delete",
+      "code": "export function f(p) { delete p.a; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a pattern",
+      "code": "export function f(p, o) { ({ a: p.a } = o); }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a loop's head",
+      "code": "export function f(p, o) { for (p.a of o) { console.log(p); } }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a cast",
+      "code": "export function f(p: unknown) { (p as { a: number }).a = 1; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a non-null assertion",
+      "code": "export function f(p?: { a: number }) { p!.a = 1; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a destructured parameter's property",
+      "code": "export function f({ q }) { q.a = 1; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a rest parameter's item",
+      "code": "export function f(...p) { p[0] = 1; }",
+      "does": "neither",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "the right side reads it once",
+      "code": "export function f(p) { p.n = p.n + 1; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 2
+        }
+      }
+    },
+    {
+      "what": "the right side reads it twice",
+      "code": "export function f(p) { p.n = p.n + p.m; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 3
+        }
+      }
+    },
+    {
+      "what": "a default in a pattern",
+      "code": "export function f(p, o) { let x; ({ x = p } = o); return x; }",
+      "does": "neither",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a property in a pattern's default",
+      "code": "export function f(p, o) { let x; ({ x = p.y } = o); return x; }",
+      "does": "neither",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a default in an array pattern",
+      "code": "export function f(p, o) { let x; [x = p] = o; return x; }",
+      "does": "neither",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a key in a pattern",
+      "code": "export function f(p, o) { let x; ({ [p.k]: x } = o); return x; }",
+      "does": "neither",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a key",
+      "code": "export function f(p, o) { o.x[p.k] = 1; }",
+      "does": "changes",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 1
+        }
+      }
+    },
+    {
+      "what": "what a call returned",
+      "code": "export function f(p) { p.get().a = 1; }",
+      "does": "neither",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "what new made",
+      "code": "export function f(p) { new p.Thing().a = 1; }",
+      "does": "neither",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a copy under the parameter's name",
+      "code": "export function f(p) { p = { ...p }; p.a = 1; return p; }",
+      "does": "reassigns",
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 2
+        },
+        "eslint": {
+          "default": 1,
+          "props": 2
+        },
+        "biome": {
+          "default": 1,
+          "props": 2
+        }
+      }
+    },
+    {
+      "what": "a class field in the function",
+      "code": "export function f(p) { class A { p = 1; } return [A, p]; }",
+      "does": "neither",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    },
+    {
+      "what": "a redeclared var",
+      "code": "export function f(p) { var p = 1; return p; }",
+      "does": "reassigns",
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0
+        },
+        "biome": {
+          "default": 0,
+          "props": 0
+        }
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "what": "a destructured parameter",
+      "code": "export function f({ q }) { q = 1; return q; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "an array-destructured parameter",
+      "code": "export function f([q]) { q = 1; return q; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "a destructured rest",
+      "code": "export function f({ a, ...rest }) { rest = a; return rest; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "a destructured parameter with a default",
+      "code": "export function f({ q = 1 }) { q = 2; return q; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "an arrow without parentheses, property",
+      "code": "export const f = p => { p.a = 1; };",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "returned",
+      "code": "export function f(p) { return (p.a = 1); }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "an arrow's body",
+      "code": "export const f = (p) => (p.a = 1);",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "the right of ||",
+      "code": "export function f(p) { p.a || (p.a = 1); }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "a variable's initialiser",
+      "code": "export function f(p) { const x = (p.a = 1); return x; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "three levels down",
+      "code": "export function f(p) { p.a.b.c = 1; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "through a computed key",
+      "code": "export function f(p, k) { p[k].a = 1; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "an update",
+      "code": "export function f(p) { p.a++; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "delete",
+      "code": "export function f(p) { delete p.a; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "a pattern",
+      "code": "export function f(p, o) { ({ a: p.a } = o); }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "a loop's head",
+      "code": "export function f(p, o) { for (p.a of o) { console.log(p); } }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "a cast",
+      "code": "export function f(p: unknown) { (p as { a: number }).a = 1; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "a non-null assertion",
+      "code": "export function f(p?: { a: number }) { p!.a = 1; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "a destructured parameter's property",
+      "code": "export function f({ q }) { q.a = 1; }",
+      "bad": [
+        "biome misses it"
+      ]
+    },
+    {
+      "what": "a rest parameter's item",
+      "code": "export function f(...p) { p[0] = 1; }",
+      "bad": [
+        "oxlint reports it",
+        "eslint reports it"
+      ]
+    },
+    {
+      "what": "the right side reads it once",
+      "code": "export function f(p) { p.n = p.n + 1; }",
+      "bad": [
+        "biome reports it 2 times"
+      ]
+    },
+    {
+      "what": "the right side reads it twice",
+      "code": "export function f(p) { p.n = p.n + p.m; }",
+      "bad": [
+        "biome reports it 3 times"
+      ]
+    },
+    {
+      "what": "a default in a pattern",
+      "code": "export function f(p, o) { let x; ({ x = p } = o); return x; }",
+      "bad": [
+        "eslint reports it"
+      ]
+    },
+    {
+      "what": "a property in a pattern's default",
+      "code": "export function f(p, o) { let x; ({ x = p.y } = o); return x; }",
+      "bad": [
+        "eslint reports it"
+      ]
+    },
+    {
+      "what": "a default in an array pattern",
+      "code": "export function f(p, o) { let x; [x = p] = o; return x; }",
+      "bad": [
+        "eslint reports it"
+      ]
+    },
+    {
+      "what": "what a call returned",
+      "code": "export function f(p) { p.get().a = 1; }",
+      "bad": [
+        "oxlint reports it",
+        "eslint reports it"
+      ]
+    },
+    {
+      "what": "what new made",
+      "code": "export function f(p) { new p.Thing().a = 1; }",
+      "bad": [
+        "oxlint reports it",
+        "eslint reports it"
+      ]
+    },
+    {
+      "what": "a redeclared var",
+      "code": "export function f(p) { var p = 1; return p; }",
+      "bad": [
+        "oxlint misses it",
+        "eslint misses it",
+        "biome misses it"
+      ]
+    }
+  ]
+}

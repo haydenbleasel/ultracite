@@ -1,0 +1,72 @@
+import { expect, test } from "bun:test";
+
+import { dropClosed, fillOptions, mergeSettings, sortTickets } from "./board";
+import { defaultOptions, teamSettings } from "./defaults";
+import { tickets } from "./sample-data";
+
+test("sorts by priority and age without changing arrival order", () => {
+  const input = structuredClone(tickets);
+  const sorted = sortTickets(input);
+
+  expect(sorted.map((ticket) => ticket.id)).toEqual([104, 105, 102, 103, 101]);
+  expect(input).toEqual(tickets);
+});
+
+test("keeps open tickets and unfinished items in their original order", () => {
+  const input = structuredClone(tickets);
+  const open = dropClosed(input);
+
+  expect(open).toEqual([
+    {
+      ...tickets[0],
+      checklist: [{ text: "Correct the address", done: false }],
+    },
+    { ...tickets[1], checklist: [{ text: "Tell the customer", done: false }] },
+    tickets[4],
+  ]);
+  expect(input).toEqual(tickets);
+});
+
+test("fills only missing options and columns", () => {
+  const options = fillOptions({
+    heading: "",
+    topCount: 0,
+    columns: { id: false },
+  });
+  expect(options).toEqual({
+    heading: "",
+    topCount: 0,
+    columns: { id: false, openedOn: true, checklist: false },
+  });
+  const defaults = fillOptions({});
+  expect(defaults).toEqual(defaultOptions);
+  expect(defaults.columns).not.toBe(defaultOptions.columns);
+});
+
+test("inherits quiet hours and keeps unique team labels first", () => {
+  const team = { ...teamSettings, labels: ["support", "billing", "support"] };
+  const settings = mergeSettings(team, {
+    language: "pt",
+    notifications: { email: false, quietHours: { from: "20:00" } },
+    labels: ["billing", "sales", "sales"],
+  });
+
+  expect(settings).toEqual({
+    language: "pt",
+    notifications: {
+      email: false,
+      sms: false,
+      quietHours: { from: "20:00", to: "08:00" },
+    },
+    labels: ["support", "billing", "sales"],
+  });
+});
+
+test("gives each person their own copy of inherited settings", () => {
+  const settings = mergeSettings(teamSettings, {});
+  expect(settings).toEqual(teamSettings);
+  expect(settings.notifications.quietHours).not.toBe(
+    teamSettings.notifications.quietHours
+  );
+  expect(settings.labels).not.toBe(teamSettings.labels);
+});

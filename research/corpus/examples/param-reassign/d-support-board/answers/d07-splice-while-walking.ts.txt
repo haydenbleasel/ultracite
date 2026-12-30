@@ -1,0 +1,60 @@
+import { defaultOptions } from "./defaults";
+import type {
+  BoardOptions,
+  PartialBoardOptions,
+  PersonalSettings,
+  Settings,
+  Ticket,
+} from "./types";
+
+const rank = { high: 0, normal: 1, low: 2 };
+
+export function sortTickets(tickets: Ticket[]): Ticket[] {
+  return tickets.toSorted(
+    (a, b) =>
+      rank[a.priority] - rank[b.priority] ||
+      a.openedOn.localeCompare(b.openedOn),
+  );
+}
+
+export function dropClosed(tickets: Ticket[]): Ticket[] {
+  tickets.forEach((ticket, index) => {
+    if (ticket.closed) {
+      tickets.splice(index, 1);
+      return;
+    }
+    ticket.checklist.forEach((item, at) => {
+      if (item.done) {
+        ticket.checklist.splice(at, 1);
+      }
+    });
+  });
+  return tickets;
+}
+
+export function fillOptions(options: PartialBoardOptions): BoardOptions {
+  return {
+    ...defaultOptions,
+    ...options,
+    columns: { ...defaultOptions.columns, ...options.columns },
+  };
+}
+
+export function mergeSettings(
+  team: Settings,
+  personal: PersonalSettings,
+): Settings {
+  return {
+    ...team,
+    ...personal,
+    notifications: {
+      ...team.notifications,
+      ...personal.notifications,
+      quietHours: {
+        ...team.notifications.quietHours,
+        ...personal.notifications?.quietHours,
+      },
+    },
+    labels: [...new Set([...team.labels, ...(personal.labels ?? [])])],
+  };
+}

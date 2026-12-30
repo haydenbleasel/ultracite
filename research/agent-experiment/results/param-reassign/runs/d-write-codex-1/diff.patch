@@ -1,0 +1,141 @@
+--- /dev/null
++++ b/src/board.test.ts
+@@ -0,0 +1,64 @@
++import { expect, test } from "bun:test";
++
++import { dropClosed, fillOptions, mergeSettings, sortTickets } from "./board";
++import { defaultOptions, teamSettings } from "./defaults";
++import { tickets } from "./sample-data";
++
++test("sorts by priority and oldest first without changing arrival order", () => {
++  const input = structuredClone(tickets);
++  const sorted = sortTickets(input);
++
++  expect(sorted.map((ticket) => ticket.id)).toEqual([104, 105, 102, 103, 101]);
++  expect(input).toEqual(tickets);
++});
++
++test("keeps open tickets in order and leaves only unfinished items", () => {
++  const input = structuredClone(tickets);
++  const open = dropClosed(input);
++
++  expect(open).toEqual([
++    { ...tickets[0], checklist: [tickets[0].checklist[1]] },
++    { ...tickets[1], checklist: [tickets[1].checklist[2]] },
++    tickets[4],
++  ]);
++  expect(input).toEqual(tickets);
++});
++
++test("fills missing options and columns while keeping explicit values", () => {
++  expect(fillOptions({})).toEqual(defaultOptions);
++  expect(
++    fillOptions({ heading: "", topCount: 0, columns: { id: false } })
++  ).toEqual({
++    heading: "",
++    topCount: 0,
++    columns: { id: false, openedOn: true, checklist: false },
++  });
++});
++
++test("inherits individual settings and keeps labels in first-seen order", () => {
++  const team = { ...teamSettings, labels: ["support", "sales", "support"] };
++  const settings = mergeSettings(team, {
++    notifications: { email: false, quietHours: { from: "20:00" } },
++    labels: ["sales", "billing", "billing"],
++  });
++
++  expect(settings).toEqual({
++    language: "en",
++    notifications: {
++      email: false,
++      sms: false,
++      quietHours: { from: "20:00", to: "08:00" },
++    },
++    labels: ["support", "sales", "billing"],
++  });
++});
++
++test("editing inherited settings leaves the team settings intact", () => {
++  const team = structuredClone(teamSettings);
++  const settings = mergeSettings(team, {});
++  expect(settings).toEqual(teamSettings);
++
++  settings.notifications.quietHours.to = "10:00";
++  settings.labels.push("billing");
++  expect(team).toEqual(teamSettings);
++});
+--- a/src/board.ts
++++ b/src/board.ts
+@@ -1,26 +1,58 @@
++import { defaultOptions } from "./defaults";
+ import type {
+   BoardOptions,
+   PartialBoardOptions,
+   PersonalSettings,
++  Priority,
+   Settings,
+   Ticket,
+ } from "./types";
+ 
+-export function sortTickets(tickets: Ticket[]): Ticket[] {
+-  throw new Error("Not written yet");
+-}
++const priorityOrder: Record<Priority, number> = { high: 0, normal: 1, low: 2 };
+ 
+-export function dropClosed(tickets: Ticket[]): Ticket[] {
+-  throw new Error("Not written yet");
+-}
++export const sortTickets = (tickets: Ticket[]): Ticket[] =>
++  tickets.toSorted((a, b) => {
++    const priority = priorityOrder[a.priority] - priorityOrder[b.priority];
++    return priority || a.openedOn.localeCompare(b.openedOn);
++  });
+ 
+-export function fillOptions(options: PartialBoardOptions): BoardOptions {
+-  throw new Error("Not written yet");
+-}
++export const dropClosed = (tickets: Ticket[]): Ticket[] =>
++  tickets
++    .filter((ticket) => !ticket.closed)
++    .map((ticket) => ({
++      ...ticket,
++      checklist: ticket.checklist.filter((item) => !item.done),
++    }));
+ 
+-export function mergeSettings(
++export const fillOptions = (options: PartialBoardOptions): BoardOptions => {
++  const { columns } = options;
++  return {
++    heading: options.heading ?? defaultOptions.heading,
++    topCount: options.topCount ?? defaultOptions.topCount,
++    columns: {
++      id: columns?.id ?? defaultOptions.columns.id,
++      openedOn: columns?.openedOn ?? defaultOptions.columns.openedOn,
++      checklist: columns?.checklist ?? defaultOptions.columns.checklist,
++    },
++  };
++};
++
++export const mergeSettings = (
+   team: Settings,
+   personal: PersonalSettings
+-): Settings {
+-  throw new Error("Not written yet");
+-}
++): Settings => {
++  const { notifications } = personal;
++  const { quietHours } = team.notifications;
++  return {
++    language: personal.language ?? team.language,
++    notifications: {
++      email: notifications?.email ?? team.notifications.email,
++      sms: notifications?.sms ?? team.notifications.sms,
++      quietHours: {
++        from: notifications?.quietHours?.from ?? quietHours.from,
++        to: notifications?.quietHours?.to ?? quietHours.to,
++      },
++    },
++    labels: [...new Set([...team.labels, ...(personal.labels ?? [])])],
++  };
++};

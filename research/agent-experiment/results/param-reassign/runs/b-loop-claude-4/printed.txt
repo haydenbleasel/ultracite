@@ -1,0 +1,27 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing src/elementVersion.ts (3 issues) with Claude Code…
+  ✗ src/elementVersion.ts:55:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:56:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:57:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  Claude Code left 3 issues for you to decide:
+  I made no edits: all three issues come from the same intentional in-place mutation, and it can't be fixed properly from inside `src/elementVersion.ts`.
+  
+  **Why a copy breaks things:** `bumpVersion` exists to update `version`, `versionNonce` and `updated` on the element it's given. The rule's usual fix is to return a new object instead, but two callers ignore the return value:
+  - **`src/duplicate.ts:55`**: `duplicateElement` calls `bumpVersion(copy)` and then returns `copy`. With a new object, the duplicate would keep the original's version and nonce.
+  - **`src/duplicate.ts:121`**: `reconcileDuplicatedElements` merges host changes into `duplicate`, then bumps it. That same object is returned in both `elements` and `duplicatedElements`, so the bump would be lost.
+  
+  The tests I saw referencing `bumpVersion` only check its return value, so they wouldn't catch this. Using `Object.assign(element, …)` or a local alias would quiet the linter, but the parameter would still be mutated.
+  
+  **What the fix is:** it needs changes in both files.
+  1. Make `bumpVersion` return `{ ...element, version: (version ?? element.version) + 1, versionNonce: randomInteger(), updated: getUpdatedTimestamp() }`.
+  2. In `duplicateElement`, use the returned element for the rest of the function.
+  3. In `reconcileDuplicatedElements`, build each merged duplicate as a new object and use it in both returned arrays. First confirm that nothing relies on the duplicates keeping their identity, including through `nextElements`.
+  
+  `src/restore.ts:38` already uses the return value, so it needs no edit. However, `bumpElementVersions` would stop mutating the elements passed to it, so check that no caller depends on that.
+  
+  If the in-place update is meant to stay, the alternative is a lint configuration exception for this function, which is your decision.
+│
+└  Fixed 0 of 3 issues with Claude Code. 3 left for you to decide.
+

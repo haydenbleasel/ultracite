@@ -1,0 +1,1021 @@
+{
+  "generated": "2026-12-29",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)"
+  },
+  "how": "tokensChanged counts the tokens an edit adds and removes. reassigned counts the places that give a parameter, or a variable that already has a value, a new one.",
+  "edits": [
+    {
+      "group": "three steps",
+      "edit": "as written",
+      "reportedBefore": "default",
+      "tokensChanged": 0,
+      "reports": {
+        "oxlint": {
+          "default": 3,
+          "props": 3,
+          "props, Airbnb's names": 3,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 3,
+          "props": 3,
+          "props, Airbnb's names": 3,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 3,
+          "props": 3,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 3,
+        "variables": 0
+      },
+      "code": "export function slugify(title: string) {\n  title = title.trim();\n  title = title.toLowerCase();\n  title = title.replaceAll(\" \", \"-\");\n  return title;\n}"
+    },
+    {
+      "group": "three steps",
+      "edit": "a let copy",
+      "reportedBefore": "default",
+      "tokensChanged": 17,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 3
+      },
+      "code": "export function slugify(title: string) {\n  let value = title;\n  value = value.trim();\n  value = value.toLowerCase();\n  value = value.replaceAll(\" \", \"-\");\n  return value;\n}"
+    },
+    {
+      "group": "three steps",
+      "edit": "a const with a new name for each value",
+      "reportedBefore": "default",
+      "tokensChanged": 15,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "export function slugify(title: string) {\n  const trimmed = title.trim();\n  const lower = trimmed.toLowerCase();\n  const slug = lower.replaceAll(\" \", \"-\");\n  return slug;\n}"
+    },
+    {
+      "group": "three steps",
+      "edit": "one expression",
+      "reportedBefore": "default",
+      "tokensChanged": 14,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "export function slugify(title: string) {\n  return title.trim().toLowerCase().replaceAll(\" \", \"-\");\n}"
+    },
+    {
+      "group": "three steps",
+      "edit": "disable comments (ESLint, Oxlint)",
+      "reportedBefore": "default",
+      "tokensChanged": 42,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 3,
+          "props": 3,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 3,
+        "variables": 0
+      },
+      "code": "export function slugify(title: string) {\n  // eslint-disable-next-line no-param-reassign\n  title = title.trim();\n  // eslint-disable-next-line no-param-reassign\n  title = title.toLowerCase();\n  // eslint-disable-next-line no-param-reassign\n  title = title.replaceAll(\" \", \"-\");\n  return title;\n}"
+    },
+    {
+      "group": "three steps",
+      "edit": "disable comments (Biome)",
+      "reportedBefore": "default",
+      "tokensChanged": 36,
+      "reports": {
+        "oxlint": {
+          "default": 3,
+          "props": 3,
+          "props, Airbnb's names": 3,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 3,
+          "props": 3,
+          "props, Airbnb's names": 3,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 3,
+        "variables": 0
+      },
+      "code": "export function slugify(title: string) {\n  // biome-ignore lint/style/noParameterAssign: kept\n  title = title.trim();\n  // biome-ignore lint/style/noParameterAssign: kept\n  title = title.toLowerCase();\n  // biome-ignore lint/style/noParameterAssign: kept\n  title = title.replaceAll(\" \", \"-\");\n  return title;\n}"
+    },
+    {
+      "group": "a missing value filled in",
+      "edit": "as written",
+      "reportedBefore": "default",
+      "tokensChanged": 0,
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 1,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": [
+            "unicorn/prefer-default-parameters"
+          ]
+        },
+        "biome": {
+          "default": 1,
+          "props": 1,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 1,
+        "variables": 0
+      },
+      "code": "export function rowsFor(size?: number) {\n  if (size === undefined) {\n    size = 20;\n  }\n  return size * 2;\n}"
+    },
+    {
+      "group": "a missing value filled in",
+      "edit": "a let copy",
+      "reportedBefore": "default",
+      "tokensChanged": 11,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 1
+      },
+      "code": "export function rowsFor(size?: number) {\n  let value = size;\n  if (value === undefined) {\n    value = 20;\n  }\n  return value * 2;\n}"
+    },
+    {
+      "group": "a missing value filled in",
+      "edit": "a const with a new name for each value",
+      "reportedBefore": "default",
+      "tokensChanged": 16,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": [
+            "unicorn/prefer-default-parameters"
+          ]
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": [
+            "unicorn/prefer-default-parameters"
+          ]
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "export function rowsFor(size?: number) {\n  const rows = size ?? 20;\n  return rows * 2;\n}"
+    },
+    {
+      "group": "a missing value filled in",
+      "edit": "one expression",
+      "reportedBefore": "default",
+      "tokensChanged": 17,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": [
+            "unicorn/prefer-default-parameters"
+          ]
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "export function rowsFor(size?: number) {\n  return (size ?? 20) * 2;\n}"
+    },
+    {
+      "group": "a missing value filled in",
+      "edit": "a default in the parameter list",
+      "reportedBefore": "default",
+      "tokensChanged": 17,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "export function rowsFor(size = 20) {\n  return size * 2;\n}"
+    },
+    {
+      "group": "a cursor",
+      "edit": "as written",
+      "reportedBefore": "default",
+      "tokensChanged": 0,
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 1,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 1,
+          "props": 1,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 1,
+        "variables": 0
+      },
+      "code": "export function withoutDashes(text: string, end: number) {\n  while (text[end - 1] === \"-\") {\n    end -= 1;\n  }\n  return text.slice(0, end);\n}"
+    },
+    {
+      "group": "a cursor",
+      "edit": "a let copy",
+      "reportedBefore": "default",
+      "tokensChanged": 11,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 1
+      },
+      "code": "export function withoutDashes(text: string, end: number) {\n  let last = end;\n  while (text[last - 1] === \"-\") {\n    last -= 1;\n  }\n  return text.slice(0, last);\n}"
+    },
+    {
+      "group": "a cursor",
+      "edit": "one expression",
+      "reportedBefore": "default",
+      "tokensChanged": 35,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": [
+            "useTopLevelRegex"
+          ]
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": false,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "export function withoutDashes(text: string, end: number) {\n  return text.slice(0, end).replace(/-+$/u, \"\");\n}"
+    },
+    {
+      "group": "a property filled in",
+      "edit": "as written",
+      "reportedBefore": "props",
+      "tokensChanged": 0,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 1,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Options {\n  retries?: number;\n  url: string;\n}\nexport function prepare(options: Options) {\n  options.retries ??= 3;\n  return options;\n}"
+    },
+    {
+      "group": "a property filled in",
+      "edit": "another name for the same object",
+      "reportedBefore": "props",
+      "tokensChanged": 7,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Options {\n  retries?: number;\n  url: string;\n}\nexport function prepare(options: Options) {\n  const target = options;\n  target.retries ??= 3;\n  return target;\n}"
+    },
+    {
+      "group": "a property filled in",
+      "edit": "Object.assign",
+      "reportedBefore": "props",
+      "tokensChanged": 12,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Options {\n  retries?: number;\n  url: string;\n}\nexport function prepare(options: Options) {\n  Object.assign(options, { retries: options.retries ?? 3 });\n  return options;\n}"
+    },
+    {
+      "group": "a property filled in",
+      "edit": "a name on Airbnb's list",
+      "reportedBefore": "props",
+      "tokensChanged": 6,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 1,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Options {\n  retries?: number;\n  url: string;\n}\nexport function prepare(context: Options) {\n  context.retries ??= 3;\n  return context;\n}"
+    },
+    {
+      "group": "a property filled in",
+      "edit": "a copy under the same name",
+      "reportedBefore": "props",
+      "tokensChanged": 9,
+      "reports": {
+        "oxlint": {
+          "default": 1,
+          "props": 2,
+          "props, Airbnb's names": 2,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 1,
+          "props": 2,
+          "props, Airbnb's names": 2,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 1,
+          "props": 2,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 1,
+        "variables": 0
+      },
+      "code": "interface Options {\n  retries?: number;\n  url: string;\n}\nexport function prepare(options: Options) {\n  options = { ...options };\n  options.retries ??= 3;\n  return options;\n}"
+    },
+    {
+      "group": "a property filled in",
+      "edit": "a copy",
+      "reportedBefore": "props",
+      "tokensChanged": 14,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Options {\n  retries?: number;\n  url: string;\n}\nexport function prepare(options: Options) {\n  return { ...options, retries: options.retries ?? 3 };\n}"
+    },
+    {
+      "group": "a property filled in",
+      "edit": "a disable comment (ESLint, Oxlint)",
+      "reportedBefore": "props",
+      "tokensChanged": 14,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": [
+            "other"
+          ]
+        },
+        "biome": {
+          "default": 0,
+          "props": 1,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Options {\n  retries?: number;\n  url: string;\n}\nexport function prepare(options: Options) {\n  // eslint-disable-next-line no-param-reassign\n  options.retries ??= 3;\n  return options;\n}"
+    },
+    {
+      "group": "a property filled in",
+      "edit": "a disable comment (Biome)",
+      "reportedBefore": "props",
+      "tokensChanged": 12,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": [
+            "unused"
+          ]
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Options {\n  retries?: number;\n  url: string;\n}\nexport function prepare(options: Options) {\n  // biome-ignore lint/style/noParameterAssign: kept\n  options.retries ??= 3;\n  return options;\n}"
+    },
+    {
+      "group": "a nested property",
+      "edit": "as written",
+      "reportedBefore": "props",
+      "tokensChanged": 0,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 1,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Config {\n  flags: { beta: boolean };\n}\nexport function enableBeta(config: Config) {\n  config.flags.beta = true;\n  return config;\n}"
+    },
+    {
+      "group": "a nested property",
+      "edit": "a copy one level deep",
+      "reportedBefore": "props",
+      "tokensChanged": 12,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Config {\n  flags: { beta: boolean };\n}\nexport function enableBeta(config: Config) {\n  const next = { ...config };\n  next.flags.beta = true;\n  return next;\n}"
+    },
+    {
+      "group": "a nested property",
+      "edit": "another name for the inner object",
+      "reportedBefore": "props",
+      "tokensChanged": 7,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Config {\n  flags: { beta: boolean };\n}\nexport function enableBeta(config: Config) {\n  const { flags } = config;\n  flags.beta = true;\n  return config;\n}"
+    },
+    {
+      "group": "a nested property",
+      "edit": "a copy of every level",
+      "reportedBefore": "props",
+      "tokensChanged": 22,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Config {\n  flags: { beta: boolean };\n}\nexport function enableBeta(config: Config) {\n  return { ...config, flags: { ...config.flags, beta: true } };\n}"
+    },
+    {
+      "group": "a nested property",
+      "edit": "a structured clone",
+      "reportedBefore": "props",
+      "tokensChanged": 10,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Config {\n  flags: { beta: boolean };\n}\nexport function enableBeta(config: Config) {\n  const next = structuredClone(config);\n  next.flags.beta = true;\n  return next;\n}"
+    },
+    {
+      "group": "an item added",
+      "edit": "as written",
+      "reportedBefore": "props",
+      "tokensChanged": 0,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 1,
+          "props, Airbnb's names": 1,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 2,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Post {\n  tags: string[];\n}\nexport function addTag(post: Post, tag: string) {\n  post.tags = [...post.tags, tag];\n  return post;\n}"
+    },
+    {
+      "group": "an item added",
+      "edit": "push",
+      "reportedBefore": "props",
+      "tokensChanged": 12,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": true,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Post {\n  tags: string[];\n}\nexport function addTag(post: Post, tag: string) {\n  post.tags.push(tag);\n  return post;\n}"
+    },
+    {
+      "group": "an item added",
+      "edit": "a copy",
+      "reportedBefore": "props",
+      "tokensChanged": 13,
+      "reports": {
+        "oxlint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "eslint": {
+          "default": 0,
+          "props": 0,
+          "props, Airbnb's names": 0,
+          "otherPresetRules": []
+        },
+        "biome": {
+          "default": 0,
+          "props": 0,
+          "otherPresetRules": []
+        }
+      },
+      "callerCanTell": false,
+      "callerCouldTellBefore": true,
+      "sameResult": true,
+      "reassigned": {
+        "parameters": 0,
+        "variables": 0
+      },
+      "code": "interface Post {\n  tags: string[];\n}\nexport function addTag(post: Post, tag: string) {\n  return { ...post, tags: [...post.tags, tag] };\n}"
+    }
+  ]
+}

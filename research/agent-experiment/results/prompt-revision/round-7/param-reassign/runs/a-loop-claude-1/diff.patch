@@ -1,0 +1,186 @@
+--- a/src/get-img-props.ts
++++ b/src/get-img-props.ts
+@@ -109,29 +109,22 @@
+     };
+   }
+ 
+-  if (layout) {
+-    if (layout === "fill") {
+-      fill = true;
+-    }
+-    const layoutToStyle: Record<string, Record<string, string> | undefined> = {
+-      intrinsic: { maxWidth: "100%", height: "auto" },
+-      responsive: { width: "100%", height: "auto" },
+-    };
+-    const layoutToSizes: Record<string, string | undefined> = {
+-      responsive: "100vw",
+-      fill: "100vw",
+-    };
+-    const layoutStyle = layoutToStyle[layout];
+-    if (layoutStyle) {
+-      style = { ...style, ...layoutStyle };
+-    }
+-    const layoutSizes = layoutToSizes[layout];
+-    if (layoutSizes && !sizes) {
+-      sizes = layoutSizes;
+-    }
+-  }
++  const layoutToStyle: Record<string, Record<string, string> | undefined> = {
++    intrinsic: { maxWidth: "100%", height: "auto" },
++    responsive: { width: "100%", height: "auto" },
++  };
++  const layoutToSizes: Record<string, string | undefined> = {
++    responsive: "100vw",
++    fill: "100vw",
++  };
++  const layoutStyle = layout ? layoutToStyle[layout] : undefined;
++  const layoutSizes = layout ? layoutToSizes[layout] : undefined;
++  const isFill = layout === "fill" || fill;
++  const styleWithLayout: Style = { ...style, ...layoutStyle };
++  const sizesWithLayout = layoutSizes && !sizes ? layoutSizes : sizes;
+ 
+   let staticSrc = "";
++  let staticBlurDataURL: string | undefined;
+   let widthInt = getInt(width);
+   let heightInt = getInt(height);
+   let blurWidth: number | undefined;
+@@ -149,10 +142,10 @@
+ 
+     blurWidth = staticImageData.blurWidth;
+     blurHeight = staticImageData.blurHeight;
+-    blurDataURL = blurDataURL || staticImageData.blurDataURL;
++    staticBlurDataURL = staticImageData.blurDataURL;
+     staticSrc = staticImageData.src;
+ 
+-    if (!fill) {
++    if (!isFill) {
+       if (!widthInt && !heightInt) {
+         widthInt = staticImageData.width;
+         heightInt = staticImageData.height;
+@@ -162,57 +155,55 @@
+       }
+     }
+   }
+-  src = typeof src === "string" ? src : staticSrc;
++  const imageSrc = typeof src === "string" ? src : staticSrc;
++  const imageBlurDataURL = blurDataURL || staticBlurDataURL;
+ 
+-  let isLazy = !preload && (loading === "lazy" || loading === undefined);
+-  if (!src || src.startsWith("data:") || src.startsWith("blob:")) {
+-    // https://developer.mozilla.org/docs/Web/HTTP/Basics_of_HTTP/Data_URIs
+-    unoptimized = true;
+-    isLazy = false;
+-  }
+-  if (config.unoptimized) {
+-    unoptimized = true;
+-  }
+-  if (
++  // https://developer.mozilla.org/docs/Web/HTTP/Basics_of_HTTP/Data_URIs
++  const isEmptyOrInlineSrc =
++    !imageSrc || imageSrc.startsWith("data:") || imageSrc.startsWith("blob:");
++  const isLazy =
++    !isEmptyOrInlineSrc &&
++    !preload &&
++    (loading === "lazy" || loading === undefined);
++  // Special case to make svg serve as-is to avoid proxying
++  // through the built-in Image Optimization API.
++  const isSvgServedAsIs =
+     isDefaultLoader &&
+     !config.dangerouslyAllowSVG &&
+-    src.split("?", 1)[0].endsWith(".svg")
+-  ) {
+-    // Special case to make svg serve as-is to avoid proxying
+-    // through the built-in Image Optimization API.
+-    unoptimized = true;
+-  }
++    imageSrc.split("?", 1)[0].endsWith(".svg");
++  const isUnoptimized =
++    isEmptyOrInlineSrc || config.unoptimized || isSvgServedAsIs || unoptimized;
+ 
+-  if (fill) {
++  if (isFill) {
+     if (width) {
+       throw new Error(
+-        `Image with src "${src}" has both "width" and "fill" properties. Only one should be used.`
++        `Image with src "${imageSrc}" has both "width" and "fill" properties. Only one should be used.`
+       );
+     }
+   } else {
+     if (widthInt === undefined) {
+       throw new TypeError(
+-        `Image with src "${src}" is missing required "width" property.`
++        `Image with src "${imageSrc}" is missing required "width" property.`
+       );
+     } else if (isNaN(widthInt)) {
+       throw new TypeError(
+-        `Image with src "${src}" has invalid "width" property. Expected a numeric value in pixels but received "${width}".`
++        `Image with src "${imageSrc}" has invalid "width" property. Expected a numeric value in pixels but received "${width}".`
+       );
+     }
+     if (heightInt === undefined) {
+       throw new TypeError(
+-        `Image with src "${src}" is missing required "height" property.`
++        `Image with src "${imageSrc}" is missing required "height" property.`
+       );
+     }
+   }
+-  if (placeholder === "blur" && !blurDataURL) {
++  if (placeholder === "blur" && !imageBlurDataURL) {
+     throw new Error(
+-      `Image with src "${src}" has "placeholder='blur'" property but is missing the "blurDataURL" property.`
++      `Image with src "${imageSrc}" has "placeholder='blur'" property but is missing the "blurDataURL" property.`
+     );
+   }
+ 
+   const imgStyle: Style = Object.assign(
+-    fill
++    isFill
+       ? {
+           position: "absolute",
+           height: "100%",
+@@ -224,7 +215,7 @@
+         }
+       : {},
+     { color: "transparent" },
+-    style
++    styleWithLayout
+   );
+ 
+   const backgroundImage =
+@@ -236,7 +227,7 @@
+             heightInt,
+             blurWidth,
+             blurHeight,
+-            blurDataURL: blurDataURL || "", // assume not undefined
++            blurDataURL: imageBlurDataURL || "", // assume not undefined
+           })}")`
+         : `url("${placeholder}")`; // assume `data:image/`
+ 
+@@ -251,11 +242,11 @@
+ 
+   const imgAttributes = generateImgAttrs({
+     config,
+-    src,
+-    unoptimized,
++    src: imageSrc,
++    unoptimized: isUnoptimized,
+     width: widthInt,
+     quality: getInt(quality),
+-    sizes,
++    sizes: sizesWithLayout,
+     loader,
+   });
+ 
+@@ -270,6 +261,11 @@
+     srcSet: imgAttributes.srcSet,
+     src: overrideSrc || imgAttributes.src,
+   };
+-  const meta = { unoptimized, preload, placeholder, fill };
++  const meta = {
++    unoptimized: isUnoptimized,
++    preload,
++    placeholder,
++    fill: isFill,
++  };
+   return { props, meta };
+ }

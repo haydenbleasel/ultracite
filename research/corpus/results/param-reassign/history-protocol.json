@@ -1,0 +1,56 @@
+{
+  "written": "2026-12-29, before the search was run",
+  "question": "Which of the two caused more bugs that somebody went back to fix: giving a parameter a new value, or changing the object a parameter points at?",
+  "kinds": {
+    "a": "A bug caused by a parameter being reassigned: later code, a closure or a message used the parameter and got the new value where it needed the one passed in, or the new value was wrong for another path through the function.",
+    "b": "A bug caused by an argument being changed: a function altered an object, array, Map or Set that its caller, another caller or a later call still used."
+  },
+  "commits": "Every first-parent commit on the default branch of the eight history clones that changes JavaScript or TypeScript in the shipped-code folders (swe-history.cjs's SCOPES), tests, fixtures and generated files left out.",
+  "fixFilter": "The subject has to read like a fix: fix, bug, regress, revert, crash, incorrect, wrong, broken, handle, prevent, avoid, ensure, should, allow, respect, do not or don't. The same for both kinds.",
+  "diffSearch": {
+    "repos": [
+      "zod",
+      "hono",
+      "trpc",
+      "vite",
+      "astro",
+      "excalidraw"
+    ],
+    "why": "Next.js and VS Code are blobless clones, so git can't read their diffs without fetching, and nothing is fetched.",
+    "method": "For every changed file in a fix, parse the version before and the version after with the inventory (pr-lib.cjs, names only, no types) and compare what each function does to its parameters. Then read the removed and added lines.",
+    "hits": {
+      "a1": "a place that gave a parameter a new value is gone after the fix, in lines the commit touched",
+      "b1": "a place that changed a parameter's object is gone after the fix, in lines the commit touched, directly or through an alias",
+      "b2": "a copy appears where there was none: `[...x]`, `{ ...x`, `x.slice()`, `structuredClone(x)`, `cloneDeep(x)`, `Object.assign({}, x`, `Array.from(x)`, or `toSorted`, `toReversed`, `toSpliced`, with the same `x` uncopied in a removed line of the hunk"
+    }
+  },
+  "messageSearch": {
+    "repos": "all eight",
+    "terms": {
+      "a": "reassign | no-param-reassign | noParameterAssign | overwrit(e|es|ing|ten) | overrid(e|es|ing|den) … (param|argument|variable|value) | clobber | shadow(ed|ing|s) | original (value|argument|input|url|path|name|options|request|error) | wrong (variable|value|argument) | stale (value|variable|argument) | (param|parameter|argument) (is|was|being|gets) (changed|modified|replaced|lost)",
+      "b": "mutat | in place | in-place | side effect | side-effect | shared (object|reference|state|array|options|config|instance) | same (object|reference|array|instance) | clone | (shallow|deep|defensive) copy | copy (of|the) | frozen | freeze | readonly | read-only | immutab | modif(y|ies|ied|ying) (the )?(input|original|argument|options|config|user|passed) | leak(s|ed|ing)? (between|across|into)"
+    }
+  },
+  "candidatesPerKind": {
+    "diffs, six repos": "40 (kind b: 20 from b1 and 20 from b2)",
+    "messages, six repos": 20,
+    "messages, Next.js and VS Code (diff read through the GitHub API, read-only)": 10,
+    "total": 70,
+    "order": "seeded shuffle within each repo, then one from each repo in turn, so no repo fills the list",
+    "shortfall": "If a list is shorter than its quota every entry is read, and the shortfall isn't made up from another list. A commit drawn for one list isn't drawn again for the same kind."
+  },
+  "confirmed": "The diff or the message has to show all three: what was reassigned or changed, who then got the wrong value, and that somebody treated it as a bug (the message says so, an issue is linked, or a test was added for it). `probable` is for two of the three. Refactors, types-only changes and new features are not bugs. A bug counts under the kind that caused it, whichever list it came from.",
+  "forEachConfirmed": [
+    "what went wrong for users",
+    "how long the faulty line had been there",
+    "the form of the change or assignment, by the inventory's names",
+    "whether the object was a parameter of the function that changed it, or something else it could reach",
+    "whether the rule reports the faulty line at the default and with property checks on, in each linter",
+    "whether anything in Ultracite's core and react presets reports it"
+  ],
+  "addedAfterTheFirst140WereRead": {
+    "why": "The sample held seven argument bugs, too few to say what form such changes take or what a linter sees of them.",
+    "what": "Every other fix in the eight clones whose message names the thing itself (pr-history-named.cjs): 96 for kind b and 31 for kind a, all read.",
+    "use": "The list of bugs, their forms, their age and what the rule reports. Never the comparison between the two kinds, which is the planned sample's alone, because messages name mutation far more readily than reassignment."
+  }
+}

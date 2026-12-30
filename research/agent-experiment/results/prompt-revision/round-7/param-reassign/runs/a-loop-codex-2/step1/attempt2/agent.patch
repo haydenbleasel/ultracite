@@ -1,0 +1,20 @@
+--- a/src/get-img-props.ts
++++ b/src/get-img-props.ts
+@@ -26,7 +26,7 @@
+   );
+ }
+ 
+-function getStaticImageData(src: string | StaticImport) {
++const getStaticImageData = (src: string | StaticImport) => {
+   if (!isStaticImport(src)) {
+     return;
+   }
+@@ -39,7 +39,7 @@
+     );
+   }
+   return staticImageData;
+-}
++};
+ 
+ function getInt(x: unknown): number | undefined {
+   if (x === undefined) {

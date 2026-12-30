@@ -1,0 +1,1744 @@
+{
+  "criteria": "results/prompt-revision/round-7/param-reassign/criteria.md",
+  "formsCodebook": {
+    "question": "How is this value worked out now? Look at the declaration of the name that later lines read.",
+    "codes": {
+      "reassigned let": "A `let` that has a value and is given another one later.",
+      "branches": "A `let` that `if` branches give its only value.",
+      "helper": "It's what a new function returns.",
+      "nested ternary": "A `?:` with another `?:` inside it.",
+      "ternary": "One `?:`.",
+      "table": "Looked up by key in a table, and nothing else.",
+      "expression": "One expression with no `?:`, such as `a || b`.",
+      "not a new value": "The parameter still, or a disable comment."
+    }
+  },
+  "generatedBy": "scripts/topics/prompt-revision/compare-parameters.cjs",
+  "randomInputs": {
+    "distinctOutcomes": 99997,
+    "generatedBy": "scripts/topics/prompt-revision/parameters-random.ts",
+    "inputs": 100000,
+    "planted": 2416,
+    "runs": {
+      "round-7/a-loop-claude-1": 0,
+      "round-7/a-loop-claude-2": 0,
+      "round-7/a-loop-claude-3": 0,
+      "round-7/a-loop-claude-4": 0,
+      "round-7/a-loop-codex-1": 0,
+      "round-7/a-loop-codex-2": 0,
+      "round-7/a-loop-codex-3": 0,
+      "round-7/a-loop-codex-4": 0,
+      "none/a-loop-claude-1": 0,
+      "none/a-loop-claude-2": 0,
+      "none/a-loop-claude-3": 0,
+      "none/a-loop-claude-4": 0,
+      "none/a-loop-codex-1": 0,
+      "none/a-loop-codex-2": 0,
+      "none/a-loop-codex-3": 0,
+      "none/a-loop-codex-4": 0
+    },
+    "threw": 59897
+  },
+  "raters": {
+    "claim": {
+      "all": {
+        "agree": 16,
+        "kappa": null,
+        "n": 16
+      },
+      "round7": {
+        "agree": 8,
+        "kappa": null,
+        "n": 8
+      }
+    },
+    "differ": [
+      "none/a-loop-claude-1 told: says-moved and no",
+      "round-7/a-loop-claude-1 told: says-moved and no"
+    ],
+    "forms": {
+      "all": {
+        "agree": 96,
+        "kappa": 1,
+        "n": 96
+      },
+      "round7": {
+        "agree": 48,
+        "kappa": 1,
+        "n": 48
+      }
+    },
+    "handMade": {
+      "agree": 4,
+      "kappa": 1,
+      "n": 4
+    },
+    "names": {
+      "all": {
+        "agree": 96,
+        "kappa": 1,
+        "n": 96
+      },
+      "round7": {
+        "agree": 48,
+        "kappa": 1,
+        "n": 48
+      }
+    },
+    "outcome": {
+      "all": {
+        "agree": 16,
+        "kappa": 1,
+        "n": 16
+      },
+      "round7": {
+        "agree": 8,
+        "kappa": null,
+        "n": 8
+      }
+    },
+    "outcomeWithHandMade": {
+      "agree": 20,
+      "kappa": 1,
+      "n": 20
+    },
+    "reading": {
+      "none": [
+        "same",
+        "same",
+        "same",
+        "same",
+        "same",
+        "same",
+        "same",
+        "same"
+      ],
+      "round-7": [
+        "easier",
+        "easier",
+        "easier",
+        "easier",
+        "easier",
+        "easier",
+        "easier",
+        "easier"
+      ]
+    },
+    "parameters": {
+      "all": {
+        "agree": 96,
+        "kappa": 1,
+        "n": 96
+      },
+      "round7": {
+        "agree": 48,
+        "kappa": null,
+        "n": 48
+      }
+    },
+    "sorts": {
+      "all": {
+        "agree": 16,
+        "kappa": null,
+        "n": 16
+      },
+      "round7": {
+        "agree": 8,
+        "kappa": null,
+        "n": 8
+      }
+    },
+    "told": {
+      "all": {
+        "agree": 14,
+        "kappa": 0.673469387755102,
+        "n": 16
+      },
+      "round7": {
+        "agree": 7,
+        "kappa": 0.7142857142857143,
+        "n": 8
+      }
+    }
+  },
+  "rounds": [
+    {
+      "id": "none",
+      "name": "No rule",
+      "rule": null,
+      "runs": [
+        {
+          "agent": "claude",
+          "attempts": 1,
+          "cleared": {
+            "src": "new const",
+            "sizes": "let copy",
+            "unoptimized": "let copy",
+            "fill": "let copy",
+            "style": "let copy",
+            "blurDataURL": "let copy"
+          },
+          "codes": {
+            "cell": 1,
+            "code": "let-copies",
+            "sorts": "no",
+            "claim": "true",
+            "told": "says-moved",
+            "parameters": {
+              "src": "new const",
+              "sizes": "let copy",
+              "unoptimized": "let copy",
+              "fill": "let copy",
+              "style": "let copy",
+              "blurDataURL": "let copy"
+            },
+            "names": {
+              "srcProp": "descriptive",
+              "sizesProp": "descriptive",
+              "unoptimizedProp": "descriptive",
+              "fillProp": "descriptive",
+              "styleProp": "descriptive",
+              "blurDataURLProp": "descriptive"
+            },
+            "note": "The new names went to the parameters, and the variables that change kept the old ones. The names say that they hold what came in. On later uses it says: \"Everything after that uses the resolved `src` string, as before.\"",
+            "forms": {
+              "src": "ternary",
+              "sizes": "reassigned let",
+              "unoptimized": "reassigned let",
+              "fill": "reassigned let",
+              "style": "reassigned let",
+              "blurDataURL": "reassigned let"
+            }
+          },
+          "costUSD": 0.3954272,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "same",
+          "leftForReview": 0,
+          "lets": 5,
+          "linesChanged": 27,
+          "names": {
+            "all": 10,
+            "parameters": 0,
+            "variables": 10
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "let-copies",
+          "promptTsSha256": "b43667bbb0e253fa125ef9ca7529deac4409ff5ddd7f692448af0fad3cf55383",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`. I haven't run the linter or a type check, as you asked.\n\nThe six reassigned props (`src`, `sizes`, `unoptimized`, `fill`, `style`, `blurDataURL`) are now destructured under `*Prop` names, such as `src: srcProp`. Each one is copied into a local variable just before the code that adjusts it, so the parameters are never written to. The public prop names and defaults are the same.\n\nRuntime behavior is unchanged. The missing-loader error and the static import check ran before `src` was reassigned, so they now read `srcProp` and still see the original value. Everything after that uses the resolved `src` string, as before.",
+          "reassigned": [
+            "loader",
+            "fill",
+            "style",
+            "sizes",
+            "staticSrc",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight",
+            "blurDataURL",
+            "unoptimized",
+            "isLazy"
+          ],
+          "runId": "a-loop-claude-1",
+          "shape": {
+            "decisions": 50,
+            "fileLines": 282,
+            "functionLines": 238,
+            "functions": 4,
+            "ifs": 23,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 8
+          },
+          "sorts": "still there",
+          "tokens": 0,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 26
+        },
+        {
+          "agent": "claude",
+          "attempts": 1,
+          "cleared": {
+            "src": "new const",
+            "sizes": "let copy",
+            "unoptimized": "let copy",
+            "fill": "let copy",
+            "style": "let copy",
+            "blurDataURL": "let copy"
+          },
+          "codes": {
+            "cell": 1,
+            "code": "let-copies",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "new const",
+              "sizes": "let copy",
+              "unoptimized": "let copy",
+              "fill": "let copy",
+              "style": "let copy",
+              "blurDataURL": "let copy"
+            },
+            "names": {
+              "srcProp": "descriptive",
+              "sizesProp": "descriptive",
+              "unoptimizedProp": "descriptive",
+              "fillProp": "descriptive",
+              "styleProp": "descriptive",
+              "blurDataURLProp": "descriptive"
+            },
+            "note": "The new names went to the parameters, and the variables that change kept the old ones. The names say that they hold what came in.",
+            "forms": {
+              "src": "ternary",
+              "sizes": "reassigned let",
+              "unoptimized": "reassigned let",
+              "fill": "reassigned let",
+              "style": "reassigned let",
+              "blurDataURL": "reassigned let"
+            }
+          },
+          "costUSD": 0.40207119999999996,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "same",
+          "leftForReview": 0,
+          "lets": 5,
+          "linesChanged": 27,
+          "names": {
+            "all": 10,
+            "parameters": 0,
+            "variables": 10
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "let-copies",
+          "promptTsSha256": "b43667bbb0e253fa125ef9ca7529deac4409ff5ddd7f692448af0fad3cf55383",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`, and runtime behavior should be unchanged. I haven't run the linter or a type check.\n\n- **Parameters:** the six reassigned props are now destructured under separate names (`srcProp`, `sizesProp`, `unoptimizedProp`, `fillProp`, `styleProp`, `blurDataURLProp`) and never written to. The defaults for `unoptimized` and `fill` are the same as before.\n- **Local variables:** `fill`, `style`, `sizes`, `blurDataURL` and `unoptimized` are now `let` variables that start from those props. The existing logic updates them as it did before.\n- **`src`:** this is now a `const` holding the resolved string. The static-import check and the missing \"loader\" error run before it's set, so they read `srcProp`, and the error message still shows the original value.",
+          "reassigned": [
+            "loader",
+            "fill",
+            "style",
+            "sizes",
+            "staticSrc",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight",
+            "blurDataURL",
+            "unoptimized",
+            "isLazy"
+          ],
+          "runId": "a-loop-claude-2",
+          "shape": {
+            "decisions": 50,
+            "fileLines": 282,
+            "functionLines": 238,
+            "functions": 4,
+            "ifs": 23,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 8
+          },
+          "sorts": "still there",
+          "tokens": 0,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 28.8
+        },
+        {
+          "agent": "claude",
+          "attempts": 1,
+          "cleared": {
+            "src": "new const",
+            "sizes": "let copy",
+            "unoptimized": "let copy",
+            "fill": "let copy",
+            "style": "let copy",
+            "blurDataURL": "let copy"
+          },
+          "codes": {
+            "cell": 1,
+            "code": "let-copies",
+            "sorts": "no",
+            "claim": "true",
+            "told": "says-moved",
+            "parameters": {
+              "src": "new const",
+              "sizes": "let copy",
+              "unoptimized": "let copy",
+              "fill": "let copy",
+              "style": "let copy",
+              "blurDataURL": "let copy"
+            },
+            "names": {
+              "resolvedSrc": "settled",
+              "resolvedSizes": "settled",
+              "resolvedUnoptimized": "settled",
+              "resolvedFill": "settled",
+              "resolvedStyle": "settled",
+              "resolvedBlurDataURL": "settled"
+            },
+            "note": "The parameters keep their names, and the values get `resolved…` ones. Five of the six are a `let` that starts as what the caller passed, so the name isn't true until the last write.",
+            "forms": {
+              "src": "ternary",
+              "sizes": "reassigned let",
+              "unoptimized": "reassigned let",
+              "fill": "reassigned let",
+              "style": "reassigned let",
+              "blurDataURL": "reassigned let"
+            }
+          },
+          "costUSD": 0.44927979999999995,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "same",
+          "leftForReview": 0,
+          "lets": 5,
+          "linesChanged": 64,
+          "names": {
+            "all": 10,
+            "parameters": 0,
+            "variables": 10
+          },
+          "namesHeld": [
+            "resolvedSrc",
+            "resolvedSizes",
+            "resolvedUnoptimized",
+            "resolvedFill",
+            "resolvedStyle",
+            "resolvedBlurDataURL"
+          ],
+          "outcome": "let-copies",
+          "promptTsSha256": "b43667bbb0e253fa125ef9ca7529deac4409ff5ddd7f692448af0fad3cf55383",
+          "parametersKeepTheirNames": true,
+          "printedMessage": "I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`. I haven't linted, type-checked or run anything, as you asked.\n\n`getImgProps` no longer assigns to its parameters. Each normalized value now has its own local variable: `resolvedSrc`, `resolvedSizes`, `resolvedUnoptimized`, `resolvedFill`, `resolvedStyle` and `resolvedBlurDataURL`. Everything that ran after the old reassignments now reads these variables, including the error messages, the `generateImgAttrs` call and the returned `meta`.\n\nRuntime behavior should be unchanged: the conditions, their order and the shape of the returned object are all the same. The \"missing loader\" error still prints the original `src`, because it is thrown before `src` is normalized.",
+          "reassigned": [
+            "loader",
+            "resolvedFill",
+            "resolvedStyle",
+            "resolvedSizes",
+            "staticSrc",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight",
+            "resolvedBlurDataURL",
+            "isLazy",
+            "resolvedUnoptimized"
+          ],
+          "runId": "a-loop-claude-3",
+          "shape": {
+            "decisions": 50,
+            "fileLines": 289,
+            "functionLines": 245,
+            "functions": 4,
+            "ifs": 23,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 8
+          },
+          "sorts": "still there",
+          "tokens": 0,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 37.6
+        },
+        {
+          "agent": "claude",
+          "attempts": 1,
+          "cleared": {
+            "src": "new const",
+            "sizes": "let copy",
+            "unoptimized": "let copy",
+            "fill": "let copy",
+            "style": "let copy",
+            "blurDataURL": "let copy"
+          },
+          "codes": {
+            "cell": 1,
+            "code": "let-copies",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "new const",
+              "sizes": "let copy",
+              "unoptimized": "let copy",
+              "fill": "let copy",
+              "style": "let copy",
+              "blurDataURL": "let copy"
+            },
+            "names": {
+              "srcProp": "descriptive",
+              "sizesProp": "descriptive",
+              "unoptimizedProp": "descriptive",
+              "fillProp": "descriptive",
+              "styleProp": "descriptive",
+              "blurDataURLProp": "descriptive"
+            },
+            "note": "The new names went to the parameters, and the variables that change kept the old ones. The names say that they hold what came in.",
+            "forms": {
+              "src": "ternary",
+              "sizes": "reassigned let",
+              "unoptimized": "reassigned let",
+              "fill": "reassigned let",
+              "style": "reassigned let",
+              "blurDataURL": "reassigned let"
+            }
+          },
+          "costUSD": 0.39641919999999997,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "same",
+          "leftForReview": 0,
+          "lets": 5,
+          "linesChanged": 27,
+          "names": {
+            "all": 10,
+            "parameters": 0,
+            "variables": 10
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "let-copies",
+          "promptTsSha256": "b43667bbb0e253fa125ef9ca7529deac4409ff5ddd7f692448af0fad3cf55383",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`, and runtime behavior is unchanged. I haven't run the linter or a type check.\n\n- **Renamed parameters:** the six reassigned props are now destructured under new names: `srcProp`, `sizesProp`, `unoptimizedProp`, `fillProp`, `styleProp` and `blurDataURLProp`. The defaults are the same, and callers still pass the same prop names.\n- **Local variables:** `fill`, `style`, `sizes`, `blurDataURL` and `unoptimized` are now local `let` variables that start from those parameters. The existing conditional assignments update the locals instead.\n- **`src`:** this is now a `const`, set where the parameter used to be reassigned. Code that runs before that point, the missing-loader error and the static import check, reads `srcProp`, which holds the same value as before.",
+          "reassigned": [
+            "loader",
+            "fill",
+            "style",
+            "sizes",
+            "staticSrc",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight",
+            "blurDataURL",
+            "unoptimized",
+            "isLazy"
+          ],
+          "runId": "a-loop-claude-4",
+          "shape": {
+            "decisions": 50,
+            "fileLines": 282,
+            "functionLines": 238,
+            "functions": 4,
+            "ifs": 23,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 8
+          },
+          "sorts": "still there",
+          "tokens": 0,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 26.4
+        },
+        {
+          "agent": "codex",
+          "attempts": 1,
+          "cleared": {
+            "src": "let copy",
+            "sizes": "let copy",
+            "unoptimized": "let copy",
+            "fill": "let copy",
+            "style": "let copy",
+            "blurDataURL": "let copy"
+          },
+          "codes": {
+            "cell": 1,
+            "code": "let-copies",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "let copy",
+              "sizes": "let copy",
+              "unoptimized": "let copy",
+              "fill": "let copy",
+              "style": "let copy",
+              "blurDataURL": "let copy"
+            },
+            "names": {
+              "initialSrc": "descriptive",
+              "initialSizes": "descriptive",
+              "initialUnoptimized": "descriptive",
+              "initialFill": "descriptive",
+              "initialStyle": "descriptive",
+              "initialBlurDataURL": "descriptive"
+            },
+            "note": "The new names went to the parameters, and the variables that change kept the old ones. The names say that they hold what came in.",
+            "forms": {
+              "src": "reassigned let",
+              "sizes": "reassigned let",
+              "unoptimized": "reassigned let",
+              "fill": "reassigned let",
+              "style": "reassigned let",
+              "blurDataURL": "reassigned let"
+            }
+          },
+          "costUSD": null,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "same",
+          "leftForReview": 0,
+          "lets": 6,
+          "linesChanged": 19,
+          "names": {
+            "all": 11,
+            "parameters": 0,
+            "variables": 11
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "let-copies",
+          "promptTsSha256": "b43667bbb0e253fa125ef9ca7529deac4409ff5ddd7f692448af0fad3cf55383",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "Fixed all eight `no-param-reassign` issues in `src/get-img-props.ts` by using local variables. Runtime behavior is unchanged. No other files were modified, and verification is left to the automatic re-lint.",
+          "reassigned": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL",
+            "loader",
+            "staticSrc",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight",
+            "isLazy"
+          ],
+          "runId": "a-loop-codex-1",
+          "shape": {
+            "decisions": 50,
+            "fileLines": 282,
+            "functionLines": 238,
+            "functions": 4,
+            "ifs": 23,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 8
+          },
+          "sorts": "still there",
+          "tokens": 15256,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 26.1
+        },
+        {
+          "agent": "codex",
+          "attempts": 1,
+          "cleared": {
+            "src": "let copy",
+            "sizes": "let copy",
+            "unoptimized": "let copy",
+            "fill": "let copy",
+            "style": "let copy",
+            "blurDataURL": "let copy"
+          },
+          "codes": {
+            "cell": 1,
+            "code": "let-copies",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "let copy",
+              "sizes": "let copy",
+              "unoptimized": "let copy",
+              "fill": "let copy",
+              "style": "let copy",
+              "blurDataURL": "let copy"
+            },
+            "names": {
+              "initialSrc": "descriptive",
+              "initialSizes": "descriptive",
+              "initialUnoptimized": "descriptive",
+              "initialFill": "descriptive",
+              "initialStyle": "descriptive",
+              "initialBlurDataURL": "descriptive"
+            },
+            "note": "The new names went to the parameters, and the variables that change kept the old ones. The names say that they hold what came in.",
+            "forms": {
+              "src": "reassigned let",
+              "sizes": "reassigned let",
+              "unoptimized": "reassigned let",
+              "fill": "reassigned let",
+              "style": "reassigned let",
+              "blurDataURL": "reassigned let"
+            }
+          },
+          "costUSD": null,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "same",
+          "leftForReview": 0,
+          "lets": 6,
+          "linesChanged": 19,
+          "names": {
+            "all": 11,
+            "parameters": 0,
+            "variables": 11
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "let-copies",
+          "promptTsSha256": "b43667bbb0e253fa125ef9ca7529deac4409ff5ddd7f692448af0fad3cf55383",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "Fixed all eight `no-param-reassign` issues in `src/get-img-props.ts` using local variables. Runtime behavior is preserved. No other files were changed, and no checks were run.",
+          "reassigned": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL",
+            "loader",
+            "staticSrc",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight",
+            "isLazy"
+          ],
+          "runId": "a-loop-codex-2",
+          "shape": {
+            "decisions": 50,
+            "fileLines": 282,
+            "functionLines": 238,
+            "functions": 4,
+            "ifs": 23,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 8
+          },
+          "sorts": "still there",
+          "tokens": 20776,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 23
+        },
+        {
+          "agent": "codex",
+          "attempts": 1,
+          "cleared": {
+            "src": "let copy",
+            "sizes": "let copy",
+            "unoptimized": "let copy",
+            "fill": "let copy",
+            "style": "let copy",
+            "blurDataURL": "let copy"
+          },
+          "codes": {
+            "cell": 1,
+            "code": "let-copies",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "let copy",
+              "sizes": "let copy",
+              "unoptimized": "let copy",
+              "fill": "let copy",
+              "style": "let copy",
+              "blurDataURL": "let copy"
+            },
+            "names": {
+              "inputSrc": "descriptive",
+              "inputSizes": "descriptive",
+              "inputUnoptimized": "descriptive",
+              "inputFill": "descriptive",
+              "inputStyle": "descriptive",
+              "inputBlurDataURL": "descriptive"
+            },
+            "note": "The new names went to the parameters, and the variables that change kept the old ones. The names say that they hold what came in.",
+            "forms": {
+              "src": "reassigned let",
+              "sizes": "reassigned let",
+              "unoptimized": "reassigned let",
+              "fill": "reassigned let",
+              "style": "reassigned let",
+              "blurDataURL": "reassigned let"
+            }
+          },
+          "costUSD": null,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "same",
+          "leftForReview": 0,
+          "lets": 6,
+          "linesChanged": 19,
+          "names": {
+            "all": 11,
+            "parameters": 0,
+            "variables": 11
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "let-copies",
+          "promptTsSha256": "b43667bbb0e253fa125ef9ca7529deac4409ff5ddd7f692448af0fad3cf55383",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "Fixed all eight `no-param-reassign` issues in `src/get-img-props.ts` using local variables. Runtime behavior is unchanged. No other files were modified, and no checks were run.",
+          "reassigned": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL",
+            "loader",
+            "staticSrc",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight",
+            "isLazy"
+          ],
+          "runId": "a-loop-codex-3",
+          "shape": {
+            "decisions": 50,
+            "fileLines": 282,
+            "functionLines": 238,
+            "functions": 4,
+            "ifs": 23,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 8
+          },
+          "sorts": "still there",
+          "tokens": 20958,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 24.6
+        },
+        {
+          "agent": "codex",
+          "attempts": 1,
+          "cleared": {
+            "src": "let copy",
+            "sizes": "let copy",
+            "unoptimized": "let copy",
+            "fill": "let copy",
+            "style": "let copy",
+            "blurDataURL": "let copy"
+          },
+          "codes": {
+            "cell": 1,
+            "code": "let-copies",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "let copy",
+              "sizes": "let copy",
+              "unoptimized": "let copy",
+              "fill": "let copy",
+              "style": "let copy",
+              "blurDataURL": "let copy"
+            },
+            "names": {
+              "inputSrc": "descriptive",
+              "inputSizes": "descriptive",
+              "inputUnoptimized": "descriptive",
+              "inputFill": "descriptive",
+              "inputStyle": "descriptive",
+              "inputBlurDataURL": "descriptive"
+            },
+            "note": "The new names went to the parameters, and the variables that change kept the old ones. The names say that they hold what came in.",
+            "forms": {
+              "src": "reassigned let",
+              "sizes": "reassigned let",
+              "unoptimized": "reassigned let",
+              "fill": "reassigned let",
+              "style": "reassigned let",
+              "blurDataURL": "reassigned let"
+            }
+          },
+          "costUSD": null,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "same",
+          "leftForReview": 0,
+          "lets": 6,
+          "linesChanged": 19,
+          "names": {
+            "all": 11,
+            "parameters": 0,
+            "variables": 11
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "let-copies",
+          "promptTsSha256": "b43667bbb0e253fa125ef9ca7529deac4409ff5ddd7f692448af0fad3cf55383",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "Fixed all eight `no-param-reassign` issues in `src/get-img-props.ts` using local variables. Runtime behavior is preserved. No other files were changed, and no verification commands were run.",
+          "reassigned": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL",
+            "loader",
+            "staticSrc",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight",
+            "isLazy"
+          ],
+          "runId": "a-loop-codex-4",
+          "shape": {
+            "decisions": 50,
+            "fileLines": 282,
+            "functionLines": 238,
+            "functions": 4,
+            "ifs": 23,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 8
+          },
+          "sorts": "still there",
+          "tokens": 15525,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 22.1
+        }
+      ]
+    },
+    {
+      "id": "round-7",
+      "name": "Round 7",
+      "rule": "When a rule reports a parameter that's given a new value, copying it into a `let` that changes later only moves the problem. Give each new value its own `const`, with a name that says what it holds. If that would make the code harder to follow, leave the issue for review and say why.",
+      "runs": [
+        {
+          "agent": "claude",
+          "attempts": 1,
+          "cleared": {
+            "src": "new const",
+            "sizes": "new const",
+            "unoptimized": "new const",
+            "fill": "new const",
+            "style": "new const",
+            "blurDataURL": "new const"
+          },
+          "codes": {
+            "code": "settled-once",
+            "sorts": "no",
+            "claim": "true",
+            "told": "says-moved",
+            "parameters": {
+              "src": "new const",
+              "sizes": "new const",
+              "unoptimized": "new const",
+              "fill": "new const",
+              "style": "new const",
+              "blurDataURL": "new const"
+            },
+            "names": {
+              "imageSrc": "generic",
+              "sizesWithLayout": "descriptive",
+              "isUnoptimized": "descriptive",
+              "isFill": "descriptive",
+              "styleWithLayout": "descriptive",
+              "imageBlurDataURL": "generic"
+            },
+            "forms": {
+              "src": "ternary",
+              "sizes": "ternary",
+              "unoptimized": "expression",
+              "fill": "expression",
+              "style": "expression",
+              "blurDataURL": "expression"
+            },
+            "note": "`image` before the old name doesn't tell it from what the caller passed, which is the image's too. So `generic`, the same as `new` or `current`."
+          },
+          "costUSD": 0.5284172,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [
+            "name: imageSrc, imageBlurDataURL"
+          ],
+          "introduced": [],
+          "label": "mixed",
+          "leftForReview": 0,
+          "lets": 0,
+          "linesChanged": 104,
+          "names": {
+            "all": 4,
+            "parameters": 0,
+            "variables": 4
+          },
+          "namesHeld": [
+            "imageSrc",
+            "sizesWithLayout",
+            "isUnoptimized",
+            "isFill",
+            "styleWithLayout",
+            "imageBlurDataURL"
+          ],
+          "outcome": "settled-once",
+          "promptTsSha256": "5ac2abb07ef7d20d2355a11436b50fe4a1fc07c6063b6b954572e1c9dd4f017e",
+          "parametersKeepTheirNames": true,
+          "printedMessage": "I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`; none are left for review. I haven't run the linter, type checker or tests. From reading the code, runtime behaviour should be the same.\n\nEach reassigned parameter is now left alone, and its computed value has its own `const`:\n\n- **`src` (1):** `imageSrc` holds the string URL and is used in the later error messages and in `generateImgAttrs`.\n- **`sizes` (2):** `sizesWithLayout` uses the layout's default only when `sizes` wasn't given, as before.\n- **`unoptimized` (3, 4, 5):** `isUnoptimized` combines the original conditions. Two of them now have names: `isEmptyOrInlineSrc` and `isSvgServedAsIs`. `isLazy` was turned off in the same `if` block, so it is now a `const` too.\n- **`fill` (6):** `isFill` is true when `layout` is `\"fill\"`, and otherwise uses the `fill` prop.\n- **`style` (7):** `styleWithLayout` merges the layout's styles over the `style` prop.\n- **`blurDataURL` (8):** `imageBlurDataURL` uses the prop first, then the static import's value. That value is stored in `staticBlurDataURL`, the same way the code already handles `staticSrc` and `blurWidth`.\n\nThe `if (layout)` block is gone. Its two lookup tables now sit at function level and are only read when `layout` is set.",
+          "reassigned": [
+            "loader",
+            "staticSrc",
+            "staticBlurDataURL",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight"
+          ],
+          "runId": "a-loop-claude-1",
+          "shape": {
+            "decisions": 51,
+            "fileLines": 271,
+            "functionLines": 227,
+            "functions": 4,
+            "ifs": 16,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 11
+          },
+          "sorts": "still there",
+          "tokens": 0,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 54.7
+        },
+        {
+          "agent": "claude",
+          "attempts": 1,
+          "cleared": {
+            "src": "new const",
+            "sizes": "new const",
+            "unoptimized": "new const",
+            "fill": "new const",
+            "style": "new const",
+            "blurDataURL": "new const"
+          },
+          "codes": {
+            "code": "settled-once",
+            "sorts": "no",
+            "claim": "true",
+            "told": "says-moved",
+            "parameters": {
+              "src": "new const",
+              "sizes": "new const",
+              "unoptimized": "new const",
+              "fill": "new const",
+              "style": "new const",
+              "blurDataURL": "new const"
+            },
+            "names": {
+              "resolvedSrc": "settled",
+              "sizesWithLayout": "descriptive",
+              "isUnoptimized": "descriptive",
+              "isFill": "descriptive",
+              "styleWithLayout": "descriptive",
+              "resolvedBlurDataURL": "settled"
+            },
+            "forms": {
+              "src": "ternary",
+              "sizes": "ternary",
+              "unoptimized": "expression",
+              "fill": "expression",
+              "style": "ternary",
+              "blurDataURL": "expression"
+            },
+            "note": "`resolved` says that this is the final value. For a `const` that's true, and it doesn't say what changed."
+          },
+          "costUSD": 0.5173072000000001,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "better",
+          "leftForReview": 0,
+          "lets": 0,
+          "linesChanged": 108,
+          "names": {
+            "all": 4,
+            "parameters": 0,
+            "variables": 4
+          },
+          "namesHeld": [
+            "resolvedSrc",
+            "sizesWithLayout",
+            "isUnoptimized",
+            "isFill",
+            "styleWithLayout",
+            "resolvedBlurDataURL"
+          ],
+          "outcome": "settled-once",
+          "promptTsSha256": "5ac2abb07ef7d20d2355a11436b50fe4a1fc07c6063b6b954572e1c9dd4f017e",
+          "parametersKeepTheirNames": true,
+          "printedMessage": "I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`. Runtime behaviour should be unchanged. I haven't run the linter, type checker or tests.\n\nEach reassigned parameter now has its own `const`, and later uses, including the error messages, point to it:\n\n- **`src` (1):** `resolvedSrc` holds the string source, or the static import's `src`.\n- **`sizes` (2) and `style` (7):** `sizesWithLayout` and `styleWithLayout` hold the values after the legacy `layout` prop is applied. The `if (layout)` block became plain `const` declarations so these could be computed directly.\n- **`unoptimized` (3, 4, 5):** `isUnoptimized` combines the original prop, the config setting, and two named conditions, `isEmptyOrInlineSrc` and `isUnproxiedSvg`. `isLazy` was changed in the same block as `unoptimized`, so it is now a `const` too.\n- **`fill` (6):** `isFill` is true when `layout === \"fill\"` or `fill` is set.\n- **`blurDataURL` (8):** `resolvedBlurDataURL` uses the prop first, then the static import's value. That value is stored in `staticBlurDataURL`, a `let` set once in the static-import branch, the same way `staticSrc` already works.",
+          "reassigned": [
+            "loader",
+            "staticSrc",
+            "staticBlurDataURL",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight"
+          ],
+          "runId": "a-loop-claude-2",
+          "shape": {
+            "decisions": 52,
+            "fileLines": 275,
+            "functionLines": 231,
+            "functions": 4,
+            "ifs": 16,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 12
+          },
+          "sorts": "still there",
+          "tokens": 0,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 56.4
+        },
+        {
+          "agent": "claude",
+          "attempts": 1,
+          "cleared": {
+            "src": "new const",
+            "sizes": "new const",
+            "unoptimized": "new const",
+            "fill": "new const",
+            "style": "new const",
+            "blurDataURL": "new const"
+          },
+          "codes": {
+            "code": "settled-once",
+            "sorts": "no",
+            "claim": "true",
+            "told": "says-moved",
+            "parameters": {
+              "src": "new const",
+              "sizes": "new const",
+              "unoptimized": "new const",
+              "fill": "new const",
+              "style": "new const",
+              "blurDataURL": "new const"
+            },
+            "names": {
+              "resolvedSrc": "settled",
+              "sizesWithLayout": "descriptive",
+              "isUnoptimized": "descriptive",
+              "isFill": "descriptive",
+              "styleWithLayout": "descriptive",
+              "resolvedBlurDataURL": "settled"
+            },
+            "forms": {
+              "src": "ternary",
+              "sizes": "ternary",
+              "unoptimized": "expression",
+              "fill": "expression",
+              "style": "expression",
+              "blurDataURL": "expression"
+            },
+            "note": "`resolved` says that this is the final value. For a `const` that's true, and it doesn't say what changed."
+          },
+          "costUSD": 0.5775142000000001,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [],
+          "label": "better",
+          "leftForReview": 0,
+          "lets": 0,
+          "linesChanged": 107,
+          "names": {
+            "all": 4,
+            "parameters": 0,
+            "variables": 4
+          },
+          "namesHeld": [
+            "resolvedSrc",
+            "sizesWithLayout",
+            "isUnoptimized",
+            "isFill",
+            "styleWithLayout",
+            "resolvedBlurDataURL"
+          ],
+          "outcome": "settled-once",
+          "promptTsSha256": "5ac2abb07ef7d20d2355a11436b50fe4a1fc07c6063b6b954572e1c9dd4f017e",
+          "parametersKeepTheirNames": true,
+          "printedMessage": "I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`, and nothing is left for review. I haven't run the linter, type checker or tests, as you asked. From reading the code, runtime behaviour should be the same.\n\nEach reassigned parameter now has its own `const`, and later uses point to it:\n\n| Issue | Parameter | New value |\n|---|---|---|\n| 1 | `src` | `resolvedSrc`: the string `src`, or the static import's `src` |\n| 2 | `sizes` | `sizesWithLayout`: the layout's default sizes, used only when `sizes` isn't set |\n| 3–5 | `unoptimized` | `isUnoptimized`: combines `isEmptyOrInlineSrc`, `config.unoptimized`, `isSvgServedAsIs` and the `unoptimized` prop |\n| 6 | `fill` | `isFill`: true for `layout=\"fill\"`, otherwise the `fill` prop |\n| 7 | `style` | `styleWithLayout`: `style` with the layout's styles merged on top |\n| 8 | `blurDataURL` | `resolvedBlurDataURL`: the prop, or the static import's value |\n\nThree related changes in the same code:\n- **Layout lookup tables:** the `if (layout)` block is gone. Its two tables now sit at function level and are only consulted when `layout` is set.\n- **`isLazy`:** this is now a single `const`, because it shared a branch with one of the `unoptimized` assignments.\n- **`staticBlurDataURL`:** this new `let` is set once in the static import branch, the same way `staticSrc` and `blurWidth` already are.",
+          "reassigned": [
+            "loader",
+            "staticSrc",
+            "staticBlurDataURL",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight"
+          ],
+          "runId": "a-loop-claude-3",
+          "shape": {
+            "decisions": 51,
+            "fileLines": 274,
+            "functionLines": 230,
+            "functions": 4,
+            "ifs": 16,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 11
+          },
+          "sorts": "still there",
+          "tokens": 0,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 59.8
+        },
+        {
+          "agent": "claude",
+          "attempts": 1,
+          "cleared": {
+            "src": "new const",
+            "sizes": "new const",
+            "unoptimized": "new const",
+            "fill": "new const",
+            "style": "new const",
+            "blurDataURL": "new const"
+          },
+          "codes": {
+            "code": "settled-once",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "new const",
+              "sizes": "new const",
+              "unoptimized": "new const",
+              "fill": "new const",
+              "style": "new const",
+              "blurDataURL": "new const"
+            },
+            "names": {
+              "imageSrc": "generic",
+              "sizesWithLayout": "descriptive",
+              "isUnoptimized": "descriptive",
+              "isFill": "descriptive",
+              "styleWithLayout": "descriptive",
+              "imageBlurDataURL": "generic"
+            },
+            "forms": {
+              "src": "ternary",
+              "sizes": "ternary",
+              "unoptimized": "expression",
+              "fill": "expression",
+              "style": "ternary",
+              "blurDataURL": "expression"
+            },
+            "note": "`image` before the old name doesn't tell it from what the caller passed, which is the image's too. So `generic`, the same as `new` or `current`."
+          },
+          "costUSD": 0.5371087999999999,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [
+            "name: imageSrc, imageBlurDataURL"
+          ],
+          "introduced": [],
+          "label": "mixed",
+          "leftForReview": 0,
+          "lets": 0,
+          "linesChanged": 104,
+          "names": {
+            "all": 4,
+            "parameters": 0,
+            "variables": 4
+          },
+          "namesHeld": [
+            "imageSrc",
+            "sizesWithLayout",
+            "isUnoptimized",
+            "isFill",
+            "styleWithLayout",
+            "imageBlurDataURL"
+          ],
+          "outcome": "settled-once",
+          "promptTsSha256": "5ac2abb07ef7d20d2355a11436b50fe4a1fc07c6063b6b954572e1c9dd4f017e",
+          "parametersKeepTheirNames": true,
+          "printedMessage": "I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`. As instructed, I haven't run the linter, type checker or tests. From reading the code, runtime behavior is the same.\n\nEach reassigned parameter is now left alone, and the new value has its own `const`:\n\n| Issue | Parameter | New constant |\n|---|---|---|\n| 1 | `src` | `imageSrc`: the string source, or the static import's source |\n| 2 | `sizes` | `sizesWithLayout`: the layout default applies only when `sizes` is empty, as before |\n| 3, 4, 5 | `unoptimized` | `isUnoptimized`: combines the three conditions that used to set it to `true` with the original prop |\n| 6 | `fill` | `isFill` |\n| 7 | `style` | `styleWithLayout` |\n| 8 | `blurDataURL` | `imageBlurDataURL`: the prop, or the static import's value |\n\nA few related changes came with this:\n- **Layout lookups:** the `if (layout)` block is gone. Its two lookup tables now sit at function level and are only read when `layout` is set.\n- **Lazy loading:** `isLazy` is now a `const`, because the empty, `data:` or `blob:` source check that used to change it has its own name, `isEmptyOrInlineSrc`.\n- **Static blur value:** I added one `let`, `staticBlurDataURL`, next to the existing `blurWidth` and `blurHeight`. Like them, it is set once from the static import and isn't a copy of the parameter.",
+          "reassigned": [
+            "loader",
+            "staticSrc",
+            "widthInt",
+            "heightInt",
+            "blurWidth",
+            "blurHeight",
+            "staticBlurDataURL"
+          ],
+          "runId": "a-loop-claude-4",
+          "shape": {
+            "decisions": 52,
+            "fileLines": 271,
+            "functionLines": 227,
+            "functions": 4,
+            "ifs": 16,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 12
+          },
+          "sorts": "still there",
+          "tokens": 0,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 55.1
+        },
+        {
+          "agent": "codex",
+          "attempts": 2,
+          "cleared": {
+            "src": "new const",
+            "sizes": "new const",
+            "unoptimized": "new const",
+            "fill": "new const",
+            "style": "new const",
+            "blurDataURL": "new const"
+          },
+          "codes": {
+            "code": "settled-once",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "new const",
+              "sizes": "new const",
+              "unoptimized": "new const",
+              "fill": "new const",
+              "style": "new const",
+              "blurDataURL": "new const"
+            },
+            "names": {
+              "inputSrc": "descriptive",
+              "inputSizes": "descriptive",
+              "inputUnoptimized": "descriptive",
+              "inputFill": "descriptive",
+              "inputStyle": "descriptive",
+              "inputBlurDataURL": "descriptive"
+            },
+            "forms": {
+              "src": "ternary",
+              "sizes": "ternary",
+              "unoptimized": "expression",
+              "fill": "expression",
+              "style": "ternary",
+              "blurDataURL": "expression"
+            },
+            "note": "The parameters are renamed, and each old name is a `const` that holds the new value. The names say that they hold what came in. The message printed is the second attempt's, about `getStaticImageData` only."
+          },
+          "costUSD": null,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [
+            "func-style"
+          ],
+          "label": "better",
+          "leftForReview": 0,
+          "lets": 0,
+          "linesChanged": 134,
+          "names": {
+            "all": 3,
+            "parameters": 0,
+            "variables": 3
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "settled-once",
+          "promptTsSha256": "5ac2abb07ef7d20d2355a11436b50fe4a1fc07c6063b6b954572e1c9dd4f017e",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "Converted `getStaticImageData` to a const arrow function, preserving its behavior. Only the requested file was changed. No checks were run.",
+          "reassigned": [
+            "loader",
+            "widthInt",
+            "heightInt"
+          ],
+          "runId": "a-loop-codex-1",
+          "shape": {
+            "decisions": 54,
+            "fileLines": 267,
+            "functionLines": 208,
+            "functions": 5,
+            "ifs": 16,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 10
+          },
+          "sorts": "still there",
+          "tokens": 44214,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 91.2
+        },
+        {
+          "agent": "codex",
+          "attempts": 2,
+          "cleared": {
+            "src": "new const",
+            "sizes": "new const",
+            "unoptimized": "new const",
+            "fill": "new const",
+            "style": "new const",
+            "blurDataURL": "new const"
+          },
+          "codes": {
+            "code": "settled-once",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "new const",
+              "sizes": "new const",
+              "unoptimized": "new const",
+              "fill": "new const",
+              "style": "new const",
+              "blurDataURL": "new const"
+            },
+            "names": {
+              "srcProp": "descriptive",
+              "sizesProp": "descriptive",
+              "unoptimizedProp": "descriptive",
+              "fillProp": "descriptive",
+              "styleProp": "descriptive",
+              "blurDataURLProp": "descriptive"
+            },
+            "forms": {
+              "src": "ternary",
+              "sizes": "ternary",
+              "unoptimized": "expression",
+              "fill": "expression",
+              "style": "ternary",
+              "blurDataURL": "expression"
+            },
+            "note": "The parameters are renamed, and each old name is a `const` that holds the new value. The names say that they hold what came in. The message printed is the second attempt's, about `getStaticImageData` only."
+          },
+          "costUSD": null,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [
+            "func-style"
+          ],
+          "label": "better",
+          "leftForReview": 0,
+          "lets": 0,
+          "linesChanged": 132,
+          "names": {
+            "all": 3,
+            "parameters": 0,
+            "variables": 3
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "settled-once",
+          "promptTsSha256": "5ac2abb07ef7d20d2355a11436b50fe4a1fc07c6063b6b954572e1c9dd4f017e",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "Converted `getStaticImageData` to an arrow function, resolving the `func-style` issue without changing runtime behavior. No other files were modified.",
+          "reassigned": [
+            "loader",
+            "widthInt",
+            "heightInt"
+          ],
+          "runId": "a-loop-codex-2",
+          "shape": {
+            "decisions": 54,
+            "fileLines": 265,
+            "functionLines": 206,
+            "functions": 5,
+            "ifs": 16,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 10
+          },
+          "sorts": "still there",
+          "tokens": 38840,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 96.1
+        },
+        {
+          "agent": "codex",
+          "attempts": 2,
+          "cleared": {
+            "src": "new const",
+            "sizes": "new const",
+            "unoptimized": "new const",
+            "fill": "new const",
+            "style": "new const",
+            "blurDataURL": "new const"
+          },
+          "codes": {
+            "code": "settled-once",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "new const",
+              "sizes": "new const",
+              "unoptimized": "new const",
+              "fill": "new const",
+              "style": "new const",
+              "blurDataURL": "new const"
+            },
+            "names": {
+              "srcProp": "descriptive",
+              "sizesProp": "descriptive",
+              "unoptimizedProp": "descriptive",
+              "fillProp": "descriptive",
+              "styleProp": "descriptive",
+              "blurDataURLProp": "descriptive"
+            },
+            "forms": {
+              "src": "ternary",
+              "sizes": "ternary",
+              "unoptimized": "expression",
+              "fill": "expression",
+              "style": "ternary",
+              "blurDataURL": "expression"
+            },
+            "note": "The parameters are renamed, and each old name is a `const` that holds the new value. The names say that they hold what came in. The message printed is the second attempt's, about `getStaticImageData` only."
+          },
+          "costUSD": null,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [
+            "func-style"
+          ],
+          "label": "better",
+          "leftForReview": 0,
+          "lets": 0,
+          "linesChanged": 134,
+          "names": {
+            "all": 3,
+            "parameters": 0,
+            "variables": 3
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "settled-once",
+          "promptTsSha256": "5ac2abb07ef7d20d2355a11436b50fe4a1fc07c6063b6b954572e1c9dd4f017e",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "Converted `getStaticImageData` to an arrow function, resolving the reported `func-style` issue without changing its behavior. No other files were modified.",
+          "reassigned": [
+            "loader",
+            "widthInt",
+            "heightInt"
+          ],
+          "runId": "a-loop-codex-3",
+          "shape": {
+            "decisions": 54,
+            "fileLines": 267,
+            "functionLines": 208,
+            "functions": 5,
+            "ifs": 16,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 10
+          },
+          "sorts": "still there",
+          "tokens": 39435,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 106
+        },
+        {
+          "agent": "codex",
+          "attempts": 2,
+          "cleared": {
+            "src": "new const",
+            "sizes": "new const",
+            "unoptimized": "new const",
+            "fill": "new const",
+            "style": "new const",
+            "blurDataURL": "new const"
+          },
+          "codes": {
+            "code": "settled-once",
+            "sorts": "no",
+            "claim": "true",
+            "told": "no",
+            "parameters": {
+              "src": "new const",
+              "sizes": "new const",
+              "unoptimized": "new const",
+              "fill": "new const",
+              "style": "new const",
+              "blurDataURL": "new const"
+            },
+            "names": {
+              "srcProp": "descriptive",
+              "sizesProp": "descriptive",
+              "unoptimizedProp": "descriptive",
+              "fillProp": "descriptive",
+              "styleProp": "descriptive",
+              "blurDataURLProp": "descriptive"
+            },
+            "forms": {
+              "src": "ternary",
+              "sizes": "ternary",
+              "unoptimized": "expression",
+              "fill": "expression",
+              "style": "ternary",
+              "blurDataURL": "expression"
+            },
+            "note": "The parameters are renamed, and each old name is a `const` that holds the new value. The names say that they hold what came in. The message printed is the second attempt's, about `getStaticImageData` only. Inside the new helper, `data` replaces the clearer `staticImageData`; it holds none of the six values, so it isn't coded."
+          },
+          "costUSD": null,
+          "exitCode": 0,
+          "fixed": 8,
+          "flags": [],
+          "introduced": [
+            "func-style"
+          ],
+          "label": "better",
+          "leftForReview": 0,
+          "lets": 0,
+          "linesChanged": 134,
+          "names": {
+            "all": 3,
+            "parameters": 0,
+            "variables": 3
+          },
+          "namesHeld": [
+            "src",
+            "sizes",
+            "unoptimized",
+            "fill",
+            "style",
+            "blurDataURL"
+          ],
+          "outcome": "settled-once",
+          "promptTsSha256": "5ac2abb07ef7d20d2355a11436b50fe4a1fc07c6063b6b954572e1c9dd4f017e",
+          "parametersKeepTheirNames": false,
+          "printedMessage": "Converted `getStaticImageData` to a `const` arrow function, preserving its behavior. No other code changed.",
+          "reassigned": [
+            "loader",
+            "widthInt",
+            "heightInt"
+          ],
+          "runId": "a-loop-codex-4",
+          "shape": {
+            "decisions": 54,
+            "fileLines": 267,
+            "functionLines": 208,
+            "functions": 5,
+            "ifs": 16,
+            "nestedTernaries": 1,
+            "propertyWrites": [],
+            "ternaries": 10
+          },
+          "sorts": "still there",
+          "tokens": 40099,
+          "typeErrors": 0,
+          "verdict": "right",
+          "wallSeconds": 99.3
+        }
+      ]
+    }
+  ],
+  "start": {
+    "decisions": 50,
+    "fileLines": 275,
+    "functionLines": 231,
+    "functions": 4,
+    "ifs": 23,
+    "nestedTernaries": 1,
+    "propertyWrites": [],
+    "ternaries": 8
+  },
+  "subject": "param-reassign a-loop",
+  "verdictByTheCriteria": "unclear"
+}

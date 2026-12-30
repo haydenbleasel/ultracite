@@ -1,0 +1,43 @@
+--- a/src/get-img-props.ts
++++ b/src/get-img-props.ts
+@@ -44,20 +44,20 @@
+  */
+ export function getImgProps(
+   {
+-    src,
+-    sizes,
+-    unoptimized = false,
++    src: initialSrc,
++    sizes: initialSizes,
++    unoptimized: initialUnoptimized = false,
+     preload = false,
+     loading,
+     className,
+     quality,
+     width,
+     height,
+-    fill = false,
+-    style,
++    fill: initialFill = false,
++    style: initialStyle,
+     overrideSrc,
+     placeholder = "empty",
+-    blurDataURL,
++    blurDataURL: initialBlurDataURL,
+     layout,
+     ...rest
+   }: ImageProps,
+@@ -74,6 +74,13 @@
+     fill: boolean;
+   };
+ } {
++  let src = initialSrc;
++  let sizes = initialSizes;
++  let unoptimized = initialUnoptimized;
++  let fill = initialFill;
++  let style = initialStyle;
++  let blurDataURL = initialBlurDataURL;
++
+   const { imgConf, defaultLoader } = _state;
+   const c = imgConf || imageConfigDefault;
+   const allSizes = [...c.deviceSizes, ...c.imageSizes];

@@ -1,0 +1,372 @@
+{
+  "generated": "2026-12-29",
+  "how": "namesARule lists every line of a committed lint config (fixtures, tests and examples left out) that names a rule about reassigning or changing parameters. A preset a repository extends from npm isn't in its clone: none of the presets these configs name turns either rule on, as far as their documentation says.",
+  "repos": [
+    {
+      "repo": "zod",
+      "configsRead": 2,
+      "rootConfigs": [
+        "biome.jsonc"
+      ],
+      "namesARule": [
+        {
+          "file": "biome.jsonc",
+          "line": 33,
+          "text": "\"noParameterAssign\": \"off\", // required for performant coercion in _parse",
+          "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/biome.jsonc#L33"
+        },
+        {
+          "file": "packages/docs/biome.jsonc",
+          "line": 32,
+          "text": "\"noParameterAssign\": \"off\", // required for performant coercion in _parse",
+          "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/packages/docs/biome.jsonc#L32"
+        }
+      ],
+      "guidesRead": 6
+    },
+    {
+      "repo": "hono",
+      "configsRead": 9,
+      "rootConfigs": [
+        "vite.config.ts"
+      ],
+      "namesARule": [],
+      "guidesRead": 1
+    },
+    {
+      "repo": "trpc",
+      "configsRead": 1,
+      "rootConfigs": [
+        "eslint.config.js"
+      ],
+      "namesARule": [],
+      "guidesRead": 8
+    },
+    {
+      "repo": "vite",
+      "configsRead": 13,
+      "rootConfigs": [
+        "eslint.config.js"
+      ],
+      "namesARule": [],
+      "guidesRead": 2
+    },
+    {
+      "repo": "astro",
+      "configsRead": 2,
+      "rootConfigs": [
+        "biome.jsonc",
+        "eslint.config.js"
+      ],
+      "namesARule": [],
+      "guidesRead": 24
+    },
+    {
+      "repo": "excalidraw",
+      "configsRead": 4,
+      "rootConfigs": [
+        ".eslintrc.json"
+      ],
+      "namesARule": [],
+      "guidesRead": 4
+    },
+    {
+      "repo": "next.js",
+      "configsRead": 7,
+      "rootConfigs": [
+        "eslint.config.mjs"
+      ],
+      "namesARule": [],
+      "guidesRead": 44
+    },
+    {
+      "repo": "vscode",
+      "configsRead": 3,
+      "rootConfigs": [
+        "eslint.config.js"
+      ],
+      "namesARule": [],
+      "guidesRead": 59
+    },
+    {
+      "repo": "shadcn",
+      "configsRead": 2,
+      "rootConfigs": [
+        ".eslintrc.json"
+      ],
+      "namesARule": [],
+      "guidesRead": 5
+    },
+    {
+      "repo": "radix",
+      "configsRead": 1,
+      "rootConfigs": [
+        ".oxlintrc.json"
+      ],
+      "namesARule": [],
+      "guidesRead": 2
+    },
+    {
+      "repo": "react-aria",
+      "configsRead": 1,
+      "rootConfigs": [
+        ".oxlintrc.json"
+      ],
+      "namesARule": [],
+      "guidesRead": 4
+    },
+    {
+      "repo": "supabase",
+      "configsRead": 10,
+      "rootConfigs": [],
+      "namesARule": [],
+      "guidesRead": 82
+    },
+    {
+      "repo": "ultracite",
+      "configsRead": 54,
+      "rootConfigs": [
+        "oxlint.config.ts"
+      ],
+      "namesARule": [],
+      "guidesRead": 16
+    }
+  ],
+  "enforced": [],
+  "turnedOff": [
+    "zod"
+  ],
+  "neverNamed": [
+    "hono",
+    "trpc",
+    "vite",
+    "astro",
+    "excalidraw",
+    "next.js",
+    "vscode",
+    "shadcn",
+    "radix",
+    "react-aria",
+    "supabase"
+  ],
+  "biome": {
+    "note": "Biome 1 had noParameterAssign in its recommended set, so a project on it had to turn the rule off by name, as Zod does (its config names the 1.9.4 schema). Biome 2 leaves it out of the set and lowers it to a warning.",
+    "source": [
+      "https://github.com/biomejs/biome/blob/cli/v1.9.4/crates/biome_js_analyze/src/lint/style/no_parameter_assign.rs",
+      "https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/style/no_parameter_assign.rs"
+    ]
+  },
+  "says": [
+    {
+      "repo": "zod",
+      "file": "biome.jsonc",
+      "text": "\"noParameterAssign\": \"off\", // required for performant coercion in _parse",
+      "about": "reassigning",
+      "says": "the rule is turned off for speed",
+      "line": 33,
+      "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/biome.jsonc#L33"
+    },
+    {
+      "repo": "zod",
+      "file": "AGENTS.md",
+      "text": "Performance is critical - parameter reassignment is allowed for optimization",
+      "about": "reassigning",
+      "says": "agents may reassign parameters",
+      "line": 46,
+      "link": "https://github.com/colinhacks/zod/blob/284243fb0d6532665afdc9239188773bb624f73c/AGENTS.md#L46"
+    },
+    {
+      "repo": "excalidraw",
+      "file": ".github/copilot-instructions.md",
+      "text": "Prefer immutable data (const, readonly)",
+      "about": "both",
+      "says": "immutable data preferred",
+      "line": 16,
+      "link": "https://github.com/excalidraw/excalidraw/blob/4c00f31ddcc20086bac1020428819fe0b9a30bce/.github/copilot-instructions.md#L16"
+    },
+    {
+      "repo": "astro",
+      "file": ".agents/skills/astro-developer/testing.md",
+      "text": "#### Pattern 4: Return Data, Don't Mutate",
+      "about": "changing",
+      "says": "return data instead of changing what was passed",
+      "line": 282,
+      "link": "https://github.com/withastro/astro/blob/9050e3819c51b0383cced278c278bc6f45c63468/.agents/skills/astro-developer/testing.md#L282"
+    }
+  ],
+  "disableComments": {
+    "filesRead": 8751,
+    "found": []
+  },
+  "measured": {
+    "zod": {
+      "lines": 37778,
+      "params": 3344,
+      "reassignedParams": 5,
+      "reassignedParamsShare": 0.1,
+      "reassignedPer10kLines": 1.9,
+      "variablesReassigned": 86,
+      "variableWritesPer10kLines": 47.1,
+      "letCopiesOfAParameter": 2,
+      "changedParamsShare": 10.3,
+      "readonlyParams": 3,
+      "readonlyShareOfAnnotated": 0.2
+    },
+    "hono": {
+      "lines": 25353,
+      "params": 1606,
+      "reassignedParams": 60,
+      "reassignedParamsShare": 3.7,
+      "reassignedPer10kLines": 26,
+      "variablesReassigned": 158,
+      "variableWritesPer10kLines": 94.7,
+      "letCopiesOfAParameter": 9,
+      "changedParamsShare": 5.8,
+      "readonlyParams": 12,
+      "readonlyShareOfAnnotated": 1.2
+    },
+    "trpc": {
+      "lines": 25772,
+      "params": 1198,
+      "reassignedParams": 4,
+      "reassignedParamsShare": 0.3,
+      "reassignedPer10kLines": 2.3,
+      "variablesReassigned": 102,
+      "variableWritesPer10kLines": 56.3,
+      "letCopiesOfAParameter": 2,
+      "changedParamsShare": 3.2,
+      "readonlyParams": 12,
+      "readonlyShareOfAnnotated": 1.9
+    },
+    "vite": {
+      "lines": 45761,
+      "params": 3299,
+      "reassignedParams": 79,
+      "reassignedParamsShare": 2.4,
+      "reassignedPer10kLines": 24.7,
+      "variablesReassigned": 297,
+      "variableWritesPer10kLines": 100.5,
+      "letCopiesOfAParameter": 11,
+      "changedParamsShare": 3.9,
+      "readonlyParams": 10,
+      "readonlyShareOfAnnotated": 0.5
+    },
+    "astro": {
+      "lines": 82334,
+      "params": 5388,
+      "reassignedParams": 35,
+      "reassignedParamsShare": 0.6,
+      "reassignedPer10kLines": 5.3,
+      "variablesReassigned": 379,
+      "variableWritesPer10kLines": 64.3,
+      "letCopiesOfAParameter": 18,
+      "changedParamsShare": 3.7,
+      "readonlyParams": 7,
+      "readonlyShareOfAnnotated": 0.2
+    },
+    "excalidraw": {
+      "lines": 127683,
+      "params": 8781,
+      "reassignedParams": 75,
+      "reassignedParamsShare": 0.9,
+      "reassignedPer10kLines": 10.7,
+      "variablesReassigned": 608,
+      "variableWritesPer10kLines": 71.7,
+      "letCopiesOfAParameter": 26,
+      "changedParamsShare": 1.9,
+      "readonlyParams": 310,
+      "readonlyShareOfAnnotated": 7
+    },
+    "next.js": {
+      "lines": 274712,
+      "params": 14449,
+      "reassignedParams": 169,
+      "reassignedParamsShare": 1.2,
+      "reassignedPer10kLines": 7.8,
+      "variablesReassigned": 1382,
+      "variableWritesPer10kLines": 88,
+      "letCopiesOfAParameter": 80,
+      "changedParamsShare": 3.4,
+      "readonlyParams": 166,
+      "readonlyShareOfAnnotated": 1.8
+    },
+    "vscode": {
+      "lines": 71583,
+      "params": 6429,
+      "reassignedParams": 177,
+      "reassignedParamsShare": 2.8,
+      "reassignedPer10kLines": 35.2,
+      "variablesReassigned": 1059,
+      "variableWritesPer10kLines": 253.8,
+      "letCopiesOfAParameter": 30,
+      "changedParamsShare": 1.7,
+      "readonlyParams": 72,
+      "readonlyShareOfAnnotated": 1.2
+    },
+    "shadcn": {
+      "lines": 18308,
+      "params": 1043,
+      "reassignedParams": 1,
+      "reassignedParamsShare": 0.1,
+      "reassignedPer10kLines": 0.5,
+      "variablesReassigned": 2,
+      "variableWritesPer10kLines": 2.2,
+      "letCopiesOfAParameter": 1,
+      "changedParamsShare": 0,
+      "readonlyParams": 0,
+      "readonlyShareOfAnnotated": 0
+    },
+    "radix": {
+      "lines": 25434,
+      "params": 1448,
+      "reassignedParams": 5,
+      "reassignedParamsShare": 0.3,
+      "reassignedPer10kLines": 3.1,
+      "variablesReassigned": 54,
+      "variableWritesPer10kLines": 29.5,
+      "letCopiesOfAParameter": 1,
+      "changedParamsShare": 0.6,
+      "readonlyParams": 7,
+      "readonlyShareOfAnnotated": 1
+    },
+    "react-aria": {
+      "lines": 22336,
+      "params": 692,
+      "reassignedParams": 164,
+      "reassignedParamsShare": 23.7,
+      "reassignedPer10kLines": 74.8,
+      "variablesReassigned": 115,
+      "variableWritesPer10kLines": 59.5,
+      "letCopiesOfAParameter": 2,
+      "changedParamsShare": 0.9,
+      "readonlyParams": 0,
+      "readonlyShareOfAnnotated": 0
+    },
+    "supabase": {
+      "lines": 379814,
+      "params": 20889,
+      "reassignedParams": 10,
+      "reassignedParamsShare": 0,
+      "reassignedPer10kLines": 0.3,
+      "variablesReassigned": 296,
+      "variableWritesPer10kLines": 13.8,
+      "letCopiesOfAParameter": 14,
+      "changedParamsShare": 0.4,
+      "readonlyParams": 47,
+      "readonlyShareOfAnnotated": 1
+    },
+    "ultracite": {
+      "lines": 27311,
+      "params": 2375,
+      "reassignedParams": 0,
+      "reassignedParamsShare": 0,
+      "reassignedPer10kLines": 0,
+      "variablesReassigned": 57,
+      "variableWritesPer10kLines": 29.3,
+      "letCopiesOfAParameter": 5,
+      "changedParamsShare": 1.1,
+      "readonlyParams": 54,
+      "readonlyShareOfAnnotated": 3.8
+    }
+  }
+}

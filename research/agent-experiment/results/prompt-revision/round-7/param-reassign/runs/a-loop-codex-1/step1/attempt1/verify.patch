@@ -1,0 +1,11 @@
+--- a/src/get-img-props.ts
++++ b/src/get-img-props.ts
+@@ -28,7 +28,7 @@
+ 
+ function getStaticImageData(src: string | StaticImport) {
+   if (!isStaticImport(src)) {
+-    return undefined;
++    return;
+   }
+   const staticImageData = isStaticRequire(src) ? src.default : src;
+   if (!staticImageData.src) {

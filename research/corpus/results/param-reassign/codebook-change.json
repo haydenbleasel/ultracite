@@ -1,0 +1,34 @@
+{
+  "written": "2026-12-29, before any sampled site was read",
+  "question": "When a function changes the object a parameter points at, who is it for, and does the caller know?",
+  "unit": "One place where the object is changed. The reader looks at the function, its name and comments, its types, and at least one caller where there's one in the repository.",
+  "labels": {
+    "purpose": {
+      "output": "the caller passed it to be filled in or worked on: an accumulator, a visitor's or parser's context, a builder, a buffer, a result object, a list to append to, an object under construction handed to its initialisers",
+      "platform": "an object a framework or the platform hands over so that code will change it: a DOM node, canvas, ref, event, request or response, headers, a plugin hook's config, a draft",
+      "state": "a long-lived object whose changing state is the point: a store, an instance, a session, a class the function belongs with",
+      "fresh": "the function is private to its file and every caller just made the object, so nobody else holds it",
+      "cache": "a memo, a cache entry or a lazily filled field: later reads get the same answer, sooner",
+      "silent": "the caller's own data: neither the function's name, nor its comments, nor its types say that it will be changed, and nothing else gives it away",
+      "other": ""
+    },
+    "says so": {
+      "name": "the function's name (fill, add, apply, normalize…InPlace, set, update, assign) or the parameter's name (acc, result, out, target, draft, ctx) says it",
+      "comment": "a comment or doc says it",
+      "convention": "the kind of object says it: a DOM node, a ref, a response, a reducer's accumulator",
+      "no": "nothing does"
+    },
+    "callerCanTell": {
+      "yes": "the object existed before the call and is used, or could be used, after it",
+      "no": "nobody holds the object once the function is done with it",
+      "unknown": "the callers aren't in the repository or can't be followed"
+    },
+    "harm": {
+      "none": "",
+      "possible": "a caller would get a wrong result in a case we can describe",
+      "shown": "a caller does get one, traced line by line"
+    }
+  },
+  "sample": "Stratified by form. Directly on the parameter: property 40, nested property 20, array method that adds 16, array method that reorders or removes 10, Map or Set method 12, Object.assign and the like 10, delete or update 8, other built-in 6. Through another name in the function: alias 12, destructured 6, loop variable 4, lookup 4, shallow copy 4. 152 in all, drawn at random in each stratum (seed 20261229) and weighted back to the total.",
+  "raters": "One rater reads all of them. A second, who can't see the labels, reads at least 36."
+}

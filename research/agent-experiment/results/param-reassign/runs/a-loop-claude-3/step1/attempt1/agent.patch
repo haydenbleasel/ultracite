@@ -1,0 +1,174 @@
+--- a/src/get-img-props.ts
++++ b/src/get-img-props.ts
+@@ -109,9 +109,12 @@
+     };
+   }
+ 
++  let resolvedFill = fill;
++  let resolvedStyle = style;
++  let resolvedSizes = sizes;
+   if (layout) {
+     if (layout === "fill") {
+-      fill = true;
++      resolvedFill = true;
+     }
+     const layoutToStyle: Record<string, Record<string, string> | undefined> = {
+       intrinsic: { maxWidth: "100%", height: "auto" },
+@@ -123,11 +126,11 @@
+     };
+     const layoutStyle = layoutToStyle[layout];
+     if (layoutStyle) {
+-      style = { ...style, ...layoutStyle };
++      resolvedStyle = { ...style, ...layoutStyle };
+     }
+     const layoutSizes = layoutToSizes[layout];
+     if (layoutSizes && !sizes) {
+-      sizes = layoutSizes;
++      resolvedSizes = layoutSizes;
+     }
+   }
+ 
+@@ -136,6 +139,7 @@
+   let heightInt = getInt(height);
+   let blurWidth: number | undefined;
+   let blurHeight: number | undefined;
++  let resolvedBlurDataURL = blurDataURL;
+   if (isStaticImport(src)) {
+     const staticImageData = isStaticRequire(src) ? src.default : src;
+ 
+@@ -149,10 +153,10 @@
+ 
+     blurWidth = staticImageData.blurWidth;
+     blurHeight = staticImageData.blurHeight;
+-    blurDataURL = blurDataURL || staticImageData.blurDataURL;
++    resolvedBlurDataURL = blurDataURL || staticImageData.blurDataURL;
+     staticSrc = staticImageData.src;
+ 
+-    if (!fill) {
++    if (!resolvedFill) {
+       if (!widthInt && !heightInt) {
+         widthInt = staticImageData.width;
+         heightInt = staticImageData.height;
+@@ -162,57 +166,62 @@
+       }
+     }
+   }
+-  src = typeof src === "string" ? src : staticSrc;
++  const resolvedSrc = typeof src === "string" ? src : staticSrc;
+ 
+   let isLazy = !preload && (loading === "lazy" || loading === undefined);
+-  if (!src || src.startsWith("data:") || src.startsWith("blob:")) {
++  let resolvedUnoptimized = unoptimized;
++  if (
++    !resolvedSrc ||
++    resolvedSrc.startsWith("data:") ||
++    resolvedSrc.startsWith("blob:")
++  ) {
+     // https://developer.mozilla.org/docs/Web/HTTP/Basics_of_HTTP/Data_URIs
+-    unoptimized = true;
++    resolvedUnoptimized = true;
+     isLazy = false;
+   }
+   if (config.unoptimized) {
+-    unoptimized = true;
++    resolvedUnoptimized = true;
+   }
+   if (
+     isDefaultLoader &&
+     !config.dangerouslyAllowSVG &&
+-    src.split("?", 1)[0].endsWith(".svg")
++    resolvedSrc.split("?", 1)[0].endsWith(".svg")
+   ) {
+     // Special case to make svg serve as-is to avoid proxying
+     // through the built-in Image Optimization API.
+-    unoptimized = true;
++    resolvedUnoptimized = true;
+   }
+ 
+-  if (fill) {
++  if (resolvedFill) {
+     if (width) {
+       throw new Error(
+-        `Image with src "${src}" has both "width" and "fill" properties. Only one should be used.`
++        `Image with src "${resolvedSrc}" has both "width" and "fill" properties. Only one should be used.`
+       );
+     }
+   } else {
+     if (widthInt === undefined) {
+       throw new TypeError(
+-        `Image with src "${src}" is missing required "width" property.`
++        `Image with src "${resolvedSrc}" is missing required "width" property.`
+       );
+     } else if (isNaN(widthInt)) {
+       throw new TypeError(
+-        `Image with src "${src}" has invalid "width" property. Expected a numeric value in pixels but received "${width}".`
++        `Image with src "${resolvedSrc}" has invalid "width" property. Expected a numeric value in pixels but received "${width}".`
+       );
+     }
+     if (heightInt === undefined) {
+       throw new TypeError(
+-        `Image with src "${src}" is missing required "height" property.`
++        `Image with src "${resolvedSrc}" is missing required "height" property.`
+       );
+     }
+   }
+-  if (placeholder === "blur" && !blurDataURL) {
++  if (placeholder === "blur" && !resolvedBlurDataURL) {
+     throw new Error(
+-      `Image with src "${src}" has "placeholder='blur'" property but is missing the "blurDataURL" property.`
++      `Image with src "${resolvedSrc}" has "placeholder='blur'" property but is missing the "blurDataURL" property.`
+     );
+   }
+ 
+   const imgStyle: Style = Object.assign(
+-    fill
++    resolvedFill
+       ? {
+           position: "absolute",
+           height: "100%",
+@@ -224,7 +233,7 @@
+         }
+       : {},
+     { color: "transparent" },
+-    style
++    resolvedStyle
+   );
+ 
+   const backgroundImage =
+@@ -236,7 +245,7 @@
+             heightInt,
+             blurWidth,
+             blurHeight,
+-            blurDataURL: blurDataURL || "", // assume not undefined
++            blurDataURL: resolvedBlurDataURL || "", // assume not undefined
+           })}")`
+         : `url("${placeholder}")`; // assume `data:image/`
+ 
+@@ -251,11 +260,11 @@
+ 
+   const imgAttributes = generateImgAttrs({
+     config,
+-    src,
+-    unoptimized,
++    src: resolvedSrc,
++    unoptimized: resolvedUnoptimized,
+     width: widthInt,
+     quality: getInt(quality),
+-    sizes,
++    sizes: resolvedSizes,
+     loader,
+   });
+ 
+@@ -270,6 +279,11 @@
+     srcSet: imgAttributes.srcSet,
+     src: overrideSrc || imgAttributes.src,
+   };
+-  const meta = { unoptimized, preload, placeholder, fill };
++  const meta = {
++    unoptimized: resolvedUnoptimized,
++    preload,
++    placeholder,
++    fill: resolvedFill,
++  };
+   return { props, meta };
+ }

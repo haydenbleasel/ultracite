@@ -1,0 +1,156 @@
+// object-1-1
+export function f(p: Post) { p.title = "x"; }
+// object-1-2
+export function f(p: Readonly<Post>) { p.title = "x"; }
+// object-1-3
+export function f(p: Deep<Post>) { p.title = "x"; }
+// object-2-1
+export function f(p: Post) { delete (p as Partial<typeof p>).title; }
+// object-2-2
+export function f(p: Readonly<Post>) { delete (p as Partial<typeof p>).title; }
+// object-2-3
+export function f(p: Deep<Post>) { delete (p as Partial<typeof p>).title; }
+// object-3-1
+export function f(p: Post) { p.author.name = "x"; }
+// object-3-2
+export function f(p: Readonly<Post>) { p.author.name = "x"; }
+// object-3-3
+export function f(p: Deep<Post>) { p.author.name = "x"; }
+// object-4-1
+export function f(p: Post) { p.tags.push("x"); }
+// object-4-2
+export function f(p: Readonly<Post>) { p.tags.push("x"); }
+// object-4-3
+export function f(p: Deep<Post>) { p.tags.push("x"); }
+// object-5-1
+export function f(p: Post) { Object.assign(p, { title: "x" }); }
+// object-5-2
+export function f(p: Readonly<Post>) { Object.assign(p, { title: "x" }); }
+// object-5-3
+export function f(p: Deep<Post>) { Object.assign(p, { title: "x" }); }
+// object-6-1
+export function f(p: Post) { Reflect.set(p, "title", "x"); }
+// object-6-2
+export function f(p: Readonly<Post>) { Reflect.set(p, "title", "x"); }
+// object-6-3
+export function f(p: Deep<Post>) { Reflect.set(p, "title", "x"); }
+// object-7-1
+export function f(p: Post) { const q: Post = p; q.title = "x"; }
+// object-7-2
+export function f(p: Readonly<Post>) { const q: Post = p; q.title = "x"; }
+// object-7-3
+export function f(p: Deep<Post>) { const q: Post = p; q.title = "x"; }
+// object-8-1
+export function f(p: Post) { const q = p; q.title = "x"; }
+// object-8-2
+export function f(p: Readonly<Post>) { const q = p; q.title = "x"; }
+// object-8-3
+export function f(p: Deep<Post>) { const q = p; q.title = "x"; }
+// object-9-1
+export function f(p: Post) { fill(p); }
+// object-9-2
+export function f(p: Readonly<Post>) { fill(p); }
+// object-9-3
+export function f(p: Deep<Post>) { fill(p); }
+// object-10-1
+export function f(p: Post) { p = { ...p }; }
+// object-10-2
+export function f(p: Readonly<Post>) { p = { ...p }; }
+// object-10-3
+export function f(p: Deep<Post>) { p = { ...p }; }
+// array-1-1
+export function f(p: Item[]) { p.push({ n: 1 }); }
+// array-1-2
+export function f(p: readonly Item[]) { p.push({ n: 1 }); }
+// array-1-3
+export function f(p: readonly Readonly<Item>[]) { p.push({ n: 1 }); }
+// array-1-4
+export function f(p: Deep<Item[]>) { p.push({ n: 1 }); }
+// array-2-1
+export function f(p: Item[]) { p.sort((a, b) => a.n - b.n); }
+// array-2-2
+export function f(p: readonly Item[]) { p.sort((a, b) => a.n - b.n); }
+// array-2-3
+export function f(p: readonly Readonly<Item>[]) { p.sort((a, b) => a.n - b.n); }
+// array-2-4
+export function f(p: Deep<Item[]>) { p.sort((a, b) => a.n - b.n); }
+// array-3-1
+export function f(p: Item[]) { p[0] = { n: 1 }; }
+// array-3-2
+export function f(p: readonly Item[]) { p[0] = { n: 1 }; }
+// array-3-3
+export function f(p: readonly Readonly<Item>[]) { p[0] = { n: 1 }; }
+// array-3-4
+export function f(p: Deep<Item[]>) { p[0] = { n: 1 }; }
+// array-4-1
+export function f(p: Item[]) { p.length = 0; }
+// array-4-2
+export function f(p: readonly Item[]) { p.length = 0; }
+// array-4-3
+export function f(p: readonly Readonly<Item>[]) { p.length = 0; }
+// array-4-4
+export function f(p: Deep<Item[]>) { p.length = 0; }
+// array-5-1
+export function f(p: Item[]) { p[0]!.n = 1; }
+// array-5-2
+export function f(p: readonly Item[]) { p[0]!.n = 1; }
+// array-5-3
+export function f(p: readonly Readonly<Item>[]) { p[0]!.n = 1; }
+// array-5-4
+export function f(p: Deep<Item[]>) { p[0]!.n = 1; }
+// array-6-1
+export function f(p: Item[]) { for (const x of p) { x.n = 1; } }
+// array-6-2
+export function f(p: readonly Item[]) { for (const x of p) { x.n = 1; } }
+// array-6-3
+export function f(p: readonly Readonly<Item>[]) { for (const x of p) { x.n = 1; } }
+// array-6-4
+export function f(p: Deep<Item[]>) { for (const x of p) { x.n = 1; } }
+// array-7-1
+export function f(p: Item[]) { Object.assign(p, [{ n: 1 }]); }
+// array-7-2
+export function f(p: readonly Item[]) { Object.assign(p, [{ n: 1 }]); }
+// array-7-3
+export function f(p: readonly Readonly<Item>[]) { Object.assign(p, [{ n: 1 }]); }
+// array-7-4
+export function f(p: Deep<Item[]>) { Object.assign(p, [{ n: 1 }]); }
+// array-8-1
+export function f(p: Item[]) { const q: Item[] = p; q.push({ n: 1 }); }
+// array-8-2
+export function f(p: readonly Item[]) { const q: Item[] = p; q.push({ n: 1 }); }
+// array-8-3
+export function f(p: readonly Readonly<Item>[]) { const q: Item[] = p; q.push({ n: 1 }); }
+// array-8-4
+export function f(p: Deep<Item[]>) { const q: Item[] = p; q.push({ n: 1 }); }
+// array-9-1
+export function f(p: Item[]) { sortAll(p); }
+// array-9-2
+export function f(p: readonly Item[]) { sortAll(p); }
+// array-9-3
+export function f(p: readonly Readonly<Item>[]) { sortAll(p); }
+// array-9-4
+export function f(p: Deep<Item[]>) { sortAll(p); }
+// array-10-1
+export function f(p: Item[]) { p = [...p]; }
+// array-10-2
+export function f(p: readonly Item[]) { p = [...p]; }
+// array-10-3
+export function f(p: readonly Readonly<Item>[]) { p = [...p]; }
+// array-10-4
+export function f(p: Deep<Item[]>) { p = [...p]; }
+// map-1-1
+export function f(p: Map<string, Item>) { p.set("a", { n: 1 }); }
+// map-1-2
+export function f(p: ReadonlyMap<string, Item>) { p.set("a", { n: 1 }); }
+// map-2-1
+export function f(p: Map<string, Item>) { p.delete("a"); }
+// map-2-2
+export function f(p: ReadonlyMap<string, Item>) { p.delete("a"); }
+// map-3-1
+export function f(p: Map<string, Item>) { p.get("a")!.n = 1; }
+// map-3-2
+export function f(p: ReadonlyMap<string, Item>) { p.get("a")!.n = 1; }
+// map-4-1
+export function f(p: Map<string, Item>) { put(p); }
+// map-4-2
+export function f(p: ReadonlyMap<string, Item>) { put(p); }

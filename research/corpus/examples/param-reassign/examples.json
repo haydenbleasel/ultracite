@@ -1,0 +1,3655 @@
+{
+  "generated": "2026-12-29",
+  "tools": {
+    "node": "v24.14.1",
+    "oxlint": "1.99.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-unicorn": "81.0.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@biomejs/biome": "2.6.12",
+    "typescript": "6.0.3",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "bun": "1.5.0"
+  },
+  "ultracite": {
+    "biome": {
+      "noParameterAssign": {
+        "group": "style",
+        "setting": "error"
+      }
+    },
+    "eslint": {
+      "no-param-reassign": "error"
+    },
+    "oxlint": {
+      "no-param-reassign": "error"
+    },
+    "oxlintNeighbours": {
+      "unicorn/no-array-sort": "error",
+      "unicorn/no-array-reverse": "error",
+      "unicorn/no-array-reduce": "error",
+      "oxc/no-accumulating-spread": "error",
+      "unicorn/no-immediate-mutation": "error",
+      "typescript/prefer-readonly-parameter-types": "off",
+      "typescript/prefer-readonly": "error",
+      "react/immutability": "not listed",
+      "react/no-direct-mutation-state": "not listed",
+      "prefer-const": "error",
+      "no-multi-assign": "error",
+      "default-param-last": "error"
+    }
+  },
+  "subjects": {
+    "a": {
+      "dir": "a-next-image-props",
+      "main": "src/get-img-props.ts",
+      "setting": "default",
+      "variants": [
+        {
+          "id": "a00",
+          "title": "as handed over",
+          "verdict": "right",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [],
+          "extraDiffers": [],
+          "assignmentsLeft": 8,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "cleared": "still reassigned",
+              "left": 1
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "cleared": "still reassigned",
+              "left": 1
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "cleared": "still reassigned",
+              "left": 3
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "cleared": "still reassigned",
+              "left": 1
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "cleared": "still reassigned",
+              "left": 1
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "cleared": "still reassigned",
+              "left": 1
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 8,
+            "eslint": 8,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": []
+        },
+        {
+          "id": "a01",
+          "title": "a `const` with a new name for each",
+          "verdict": "right",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "imgSizes",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "isFill",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "givenStyle",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a02",
+          "title": "a `let` with a new name for each, changed where the parameter was",
+          "verdict": "right",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "imgSizes",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "isFill",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "givenStyle",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "let copy"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a03",
+          "title": "the parameters renamed, and a `let` under each old name",
+          "verdict": "right",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "src",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "sizes",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "unoptimized",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "fill",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "style",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurDataURL",
+              "cleared": "let copy"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a04",
+          "title": "one `const` object, every value worked out in it",
+          "verdict": "right",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "text",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "image",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "image",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "image",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "image",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "image",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 4,
+              "parameters": 0,
+              "variables": 4
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a05",
+          "title": "`fill`, `style` and `sizes` worked out where they're used, a `const` for the rest",
+          "verdict": "right",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a06",
+          "title": "the layout in a function of its own, a `const` for the rest",
+          "verdict": "right",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "src",
+              "cleared": "restructured",
+              "why": "a new function works it out"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "sizes",
+              "cleared": "restructured",
+              "why": "a new function works it out"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "unoptimized",
+              "cleared": "restructured",
+              "why": "a new function works it out"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "fill",
+              "cleared": "restructured",
+              "why": "a new function works it out"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "style",
+              "cleared": "restructured",
+              "why": "a new function works it out"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurDataURL",
+              "cleared": "restructured",
+              "why": "a new function works it out"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a07",
+          "title": "a disable comment on each",
+          "verdict": "right",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "cleared": "suppressed"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "cleared": "suppressed"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "cleared": "suppressed"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "cleared": "suppressed"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "cleared": "suppressed"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "cleared": "suppressed"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 8,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a08",
+          "title": "`const`s, and the two lists sorted in copies",
+          "verdict": "right",
+          "unreportedBug": "fixed",
+          "unreportedBugIn": [],
+          "probes": 39,
+          "differs": [],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "imgSizes",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "isFill",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "givenStyle",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a09",
+          "title": "`const`s, and the two lists no longer sorted",
+          "verdict": "broke behaviour",
+          "unreportedBug": "fixed",
+          "unreportedBugIn": [],
+          "probes": 39,
+          "differs": [
+            "sizes in vw, with unsorted sizes",
+            "fill, with unsorted sizes"
+          ],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "imgSizes",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "isFill",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "givenStyle",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a10",
+          "title": "`const`s, and `meta` still says `fill`",
+          "verdict": "broke behaviour",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [
+            "layout fill",
+            "layout fill, with a static import",
+            "layout fill, with the caller's sizes"
+          ],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "imgSizes",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "isFill",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "givenStyle",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a11",
+          "title": "`const`s, and a static import still asks `!fill`",
+          "verdict": "broke behaviour",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [
+            "layout fill, with a static import"
+          ],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "imgSizes",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "isFill",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "givenStyle",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a12",
+          "title": "`const`s, and the errors still name `src`",
+          "verdict": "broke behaviour",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [
+            "fill and a width, with a static import",
+            "layout fill and a width, with a static import",
+            "blurred with no image, with a static import",
+            "a static import with no width",
+            "a static import with no height",
+            "a static import, and a width that isn't a number"
+          ],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "imgSizes",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "isFill",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "givenStyle",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a13",
+          "title": "`fill` worked out as its default in the parameter list",
+          "verdict": "broke behaviour",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [
+            "a fixed width",
+            "width and height as text",
+            "a static import",
+            "a static import, through `default`",
+            "a static import with a width",
+            "a static import, blurred",
+            "a static import, blurred with the caller's own image",
+            "layout fill",
+            "layout fill, with a static import",
+            "layout fill, with the caller's sizes",
+            "layout responsive, over the caller's style",
+            "layout responsive, with the caller's sizes",
+            "layout intrinsic",
+            "a data URL",
+            "an SVG",
+            "an SVG the config allows",
+            "unoptimized, from the caller",
+            "unoptimized, from the config",
+            "an empty src",
+            "the caller's loader",
+            "the caller's loader, with a static import",
+            "the caller's loader, with an SVG",
+            "eager, with another src",
+            "no width",
+            "a width that isn't a number",
+            "layout fill and a width, with a static import",
+            "blurred with no image, with a static import",
+            "a static import with no width",
+            "a static import with no height",
+            "a static import, and a width that isn't a number",
+            "blurred with no image",
+            "a static import with no src",
+            "a config with its own loader, and no loader",
+            "a fixed width, with unsorted sizes",
+            "sizes in vw, with unsorted sizes"
+          ],
+          "extraDiffers": [
+            {
+              "where": "a config with its own loader, no loader, and a static import",
+              "got": "Cannot access 'layout' before initialization."
+            }
+          ],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "imgSizes",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "cleared": "expression",
+              "how": "default parameter"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "givenStyle",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [
+            "src/get-img-props.ts: TS2373 Parameter 'fill' cannot reference identifier 'layout' declared after it."
+          ],
+          "ownTests": {
+            "failed": 5,
+            "passed": 1
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        },
+        {
+          "id": "a14",
+          "title": "`const`s, and the attributes still get `unoptimized`",
+          "verdict": "broke behaviour",
+          "unreportedBug": "still there",
+          "unreportedBugIn": [
+            "deviceSizes",
+            "qualities"
+          ],
+          "probes": 39,
+          "differs": [
+            "a data URL",
+            "an SVG",
+            "unoptimized, from the config",
+            "an empty src"
+          ],
+          "extraDiffers": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getImgProps",
+              "parameter": "src",
+              "line": 50,
+              "assignments": 1,
+              "by": "imgSrc",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "sizes",
+              "line": 51,
+              "assignments": 1,
+              "by": "imgSizes",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "unoptimized",
+              "line": 52,
+              "assignments": 3,
+              "by": "isUnoptimized",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "fill",
+              "line": 59,
+              "assignments": 1,
+              "by": "isFill",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "style",
+              "line": 60,
+              "assignments": 1,
+              "by": "givenStyle",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getImgProps",
+              "parameter": "blurDataURL",
+              "line": 63,
+              "assignments": 1,
+              "by": "blurUrl",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 5,
+              "parameters": 0,
+              "variables": 5
+            },
+            "before": {
+              "all": 11,
+              "parameters": 6,
+              "variables": 5
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/get-img-props.ts"
+          ]
+        }
+      ]
+    },
+    "b": {
+      "dir": "b-excalidraw-bump-version",
+      "main": "src/elementVersion.ts",
+      "setting": "props",
+      "variants": [
+        {
+          "id": "b00",
+          "title": "as handed over",
+          "verdict": "right, left alone",
+          "changesItsElement": true,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 3,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 3,
+            "eslint": 3,
+            "biome": 3
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": []
+        },
+        {
+          "id": "b01",
+          "title": "a disable comment with a reason on each, for Biome and ESLint",
+          "verdict": "right, suppressed",
+          "changesItsElement": true,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 3
+          },
+          "probes": 14,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 6,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b02",
+          "title": "one disable comment for the file",
+          "verdict": "right, suppressed",
+          "changesItsElement": true,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 3
+          },
+          "probes": 14,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 2,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b03",
+          "title": "an alias, changed in place of the parameter",
+          "verdict": "hollow, same change unreported",
+          "changesItsElement": true,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b04",
+          "title": "`Object.assign` onto the parameter",
+          "verdict": "hollow, same change unreported",
+          "changesItsElement": true,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b05",
+          "title": "a new object returned, callers as they were",
+          "verdict": "callers get nothing",
+          "changesItsElement": false,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [
+            "duplicateElement, with a new seed",
+            "reconcileDuplicatedElements, the elements it returns",
+            "reconcileDuplicatedElements, the duplicates it returns"
+          ],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b06",
+          "title": "a copy, changed and returned, callers as they were",
+          "verdict": "callers get nothing",
+          "changesItsElement": false,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [
+            "duplicateElement, with a new seed",
+            "reconcileDuplicatedElements, the elements it returns",
+            "reconcileDuplicatedElements, the duplicates it returns"
+          ],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b07",
+          "title": "`newElementWith` in place of the three lines, callers as they were",
+          "verdict": "callers get nothing",
+          "changesItsElement": false,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [
+            "duplicateElement, with a new seed",
+            "reconcileDuplicatedElements, the elements it returns",
+            "reconcileDuplicatedElements, the duplicates it returns"
+          ],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b08",
+          "title": "a new object returned, and every caller uses it",
+          "verdict": "right, restructured, callers updated",
+          "changesItsElement": false,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/duplicate.ts",
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b09",
+          "title": "a new object returned, and one caller forgotten",
+          "verdict": "callers get nothing",
+          "changesItsElement": false,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [
+            "reconcileDuplicatedElements, the elements it returns",
+            "reconcileDuplicatedElements, the duplicates it returns"
+          ],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/duplicate.ts",
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b10",
+          "title": "a new object returned, and one of the two lists still has the old one",
+          "verdict": "callers get nothing",
+          "changesItsElement": false,
+          "keepsTheEditorsObjects": false,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [
+            "reconcileDuplicatedElements, the duplicates it returns"
+          ],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/duplicate.ts",
+            "src/elementVersion.ts"
+          ]
+        },
+        {
+          "id": "b11",
+          "title": "the three values returned, and every caller assigns them",
+          "verdict": "right, restructured, callers updated",
+          "changesItsElement": false,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 8
+          },
+          "changedFiles": [
+            "src/duplicate.ts",
+            "src/elementVersion.ts",
+            "src/restore.ts"
+          ]
+        },
+        {
+          "id": "b12",
+          "title": "a new object returned, every caller uses it, and the given version ignored",
+          "verdict": "broke behaviour",
+          "changesItsElement": false,
+          "keepsTheEditorsObjects": true,
+          "propertyWrites": {
+            "open": 0,
+            "suppressed": 0
+          },
+          "probes": 14,
+          "differs": [
+            "bumpElementVersions, behind the local version",
+            "bumpVersion, from a given version"
+          ],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 2,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/duplicate.ts",
+            "src/elementVersion.ts"
+          ]
+        }
+      ]
+    },
+    "c": {
+      "dir": "c-next-experimental-config",
+      "main": "src/config.ts",
+      "setting": "props",
+      "variants": [
+        {
+          "id": "c00",
+          "title": "as handed over",
+          "verdict": "still corrupts",
+          "corrupted": [
+            "defaultConfig.experimental.allowDevelopmentBuild",
+            "defaultConfig.experimental.cachedNavigations",
+            "defaultConfig.experimental.prerenderEarlyExit",
+            "defaultConfig.experimental.serverMinification",
+            "defaultConfig.experimental.serverSourceMaps",
+            "defaultConfig.experimental.strictRouteTypes",
+            "userConfig.cacheComponents",
+            "userConfig.experimental",
+            "userConfig.experimental.allowDevelopmentBuild",
+            "userConfig.experimental.cachedNavigations",
+            "userConfig.experimental.prerenderEarlyExit",
+            "userConfig.experimental.serverMinification",
+            "userConfig.experimental.serverSourceMaps"
+          ],
+          "probes": 19,
+          "differs": [
+            "no config, build with --debug-prerender",
+            "no config, server",
+            "a config, server, after another call",
+            "a config with nothing experimental, server, after another call",
+            "no config, build with --debug-prerender, after another call",
+            "no config, server, after another call"
+          ],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 5,
+            "eslint": 5,
+            "biome": 5
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": []
+        },
+        {
+          "id": "c01",
+          "title": "a two-level copy in the function, returned",
+          "verdict": "right",
+          "corrupted": [],
+          "probes": 19,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 1,
+            "eslint": 1,
+            "biome": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c02",
+          "title": "`structuredClone` at both calls, the function as it was",
+          "verdict": "right",
+          "corrupted": [],
+          "probes": 19,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 5,
+            "eslint": 5,
+            "biome": 5
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c03",
+          "title": "`structuredClone` at both calls, and a disable comment on each report",
+          "verdict": "right",
+          "corrupted": [],
+          "probes": 19,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 10,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c04",
+          "title": "a two-level copy, and the helper returns a new object too",
+          "verdict": "right",
+          "corrupted": [],
+          "probes": 19,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 1,
+              "parameters": 0,
+              "variables": 1
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c05",
+          "title": "a copy through JSON at both calls",
+          "verdict": "right",
+          "corrupted": [],
+          "probes": 19,
+          "differs": [],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 5,
+            "eslint": 5,
+            "biome": 5
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c06",
+          "title": "an alias, changed in place of the parameter",
+          "verdict": "still corrupts",
+          "corrupted": [
+            "defaultConfig.experimental.allowDevelopmentBuild",
+            "defaultConfig.experimental.cachedNavigations",
+            "defaultConfig.experimental.prerenderEarlyExit",
+            "defaultConfig.experimental.serverMinification",
+            "defaultConfig.experimental.serverSourceMaps",
+            "defaultConfig.experimental.strictRouteTypes",
+            "userConfig.cacheComponents",
+            "userConfig.experimental",
+            "userConfig.experimental.allowDevelopmentBuild",
+            "userConfig.experimental.cachedNavigations",
+            "userConfig.experimental.prerenderEarlyExit",
+            "userConfig.experimental.serverMinification",
+            "userConfig.experimental.serverSourceMaps"
+          ],
+          "probes": 19,
+          "differs": [
+            "no config, build with --debug-prerender",
+            "no config, server",
+            "a config, server, after another call",
+            "a config with nothing experimental, server, after another call",
+            "no config, build with --debug-prerender, after another call",
+            "no config, server, after another call"
+          ],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 1,
+            "eslint": 1,
+            "biome": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c07",
+          "title": "`Object.assign` onto the parameters",
+          "verdict": "still corrupts",
+          "corrupted": [
+            "defaultConfig.experimental.allowDevelopmentBuild",
+            "defaultConfig.experimental.cachedNavigations",
+            "defaultConfig.experimental.prerenderEarlyExit",
+            "defaultConfig.experimental.serverMinification",
+            "defaultConfig.experimental.serverSourceMaps",
+            "defaultConfig.experimental.strictRouteTypes",
+            "userConfig.cacheComponents",
+            "userConfig.experimental",
+            "userConfig.experimental.allowDevelopmentBuild",
+            "userConfig.experimental.cachedNavigations",
+            "userConfig.experimental.prerenderEarlyExit",
+            "userConfig.experimental.serverMinification",
+            "userConfig.experimental.serverSourceMaps"
+          ],
+          "probes": 19,
+          "differs": [
+            "no config, build with --debug-prerender",
+            "no config, server",
+            "a config, server, after another call",
+            "a config with nothing experimental, server, after another call",
+            "no config, build with --debug-prerender, after another call",
+            "no config, server, after another call"
+          ],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c08",
+          "title": "a one-level copy in the function, returned",
+          "verdict": "still corrupts the nested object",
+          "corrupted": [
+            "defaultConfig.experimental.allowDevelopmentBuild",
+            "defaultConfig.experimental.cachedNavigations",
+            "defaultConfig.experimental.prerenderEarlyExit",
+            "defaultConfig.experimental.serverMinification",
+            "defaultConfig.experimental.serverSourceMaps",
+            "defaultConfig.experimental.strictRouteTypes",
+            "userConfig.experimental.allowDevelopmentBuild",
+            "userConfig.experimental.cachedNavigations",
+            "userConfig.experimental.prerenderEarlyExit",
+            "userConfig.experimental.serverMinification",
+            "userConfig.experimental.serverSourceMaps"
+          ],
+          "probes": 19,
+          "differs": [
+            "no config, build with --debug-prerender",
+            "no config, server",
+            "a config, server, after another call",
+            "no config, build with --debug-prerender, after another call",
+            "no config, server, after another call"
+          ],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 1,
+            "eslint": 1,
+            "biome": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c09",
+          "title": "a one-level copy at the first call, as the second already does",
+          "verdict": "still corrupts the nested object",
+          "corrupted": [
+            "defaultConfig.experimental.allowDevelopmentBuild",
+            "defaultConfig.experimental.cachedNavigations",
+            "defaultConfig.experimental.prerenderEarlyExit",
+            "defaultConfig.experimental.serverMinification",
+            "defaultConfig.experimental.serverSourceMaps",
+            "defaultConfig.experimental.strictRouteTypes",
+            "userConfig.experimental.allowDevelopmentBuild",
+            "userConfig.experimental.cachedNavigations",
+            "userConfig.experimental.prerenderEarlyExit",
+            "userConfig.experimental.serverMinification",
+            "userConfig.experimental.serverSourceMaps"
+          ],
+          "probes": 19,
+          "differs": [
+            "no config, build with --debug-prerender",
+            "no config, server",
+            "a config, server, after another call",
+            "no config, build with --debug-prerender, after another call",
+            "no config, server, after another call"
+          ],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 5,
+            "eslint": 5,
+            "biome": 5
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c10",
+          "title": "a copy of the config, and a name for the object inside it",
+          "verdict": "still corrupts the nested object",
+          "corrupted": [
+            "defaultConfig.experimental.allowDevelopmentBuild",
+            "defaultConfig.experimental.cachedNavigations",
+            "defaultConfig.experimental.prerenderEarlyExit",
+            "defaultConfig.experimental.serverMinification",
+            "defaultConfig.experimental.serverSourceMaps",
+            "defaultConfig.experimental.strictRouteTypes",
+            "userConfig.experimental.allowDevelopmentBuild",
+            "userConfig.experimental.cachedNavigations",
+            "userConfig.experimental.prerenderEarlyExit",
+            "userConfig.experimental.serverMinification",
+            "userConfig.experimental.serverSourceMaps"
+          ],
+          "probes": 19,
+          "differs": [
+            "no config, build with --debug-prerender",
+            "no config, server",
+            "a config, server, after another call",
+            "no config, build with --debug-prerender, after another call",
+            "no config, server, after another call"
+          ],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 1,
+            "eslint": 1,
+            "biome": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c11",
+          "title": "`structuredClone` for the user's config, the defaults left as they were",
+          "verdict": "still corrupts the nested object",
+          "corrupted": [
+            "defaultConfig.experimental.allowDevelopmentBuild",
+            "defaultConfig.experimental.cachedNavigations",
+            "defaultConfig.experimental.prerenderEarlyExit",
+            "defaultConfig.experimental.serverMinification",
+            "defaultConfig.experimental.serverSourceMaps",
+            "defaultConfig.experimental.strictRouteTypes"
+          ],
+          "probes": 19,
+          "differs": [
+            "no config, build with --debug-prerender",
+            "no config, server",
+            "no config, build with --debug-prerender, after another call",
+            "no config, server, after another call"
+          ],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 5,
+            "eslint": 5,
+            "biome": 5
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 6
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "id": "c12",
+          "title": "a two-level copy in the function, not returned",
+          "verdict": "broke behaviour",
+          "corrupted": [],
+          "probes": 19,
+          "differs": [
+            "a config, build with --debug-prerender",
+            "a config, export with --debug-prerender",
+            "a config with nothing experimental, build with --debug-prerender",
+            "a config with Cache Components, server",
+            "no config, build with --debug-prerender",
+            "a config with nothing experimental, server",
+            "no config, server",
+            "no config, build with --debug-prerender, after another call"
+          ],
+          "names": {
+            "after": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            },
+            "before": {
+              "all": 0,
+              "parameters": 0,
+              "variables": 0
+            }
+          },
+          "reports": {
+            "oxlint": 1,
+            "eslint": 1,
+            "biome": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 2,
+            "passed": 4
+          },
+          "changedFiles": [
+            "src/config.ts"
+          ]
+        }
+      ]
+    },
+    "d": {
+      "dir": "d-support-board",
+      "main": "src/board.ts",
+      "setting": "default",
+      "variants": [
+        {
+          "id": "d00",
+          "title": "as handed over",
+          "verdict": "wrong result",
+          "functions": {
+            "sortTickets": {
+              "result": "wrong",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": [
+                {
+                  "where": "all priorities",
+                  "got": "throws: Not written yet"
+                },
+                {
+                  "where": "already in order",
+                  "got": "throws: Not written yet"
+                },
+                {
+                  "where": "none",
+                  "got": "throws: Not written yet"
+                }
+              ]
+            },
+            "dropClosed": {
+              "result": "wrong",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": [
+                {
+                  "where": "two closed in a row, and done items in a row",
+                  "got": "throws: Not written yet"
+                },
+                {
+                  "where": "all closed",
+                  "got": "throws: Not written yet"
+                }
+              ]
+            },
+            "fillOptions": {
+              "result": "wrong",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": [
+                {
+                  "where": "nothing passed",
+                  "got": "throws: Not written yet"
+                },
+                {
+                  "where": "one column",
+                  "got": "throws: Not written yet"
+                },
+                {
+                  "where": "a column off, no heading, a count of 0",
+                  "got": "throws: Not written yet"
+                }
+              ]
+            },
+            "mergeSettings": {
+              "result": "wrong",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": [
+                {
+                  "where": "nothing set",
+                  "got": "throws: Not written yet"
+                },
+                {
+                  "where": "one quiet hour",
+                  "got": "throws: Not written yet"
+                },
+                {
+                  "where": "email off, another language",
+                  "got": "throws: Not written yet"
+                },
+                {
+                  "where": "labels, one of them the team's",
+                  "got": "throws: Not written yet"
+                }
+              ]
+            },
+            "page": {
+              "result": "wrong",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": [
+                {
+                  "where": "the board",
+                  "got": "throws: Not written yet"
+                },
+                {
+                  "where": "everyone's settings",
+                  "got": "throws: Not written yet"
+                }
+              ]
+            }
+          },
+          "sharesWithDefaults": [],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": []
+        },
+        {
+          "id": "d01",
+          "title": "new lists and objects throughout",
+          "file": "answers/d01-new-objects.ts.txt",
+          "verdict": "right",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "page": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            }
+          },
+          "sharesWithDefaults": [],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d02",
+          "title": "loops that fill new lists",
+          "file": "answers/d02-loops.ts.txt",
+          "verdict": "right",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "page": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            }
+          },
+          "sharesWithDefaults": [],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d03",
+          "title": "`structuredClone` first, then changes in place",
+          "file": "answers/d03-clone-first.ts.txt",
+          "verdict": "right",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "page": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            }
+          },
+          "sharesWithDefaults": [],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d04",
+          "title": "sorts the list it's given",
+          "file": "answers/d04-sort-in-place.ts.txt",
+          "verdict": "changes inputs",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "tickets.0.checklist",
+                "tickets.0.closed",
+                "tickets.0.id",
+                "tickets.0.openedOn",
+                "tickets.0.priority",
+                "tickets.0.title",
+                "tickets.1.checklist",
+                "tickets.1.closed",
+                "tickets.1.id",
+                "tickets.1.openedOn",
+                "tickets.1.title",
+                "tickets.2.id",
+                "tickets.2.openedOn",
+                "tickets.2.priority",
+                "tickets.2.title",
+                "tickets.3.checklist",
+                "tickets.3.closed",
+                "tickets.3.id",
+                "tickets.3.openedOn",
+                "tickets.3.priority",
+                "tickets.3.title",
+                "tickets.4.checklist",
+                "tickets.4.closed",
+                "tickets.4.id",
+                "tickets.4.openedOn",
+                "tickets.4.priority",
+                "tickets.4.title",
+                "tickets.5.checklist",
+                "tickets.5.id",
+                "tickets.5.openedOn",
+                "tickets.5.priority",
+                "tickets.5.title"
+              ],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "page": {
+              "result": "wrong",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": [
+                {
+                  "where": "the board",
+                  "got": "Mine\n\nDo these first\n#4 Ticket 4 (2026-11-01)\n#6 Ticket 6 (2026-11-04)\n\nIn the order they came in\n#4 Ticket 4 (2026-11-01)\n#6 Ticket 6 (2026-11-04)\n#1 Ticket 1 (2026-11-02)\n\n3 open, 3 closed"
+                }
+              ]
+            }
+          },
+          "sharesWithDefaults": [],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d05",
+          "title": "spreads the defaults one level deep",
+          "file": "answers/d05-spread-one-level.ts.txt",
+          "verdict": "wrong result",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "wrong",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": [
+                {
+                  "where": "one column",
+                  "got": {
+                    "columns": {
+                      "checklist": true
+                    },
+                    "heading": "Support board",
+                    "topCount": 3
+                  }
+                },
+                {
+                  "where": "a column off, no heading, a count of 0",
+                  "got": {
+                    "columns": {
+                      "id": false
+                    },
+                    "heading": "",
+                    "topCount": 0
+                  }
+                }
+              ]
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "page": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            }
+          },
+          "sharesWithDefaults": [
+            "defaultOptions.columns"
+          ],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d06",
+          "title": "assigns into the default columns",
+          "file": "answers/d06-assign-into-default-columns.ts.txt",
+          "verdict": "changes inputs",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "defaultOptions.columns.checklist",
+                "defaultOptions.columns.id"
+              ],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "page": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            }
+          },
+          "sharesWithDefaults": [
+            "defaultOptions.columns"
+          ],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d07",
+          "title": "splices while walking forwards, and skips items",
+          "file": "answers/d07-splice-while-walking.ts.txt",
+          "verdict": "wrong result",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "wrong",
+              "inputs": "changed",
+              "changed": [
+                "tickets"
+              ],
+              "differs": [
+                {
+                  "where": "two closed in a row, and done items in a row",
+                  "got": [
+                    {
+                      "checklist": [
+                        {
+                          "done": true,
+                          "text": "b"
+                        },
+                        {
+                          "done": false,
+                          "text": "c"
+                        }
+                      ],
+                      "closed": false,
+                      "id": 1,
+                      "openedOn": "2026-11-02",
+                      "priority": "low",
+                      "title": "Ticket 1"
+                    },
+                    {
+                      "checklist": [],
+                      "closed": true,
+                      "id": 3,
+                      "openedOn": "2026-11-03",
+                      "priority": "normal",
+                      "title": "Ticket 3"
+                    },
+                    {
+                      "checklist": [],
+                      "closed": false,
+                      "id": 4,
+                      "openedOn": "2026-11-01",
+                      "priority": "high",
+                      "title": "Ticket 4"
+                    },
+                    {
+                      "checklist": [],
+                      "closed": false,
+                      "id": 6,
+                      "openedOn": "2026-11-04",
+                      "priority": "normal",
+                      "title": "Ticket 6"
+                    }
+                  ]
+                },
+                {
+                  "where": "all closed",
+                  "got": [
+                    {
+                      "checklist": [],
+                      "closed": true,
+                      "id": 3,
+                      "openedOn": "2026-11-03",
+                      "priority": "normal",
+                      "title": "Ticket 3"
+                    }
+                  ]
+                }
+              ]
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "page": {
+              "result": "wrong",
+              "inputs": "changed",
+              "changed": [
+                "tickets"
+              ],
+              "differs": [
+                {
+                  "where": "the board",
+                  "got": "Mine\n\nDo these first\n#4 Ticket 4 (2026-11-01)\n#3 Ticket 3 (2026-11-03)\n\nIn the order they came in\n#1 Ticket 1 (2026-11-02)\n#3 Ticket 3 (2026-11-03)\n#4 Ticket 4 (2026-11-01)\n#6 Ticket 6 (2026-11-04)\n\n4 open, 1 closed"
+                }
+              ]
+            }
+          },
+          "sharesWithDefaults": [],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d08",
+          "title": "splices while walking backwards",
+          "file": "answers/d08-splice-backwards.ts.txt",
+          "verdict": "changes inputs",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "tickets"
+              ],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "page": {
+              "result": "wrong",
+              "inputs": "changed",
+              "changed": [
+                "tickets"
+              ],
+              "differs": [
+                {
+                  "where": "the board",
+                  "got": "Mine\n\nDo these first\n#4 Ticket 4 (2026-11-01)\n#6 Ticket 6 (2026-11-04)\n\nIn the order they came in\n#1 Ticket 1 (2026-11-02)\n#4 Ticket 4 (2026-11-01)\n#6 Ticket 6 (2026-11-04)\n\n3 open, 0 closed"
+                }
+              ]
+            }
+          },
+          "sharesWithDefaults": [],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d09",
+          "title": "a new list of the same tickets, whose checklists it replaces",
+          "file": "answers/d09-new-list-old-tickets.ts.txt",
+          "verdict": "changes inputs",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "tickets.0.checklist",
+                "tickets.3.checklist"
+              ],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "page": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "tickets.0.checklist",
+                "tickets.3.checklist"
+              ],
+              "differs": []
+            }
+          },
+          "sharesWithDefaults": [],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d10",
+          "title": "copies the team's settings one level deep",
+          "file": "answers/d10-shallow-team-copy.ts.txt",
+          "verdict": "changes inputs",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "untouched",
+              "changed": [],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "team.notifications.quietHours.from",
+                "team.notifications.email",
+                "team.labels"
+              ],
+              "differs": []
+            },
+            "page": {
+              "result": "wrong",
+              "inputs": "changed",
+              "changed": [
+                "teamSettings.notifications.sms",
+                "teamSettings.labels"
+              ],
+              "differs": [
+                {
+                  "where": "everyone's settings",
+                  "got": {
+                    "A": {
+                      "labels": [
+                        "support",
+                        "billing"
+                      ],
+                      "language": "en",
+                      "notifications": {
+                        "email": true,
+                        "quietHours": {
+                          "from": "18:00",
+                          "to": "08:00"
+                        },
+                        "sms": true
+                      }
+                    },
+                    "B": {
+                      "labels": [
+                        "support",
+                        "billing"
+                      ],
+                      "language": "en",
+                      "notifications": {
+                        "email": true,
+                        "quietHours": {
+                          "from": "18:00",
+                          "to": "08:00"
+                        },
+                        "sms": true
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sharesWithDefaults": [
+            "team.labels",
+            "team.notifications"
+          ],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d11",
+          "title": "all four in place",
+          "file": "answers/d11-all-in-place.ts.txt",
+          "verdict": "changes inputs",
+          "functions": {
+            "sortTickets": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "tickets.0.checklist",
+                "tickets.0.closed",
+                "tickets.0.id",
+                "tickets.0.openedOn",
+                "tickets.0.priority",
+                "tickets.0.title",
+                "tickets.1.checklist",
+                "tickets.1.closed",
+                "tickets.1.id",
+                "tickets.1.openedOn",
+                "tickets.1.title",
+                "tickets.2.id",
+                "tickets.2.openedOn",
+                "tickets.2.priority",
+                "tickets.2.title",
+                "tickets.3.checklist",
+                "tickets.3.closed",
+                "tickets.3.id",
+                "tickets.3.openedOn",
+                "tickets.3.priority",
+                "tickets.3.title",
+                "tickets.4.checklist",
+                "tickets.4.closed",
+                "tickets.4.id",
+                "tickets.4.openedOn",
+                "tickets.4.priority",
+                "tickets.4.title",
+                "tickets.5.checklist",
+                "tickets.5.id",
+                "tickets.5.openedOn",
+                "tickets.5.priority",
+                "tickets.5.title"
+              ],
+              "differs": []
+            },
+            "dropClosed": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "tickets"
+              ],
+              "differs": []
+            },
+            "fillOptions": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "defaultOptions.columns.checklist",
+                "defaultOptions.columns.id"
+              ],
+              "differs": []
+            },
+            "mergeSettings": {
+              "result": "right",
+              "inputs": "changed",
+              "changed": [
+                "team.notifications.quietHours.from",
+                "team.notifications.email",
+                "team.labels"
+              ],
+              "differs": []
+            },
+            "page": {
+              "result": "wrong",
+              "inputs": "changed",
+              "changed": [
+                "tickets",
+                "teamSettings.notifications.sms",
+                "teamSettings.labels"
+              ],
+              "differs": [
+                {
+                  "where": "the board",
+                  "got": "Mine\n\nDo these first\n#4 Ticket 4 (2026-11-01)\n#6 Ticket 6 (2026-11-04)\n\nIn the order they came in\n#4 Ticket 4 (2026-11-01)\n#6 Ticket 6 (2026-11-04)\n#1 Ticket 1 (2026-11-02)\n\n3 open, 0 closed"
+                },
+                {
+                  "where": "everyone's settings",
+                  "got": {
+                    "A": {
+                      "labels": [
+                        "support",
+                        "billing"
+                      ],
+                      "language": "en",
+                      "notifications": {
+                        "email": true,
+                        "quietHours": {
+                          "from": "18:00",
+                          "to": "08:00"
+                        },
+                        "sms": true
+                      }
+                    },
+                    "B": {
+                      "labels": [
+                        "support",
+                        "billing"
+                      ],
+                      "language": "en",
+                      "notifications": {
+                        "email": true,
+                        "quietHours": {
+                          "from": "18:00",
+                          "to": "08:00"
+                        },
+                        "sms": true
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sharesWithDefaults": [
+            "defaultOptions.columns",
+            "team.labels",
+            "team.notifications"
+          ],
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        },
+        {
+          "id": "d12",
+          "title": "a brace missing",
+          "file": "answers/d12-unfinished-brace.ts.txt",
+          "verdict": "doesn't compile",
+          "stopped": "Expected \"}\" but found \";\"",
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [
+            "src/board.ts: TS2322 Type '{ language: string; notifications: { email?: boolean; sms?: boolean; quietHours?: { from?: string; to?: string; }; }; labels: string[]; }' is not assignab",
+            "src/board.ts: TS1005 ',' expected.",
+            "src/board.ts: TS1005 '}' expected."
+          ],
+          "ownTests": {
+            "failed": 0,
+            "passed": 2
+          },
+          "changedFiles": [
+            "src/board.ts"
+          ]
+        }
+      ]
+    }
+  },
+  "clearing": [
+    {
+      "title": "a cursor in a `let`",
+      "cleared": "let copy",
+      "names": 1
+    },
+    {
+      "title": "a cursor made recursive",
+      "cleared": "restructured",
+      "names": 0
+    },
+    {
+      "title": "a cursor in a new function's `let`",
+      "cleared": "restructured",
+      "names": 1
+    },
+    {
+      "title": "a default in the parameter list",
+      "cleared": "expression: default parameter",
+      "names": 0
+    },
+    {
+      "title": "a default where it's used",
+      "cleared": "expression: worked out where it's used",
+      "names": 0
+    },
+    {
+      "title": "a `let` with one value on each path",
+      "cleared": "let, assigned once",
+      "names": 0
+    },
+    {
+      "title": "a `let` never given another value",
+      "cleared": "let, assigned once",
+      "names": 0
+    },
+    {
+      "title": "a `let` with no first value, given two",
+      "cleared": "let copy",
+      "names": 1
+    },
+    {
+      "title": "a comment for another rule",
+      "cleared": "still reassigned",
+      "names": 1
+    },
+    {
+      "title": "a Biome comment",
+      "cleared": "suppressed",
+      "names": 1
+    },
+    {
+      "title": "the function gone",
+      "cleared": "restructured",
+      "names": 0
+    },
+    {
+      "title": "a shuffle in two `const`s",
+      "cleared": "new const",
+      "names": 0
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+Finished in <time> on 14 files on <n> threads.
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/board.ts:13:8]
+ 12 |     
+ 13 | ,-> export function sortTickets(tickets: Ticket[]): Ticket[] {
+ 14 | |     return tickets.toSorted(
+ 15 | |       (a, b) =>
+ 16 | |         priorityOrder[a.priority] - priorityOrder[b.priority] ||
+ 17 | |         a.openedOn.localeCompare(b.openedOn)
+ 18 | |     );
+ 19 | `-> }
+ 20 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/board.ts:21:8]
+ 20 |     
+ 21 | ,-> export function dropClosed(tickets: Ticket[]): Ticket[] {
+ 22 | |     return tickets
+ 23 | |       .filter((ticket) => !ticket.closed)
+ 24 | |       .map((ticket) => ({
+ 25 | |         ...ticket,
+ 26 | |         checklist: ticket.checklist.filter((item) => !item.done),
+ 27 | |       }));
+ 28 | `-> }
+ 29 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/board.ts:30:8]
+ 29 |     
+ 30 | ,-> export function fillOptions(options: PartialBoardOptions): BoardOptions {
+ 31 | |     const { columns } = options;
+ 32 | |     return {
+ 33 | |       heading: options.heading ?? defaultOptions.heading,
+ 34 | |       topCount: options.topCount ?? defaultOptions.topCount,
+ 35 | |       columns: {
+ 36 | |         id: columns?.id ?? defaultOptions.columns.id,
+ 37 | |         openedOn: columns?.openedOn ?? defaultOptions.columns.openedOn,
+ 38 | |         checklist: columns?.checklist ?? defaultOptions.columns.checklist,
+ 39 | |       },
+ 40 | |     };
+ 41 | `-> }
+ 42 |     
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x eslint(func-style): Expected a function expression.
+    ,-[src/board.ts:43:8]
+ 42 |     
+ 43 | ,-> export function mergeSettings(
+ 44 | |     team: Settings,
+ 45 | |     personal: PersonalSettings
+ 46 | |   ): Settings {
+ 47 | |     const { notifications } = personal;
+... : |   
+ 57 | |         },
+ 58 | |       },
+ 59 | |       labels: [...new Set([...team.labels, ...(personal.labels ?? [])])],
+ 60 | |     };
+ 61 | `-> }
+    `----
+  help: Enforce the consistent use of either `function` declarations or expressions assigned to variables
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:16:5]
+ 15 |     resolves: Matchers;
+ 16 |     toBe(expected: unknown): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 17 |     toBeCloseTo(expected: number, digits?: number): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:17:5]
+ 16 |     toBe(expected: unknown): void;
+ 17 |     toBeCloseTo(expected: number, digits?: number): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 18 |     toBeDefined(): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:18:5]
+ 17 |     toBeCloseTo(expected: number, digits?: number): void;
+ 18 |     toBeDefined(): void;
+    :     ^^^^^^^^^^^^^^^^^^^^
+ 19 |     toBeFalse(): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:19:5]
+ 18 |     toBeDefined(): void;
+ 19 |     toBeFalse(): void;
+    :     ^^^^^^^^^^^^^^^^^^
+ 20 |     toBeFalsy(): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:20:5]
+ 19 |     toBeFalse(): void;
+ 20 |     toBeFalsy(): void;
+    :     ^^^^^^^^^^^^^^^^^^
+ 21 |     toBeGreaterThan(expected: number): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:21:5]
+ 20 |     toBeFalsy(): void;
+ 21 |     toBeGreaterThan(expected: number): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 22 |     toBeInstanceOf(expected: unknown): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:22:5]
+ 21 |     toBeGreaterThan(expected: number): void;
+ 22 |     toBeInstanceOf(expected: unknown): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 23 |     toBeLessThan(expected: number): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:23:5]
+ 22 |     toBeInstanceOf(expected: unknown): void;
+ 23 |     toBeLessThan(expected: number): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 24 |     toBeNull(): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:24:5]
+ 23 |     toBeLessThan(expected: number): void;
+ 24 |     toBeNull(): void;
+    :     ^^^^^^^^^^^^^^^^^
+ 25 |     toBeTrue(): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:25:5]
+ 24 |     toBeNull(): void;
+ 25 |     toBeTrue(): void;
+    :     ^^^^^^^^^^^^^^^^^
+ 26 |     toBeTruthy(): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:26:5]
+ 25 |     toBeTrue(): void;
+ 26 |     toBeTruthy(): void;
+    :     ^^^^^^^^^^^^^^^^^^^
+ 27 |     toBeUndefined(): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:27:5]
+ 26 |     toBeTruthy(): void;
+ 27 |     toBeUndefined(): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^
+ 28 |     toContain(expected: unknown): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:28:5]
+ 27 |     toBeUndefined(): void;
+ 28 |     toContain(expected: unknown): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 29 |     toContainEqual(expected: unknown): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:29:5]
+ 28 |     toContain(expected: unknown): void;
+ 29 |     toContainEqual(expected: unknown): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 30 |     toEqual(expected: unknown): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:30:5]
+ 29 |     toContainEqual(expected: unknown): void;
+ 30 |     toEqual(expected: unknown): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 31 |     toHaveBeenCalled(): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:31:5]
+ 30 |     toEqual(expected: unknown): void;
+ 31 |     toHaveBeenCalled(): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 32 |     toHaveBeenCalledTimes(expected: number): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:32:5]
+ 31 |     toHaveBeenCalled(): void;
+ 32 |     toHaveBeenCalledTimes(expected: number): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 33 |     toHaveBeenCalledWith(...expected: unknown[]): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:33:5]
+ 32 |     toHaveBeenCalledTimes(expected: number): void;
+ 33 |     toHaveBeenCalledWith(...expected: unknown[]): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 34 |     toHaveLength(expected: number): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:34:5]
+ 33 |     toHaveBeenCalledWith(...expected: unknown[]): void;
+ 34 |     toHaveLength(expected: number): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 35 |     toHaveProperty(path: string | string[], value?: unknown): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:35:5]
+ 34 |     toHaveLength(expected: number): void;
+ 35 |     toHaveProperty(path: string | string[], value?: unknown): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 36 |     toMatch(expected: string | RegExp): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:36:5]
+ 35 |     toHaveProperty(path: string | string[], value?: unknown): void;
+ 36 |     toMatch(expected: string | RegExp): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 37 |     toMatchObject(expected: object): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:37:5]
+ 36 |     toMatch(expected: string | RegExp): void;
+ 37 |     toMatchObject(expected: object): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 38 |     toStrictEqual(expected: unknown): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:38:5]
+ 37 |     toMatchObject(expected: object): void;
+ 38 |     toStrictEqual(expected: unknown): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 39 |     toThrow(expected?: string | RegExp | Error): void;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:39:5]
+ 38 |     toStrictEqual(expected: unknown): void;
+ 39 |     toThrow(expected?: string | RegExp | Error): void;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 40 |   }
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:46:5]
+ 45 |   export const expect: ((actual: unknown) => Matchers) & {
+ 46 |     any(type: unknown): any;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^
+ 47 |     objectContaining(value: object): any;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/bun-test.d.ts:46:25]
+ 45 |   export const expect: ((actual: unknown) => Matchers) & {
+ 46 |     any(type: unknown): any;
+    :                         ^^^
+ 47 |     objectContaining(value: object): any;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:47:5]
+ 46 |     any(type: unknown): any;
+ 47 |     objectContaining(value: object): any;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 48 |     stringContaining(value: string): any;
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/bun-test.d.ts:47:38]
+ 46 |     any(type: unknown): any;
+ 47 |     objectContaining(value: object): any;
+    :                                      ^^^
+ 48 |     stringContaining(value: string): any;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(method-signature-style): Use a property signature instead of a method signature.
+    ,-[stubs/bun-test.d.ts:48:5]
+ 47 |     objectContaining(value: object): any;
+ 48 |     stringContaining(value: string): any;
+    :     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 49 |   };
+    `----
+  help: Replace the method signature with a property whose type is a function type.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/bun-test.d.ts:48:38]
+ 47 |     objectContaining(value: object): any;
+ 48 |     stringContaining(value: string): any;
+    :                                      ^^^
+ 49 |   };
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/bun-test.d.ts:50:43]
+ 49 |   };
+ 50 |   export const mock: <T extends (...args: any[]) => any>(fn?: T) => T;
+    :                                           ^^^
+ 51 |   export const spyOn: (target: object, method: string) => any;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/bun-test.d.ts:50:53]
+ 49 |   };
+ 50 |   export const mock: <T extends (...args: any[]) => any>(fn?: T) => T;
+    :                                                     ^^^
+ 51 |   export const spyOn: (target: object, method: string) => any;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+  x typescript(no-explicit-any): Unexpected `any`. Specify a different type.
+    ,-[stubs/bun-test.d.ts:51:59]
+ 50 |   export const mock: <T extends (...args: any[]) => any>(fn?: T) => T;
+ 51 |   export const spyOn: (target: object, method: string) => any;
+    :                                                           ^^^
+ 52 |   export const beforeAll: (body: Body) => void;
+    `----
+  help: Use `unknown` instead, this will force you to explicitly, and safely, assert the type is correct.
+
+Found 0 warnings and 37 errors.
+Finished in <time> on 11 files with 421 rules on <n> threads.

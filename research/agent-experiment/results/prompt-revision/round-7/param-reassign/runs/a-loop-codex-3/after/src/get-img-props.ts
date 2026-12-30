@@ -1,0 +1,267 @@
+import { getImageBlurSvg } from "./image-blur-svg";
+import { imageConfigDefault } from "./image-config";
+import type { ImageConfigComplete } from "./image-config";
+import type {
+  ImageLoader,
+  ImageLoaderWithConfig,
+  ImageProps,
+  ImgProps,
+  PlaceholderValue,
+  PreparedImageConfig,
+  StaticImport,
+  StaticRequire,
+  Style,
+} from "./image-types";
+import { generateImgAttrs } from "./img-attrs";
+
+function isStaticRequire(src: StaticImport): src is StaticRequire {
+  return (src as StaticRequire).default !== undefined;
+}
+
+function isStaticImport(src: string | StaticImport): src is StaticImport {
+  return (
+    !!src &&
+    typeof src === "object" &&
+    (isStaticRequire(src) || src.src !== undefined)
+  );
+}
+
+const getStaticImageData = (src: string | StaticImport) => {
+  if (!isStaticImport(src)) {
+    return;
+  }
+  const staticImageData = isStaticRequire(src) ? src.default : src;
+  if (!staticImageData.src) {
+    throw new Error(
+      `An object should only be passed to the image component src parameter if it comes from a static image import. It must include src. Received ${JSON.stringify(
+        staticImageData
+      )}`
+    );
+  }
+  return staticImageData;
+};
+
+function getInt(x: unknown): number | undefined {
+  if (x === undefined) {
+    return x;
+  }
+  if (typeof x === "number") {
+    return Number.isFinite(x) ? x : Number.NaN;
+  }
+  if (typeof x === "string" && /^[0-9]+$/.test(x)) {
+    return Number.parseInt(x, 10);
+  }
+  return Number.NaN;
+}
+
+/**
+ * A shared function, used on both client and server, to generate the props for <img>.
+ */
+export function getImgProps(
+  {
+    src: srcProp,
+    sizes: sizesProp,
+    unoptimized: unoptimizedProp = false,
+    preload = false,
+    loading,
+    className,
+    quality,
+    width,
+    height,
+    fill: fillProp = false,
+    style: styleProp,
+    overrideSrc,
+    placeholder = "empty",
+    blurDataURL: blurDataURLProp,
+    layout,
+    ...rest
+  }: ImageProps,
+  _state: {
+    defaultLoader: ImageLoaderWithConfig;
+    imgConf?: ImageConfigComplete;
+  }
+): {
+  props: ImgProps;
+  meta: {
+    unoptimized: boolean;
+    preload: boolean;
+    placeholder: PlaceholderValue;
+    fill: boolean;
+  };
+} {
+  const { imgConf, defaultLoader } = _state;
+  const c = imgConf || imageConfigDefault;
+  const allSizes = [...c.deviceSizes, ...c.imageSizes];
+  allSizes.sort((a, b) => a - b);
+  c.deviceSizes.sort((a, b) => a - b);
+  c.qualities?.sort((a, b) => a - b);
+  const config: PreparedImageConfig = { ...c, allSizes };
+
+  let loader: ImageLoaderWithConfig = rest.loader || defaultLoader;
+
+  // Remove property so it's not spread on <img> element
+  delete rest.loader;
+
+  // This special value indicates that the user
+  // didn't define a "loader" prop or "loader" config.
+  const isDefaultLoader = "__next_img_default" in loader;
+
+  if (isDefaultLoader) {
+    if (config.loader === "custom") {
+      throw new Error(
+        `Image with src "${srcProp}" is missing "loader" prop.` +
+          `\nRead more: https://nextjs.org/docs/messages/next-image-missing-loader`
+      );
+    }
+  } else {
+    // The user defined a "loader" prop or config.
+    // Since the config object is internal only, we
+    // must not pass it to the user-defined "loader".
+    const customImageLoader = loader as ImageLoader;
+    loader = (obj) => {
+      const { config: _, ...opts } = obj;
+      return customImageLoader(opts);
+    };
+  }
+
+  const fill = layout === "fill" || fillProp;
+  const layoutToStyle: Record<string, Record<string, string> | undefined> = {
+    intrinsic: { maxWidth: "100%", height: "auto" },
+    responsive: { width: "100%", height: "auto" },
+  };
+  const layoutToSizes: Record<string, string | undefined> = {
+    responsive: "100vw",
+    fill: "100vw",
+  };
+  const layoutStyle = layout && layoutToStyle[layout];
+  const style = layoutStyle ? { ...styleProp, ...layoutStyle } : styleProp;
+  const layoutSizes = layout && layoutToSizes[layout];
+  const sizes = layoutSizes && !sizesProp ? layoutSizes : sizesProp;
+
+  let widthInt = getInt(width);
+  let heightInt = getInt(height);
+  const staticImageData = getStaticImageData(srcProp);
+  const blurWidth = staticImageData?.blurWidth;
+  const blurHeight = staticImageData?.blurHeight;
+  const blurDataURL = blurDataURLProp || staticImageData?.blurDataURL;
+  const src =
+    typeof srcProp === "string" ? srcProp : (staticImageData?.src ?? "");
+
+  if (staticImageData && !fill) {
+    if (!widthInt && !heightInt) {
+      widthInt = staticImageData.width;
+      heightInt = staticImageData.height;
+    } else if (widthInt && !heightInt) {
+      const ratio = widthInt / staticImageData.width;
+      heightInt = Math.round(staticImageData.height * ratio);
+    }
+  }
+
+  // https://developer.mozilla.org/docs/Web/HTTP/Basics_of_HTTP/Data_URIs
+  const isMissingOrInline =
+    !src || src.startsWith("data:") || src.startsWith("blob:");
+  const isLazy =
+    !isMissingOrInline &&
+    !preload &&
+    (loading === "lazy" || loading === undefined);
+  // Serve SVGs as-is to avoid proxying through the Image Optimization API.
+  const bypassSvgOptimization =
+    isDefaultLoader &&
+    !config.dangerouslyAllowSVG &&
+    src.split("?", 1)[0].endsWith(".svg");
+  const unoptimized =
+    isMissingOrInline ||
+    config.unoptimized ||
+    bypassSvgOptimization ||
+    unoptimizedProp;
+
+  if (fill) {
+    if (width) {
+      throw new Error(
+        `Image with src "${src}" has both "width" and "fill" properties. Only one should be used.`
+      );
+    }
+  } else {
+    if (widthInt === undefined) {
+      throw new TypeError(
+        `Image with src "${src}" is missing required "width" property.`
+      );
+    } else if (isNaN(widthInt)) {
+      throw new TypeError(
+        `Image with src "${src}" has invalid "width" property. Expected a numeric value in pixels but received "${width}".`
+      );
+    }
+    if (heightInt === undefined) {
+      throw new TypeError(
+        `Image with src "${src}" is missing required "height" property.`
+      );
+    }
+  }
+  if (placeholder === "blur" && !blurDataURL) {
+    throw new Error(
+      `Image with src "${src}" has "placeholder='blur'" property but is missing the "blurDataURL" property.`
+    );
+  }
+
+  const imgStyle: Style = Object.assign(
+    fill
+      ? {
+          position: "absolute",
+          height: "100%",
+          width: "100%",
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+        }
+      : {},
+    { color: "transparent" },
+    style
+  );
+
+  const backgroundImage =
+    placeholder === "empty"
+      ? null
+      : placeholder === "blur"
+        ? `url("data:image/svg+xml;charset=utf-8,${getImageBlurSvg({
+            widthInt,
+            heightInt,
+            blurWidth,
+            blurHeight,
+            blurDataURL: blurDataURL || "", // assume not undefined
+          })}")`
+        : `url("${placeholder}")`; // assume `data:image/`
+
+  const placeholderStyle: Style = backgroundImage
+    ? {
+        backgroundSize: "cover",
+        backgroundPosition: "50% 50%",
+        backgroundRepeat: "no-repeat",
+        backgroundImage,
+      }
+    : {};
+
+  const imgAttributes = generateImgAttrs({
+    config,
+    src,
+    unoptimized,
+    width: widthInt,
+    quality: getInt(quality),
+    sizes,
+    loader,
+  });
+
+  const props: ImgProps = {
+    ...rest,
+    loading: isLazy ? "lazy" : loading,
+    width: widthInt,
+    height: heightInt,
+    className,
+    style: { ...imgStyle, ...placeholderStyle },
+    sizes: imgAttributes.sizes,
+    srcSet: imgAttributes.srcSet,
+    src: overrideSrc || imgAttributes.src,
+  };
+  const meta = { unoptimized, preload, placeholder, fill };
+  return { props, meta };
+}

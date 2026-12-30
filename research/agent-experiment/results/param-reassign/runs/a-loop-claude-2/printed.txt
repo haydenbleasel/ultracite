@@ -1,0 +1,20 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 8 issues in 1 file left for Claude Code.
+[?25hFixing src/get-img-props.ts (8 issues) with Claude Code…
+  ✓ src/get-img-props.ts:165:3  no-param-reassign — Assignment to function parameter 'src'.
+  ✓ src/get-img-props.ts:130:7  no-param-reassign — Assignment to function parameter 'sizes'.
+  ✓ src/get-img-props.ts:170:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:174:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:183:5  no-param-reassign — Assignment to function parameter 'unoptimized'.
+  ✓ src/get-img-props.ts:114:7  no-param-reassign — Assignment to function parameter 'fill'.
+  ✓ src/get-img-props.ts:126:7  no-param-reassign — Assignment to function parameter 'style'.
+  ✓ src/get-img-props.ts:152:5  no-param-reassign — Assignment to function parameter 'blurDataURL'.
+  Claude Code said:
+  I fixed all eight `no-param-reassign` issues in `src/get-img-props.ts`, and runtime behavior should be unchanged. I haven't run the linter or a type check.
+  - **Parameters:** the six reassigned props are now destructured under separate names (`srcProp`, `sizesProp`, `unoptimizedProp`, `fillProp`, `styleProp`, `blurDataURLProp`) and never written to. The defaults for `unoptimized` and `fill` are the same as before.
+  - **Local variables:** `fill`, `style`, `sizes`, `blurDataURL` and `unoptimized` are now `let` variables that start from those props. The existing logic updates them as it did before.
+  - **`src`:** this is now a `const` holding the resolved string. The static-import check and the missing "loader" error run before it's set, so they read `srcProp`, and the error message still shows the original value.
+│
+└  Fixed 8 of 8 issues with Claude Code.
+

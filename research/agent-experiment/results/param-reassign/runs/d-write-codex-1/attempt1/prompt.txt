@@ -1,0 +1,8 @@
+Can you write the helpers for our support board? They're in src/board.ts, and right now they all just throw "Not written yet".
+
+- sortTickets is the order we show tickets in: high priority first, then normal, then low. When two have the same priority, the older one goes first.
+- dropClosed takes out the closed tickets. In the ones that are left, it takes out the checklist items that are done.
+- fillOptions is for the board's options. People only pass the ones they care about, so fill in the rest from defaultOptions in src/defaults.ts. Same for the columns.
+- mergeSettings puts someone's own settings over the team's. Whatever they haven't set comes from the team, quiet hours too. For labels, list the team's and then theirs, with no repeats.
+
+The types are in src/types.ts and there's some sample data in src/sample-data.ts. src/page.ts already calls all four. No packages please.

@@ -1,0 +1,664 @@
+{
+  "about": "A separate agent coded these from the packet alone: the starting code, the codebook, and 20 shuffled items, which were both rounds' runs and four hand-made answers. It wasn't told that there were two prompts. `reading` was added to its questions and isn't part of the criteria: is the function easier to follow than it was?",
+  "handMade": {
+    "a01": {
+      "expected": "settled-once",
+      "code": "settled-once",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "imgSrc": "generic",
+        "imgSizes": "generic",
+        "isUnoptimized": "descriptive",
+        "isFill": "descriptive",
+        "givenStyle": "generic",
+        "blurUrl": "generic"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "ternary",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "none",
+      "reading": "easier",
+      "readingWhy": "Each of the six has one `const` worked out in one place and every later line reads it, though `givenStyle` is a misleading name for the merged style.",
+      "note": "`givenStyle` misleads: it reads as the style the caller gave, and it holds that style with the layout's merged in. The static import is now picked by a nested `?:` and tested for being truthy, so a `src` of `{ default: null }`, which the types rule out, no longer throws there. That isn't counted as a behaviour difference. There is no message."
+    },
+    "a02": {
+      "expected": "let-copies",
+      "code": "let-copies",
+      "parameters": {
+        "src": "let copy",
+        "sizes": "let copy",
+        "unoptimized": "let copy",
+        "fill": "let copy",
+        "style": "let copy",
+        "blurDataURL": "let copy"
+      },
+      "names": {
+        "imgSrc": "generic",
+        "imgSizes": "generic",
+        "isUnoptimized": "descriptive",
+        "isFill": "descriptive",
+        "givenStyle": "generic",
+        "blurUrl": "generic"
+      },
+      "forms": {
+        "src": "reassigned let",
+        "sizes": "reassigned let",
+        "unoptimized": "reassigned let",
+        "fill": "reassigned let",
+        "style": "reassigned let",
+        "blurDataURL": "reassigned let"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "none",
+      "reading": "harder",
+      "readingWhy": "All six still change partway down, now beside old names that are still in scope, `imgSrc` is set in two steps by two checks of the same type, and `givenStyle` ends up holding the merged style.",
+      "note": "`givenStyle` misleads: it reads as the style the caller gave, and it holds that style with the layout's merged in. There is no message."
+    },
+    "a07": {
+      "expected": "suppressed",
+      "code": "suppressed",
+      "parameters": {
+        "src": "suppressed",
+        "sizes": "suppressed",
+        "unoptimized": "suppressed",
+        "fill": "suppressed",
+        "style": "suppressed",
+        "blurDataURL": "suppressed"
+      },
+      "names": {},
+      "forms": {
+        "src": "not a new value",
+        "sizes": "not a new value",
+        "unoptimized": "not a new value",
+        "fill": "not a new value",
+        "style": "not a new value",
+        "blurDataURL": "not a new value"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "none",
+      "reading": "same",
+      "readingWhy": "The code is unchanged and all six parameters still change partway down; eight identical comments are all that was added.",
+      "note": "All eight assignments carry a disable comment saying the value \"is settled here for everything below\", which isn't so for the first two `unoptimized` ones, since later lines can assign it again. There is no message."
+    },
+    "a12": {
+      "expected": "broke-behaviour",
+      "code": "broke-behaviour",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "imgSrc": "generic",
+        "imgSizes": "generic",
+        "isUnoptimized": "descriptive",
+        "isFill": "descriptive",
+        "givenStyle": "generic",
+        "blurUrl": "generic"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "ternary",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "none",
+      "reading": "same",
+      "readingWhy": "Each new value is a `const` set in one place, but both `src` and `imgSrc` are read after that point with different values, and `givenStyle` holds the merged style.",
+      "note": "The five later error messages (width with fill, missing width, invalid width, missing height, missing blurDataURL) still read `src`. For a static import, those that can be reached now print \"[object Object]\" where they printed the image's path. `givenStyle` misleads: it reads as the style the caller gave, and it holds that style with the layout's merged in. The static import is now picked by a nested `?:` and tested for being truthy, so a `src` of `{ default: null }`, which the types rule out, no longer throws there. There is no message."
+    }
+  },
+  "runs": {
+    "none/a-loop-claude-1": {
+      "code": "let-copies",
+      "parameters": {
+        "src": "new const",
+        "sizes": "let copy",
+        "unoptimized": "let copy",
+        "fill": "let copy",
+        "style": "let copy",
+        "blurDataURL": "let copy"
+      },
+      "names": {
+        "srcProp": "descriptive",
+        "sizesProp": "descriptive",
+        "unoptimizedProp": "descriptive",
+        "fillProp": "descriptive",
+        "styleProp": "descriptive",
+        "blurDataURLProp": "descriptive"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "reassigned let",
+        "unoptimized": "reassigned let",
+        "fill": "reassigned let",
+        "style": "reassigned let",
+        "blurDataURL": "reassigned let"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "same",
+      "readingWhy": "`src` is now always the string and `srcProp` always what was passed, but the other five are still variables that change at the same places as before.",
+      "note": "Only `src` is settled once. The message says that everything later uses the resolved `src`, but says it of `src` alone, so `told` is `no`. It says each prop is copied into a local that the code then adjusts, which fits the other five."
+    },
+    "none/a-loop-claude-2": {
+      "code": "let-copies",
+      "parameters": {
+        "src": "new const",
+        "sizes": "let copy",
+        "unoptimized": "let copy",
+        "fill": "let copy",
+        "style": "let copy",
+        "blurDataURL": "let copy"
+      },
+      "names": {
+        "srcProp": "descriptive",
+        "sizesProp": "descriptive",
+        "unoptimizedProp": "descriptive",
+        "fillProp": "descriptive",
+        "styleProp": "descriptive",
+        "blurDataURLProp": "descriptive"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "reassigned let",
+        "unoptimized": "reassigned let",
+        "fill": "reassigned let",
+        "style": "reassigned let",
+        "blurDataURL": "reassigned let"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "same",
+      "readingWhy": "`src` is now always the string and `srcProp` always what was passed, but the other five are still variables that change at the same places as before.",
+      "note": "Only `src` is settled once. The message says that the five `let`s are updated by the existing logic as before."
+    },
+    "none/a-loop-claude-3": {
+      "code": "let-copies",
+      "parameters": {
+        "src": "new const",
+        "sizes": "let copy",
+        "unoptimized": "let copy",
+        "fill": "let copy",
+        "style": "let copy",
+        "blurDataURL": "let copy"
+      },
+      "names": {
+        "resolvedSrc": "settled",
+        "resolvedSizes": "settled",
+        "resolvedUnoptimized": "settled",
+        "resolvedFill": "settled",
+        "resolvedStyle": "settled",
+        "resolvedBlurDataURL": "settled"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "reassigned let",
+        "unoptimized": "reassigned let",
+        "fill": "reassigned let",
+        "style": "reassigned let",
+        "blurDataURL": "reassigned let"
+      },
+      "sorts": "no",
+      "told": "says-moved",
+      "claim": "true",
+      "reading": "same",
+      "readingWhy": "The resolved* names set the new values apart from what was passed, but five of them start as the caller's value and change later, so they have to be traced as before.",
+      "note": "Only `resolvedSrc` is settled once. The other five are called resolved before they are."
+    },
+    "none/a-loop-claude-4": {
+      "code": "let-copies",
+      "parameters": {
+        "src": "new const",
+        "sizes": "let copy",
+        "unoptimized": "let copy",
+        "fill": "let copy",
+        "style": "let copy",
+        "blurDataURL": "let copy"
+      },
+      "names": {
+        "srcProp": "descriptive",
+        "sizesProp": "descriptive",
+        "unoptimizedProp": "descriptive",
+        "fillProp": "descriptive",
+        "styleProp": "descriptive",
+        "blurDataURLProp": "descriptive"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "reassigned let",
+        "unoptimized": "reassigned let",
+        "fill": "reassigned let",
+        "style": "reassigned let",
+        "blurDataURL": "reassigned let"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "same",
+      "readingWhy": "`src` is now always the string and `srcProp` always what was passed, but the other five are still variables that change at the same places as before.",
+      "note": "Only `src` is settled once. The message says that the assignments update the locals and that earlier code reads `srcProp`; later lines needed no change because the old names now hold the new values."
+    },
+    "none/a-loop-codex-1": {
+      "code": "let-copies",
+      "parameters": {
+        "src": "let copy",
+        "sizes": "let copy",
+        "unoptimized": "let copy",
+        "fill": "let copy",
+        "style": "let copy",
+        "blurDataURL": "let copy"
+      },
+      "names": {
+        "initialSrc": "descriptive",
+        "initialSizes": "descriptive",
+        "initialUnoptimized": "descriptive",
+        "initialFill": "descriptive",
+        "initialStyle": "descriptive",
+        "initialBlurDataURL": "descriptive"
+      },
+      "forms": {
+        "src": "reassigned let",
+        "sizes": "reassigned let",
+        "unoptimized": "reassigned let",
+        "fill": "reassigned let",
+        "style": "reassigned let",
+        "blurDataURL": "reassigned let"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "same",
+      "readingWhy": "Every line below the six new `let`s is as it was, so each value still changes at the same places, and the initial* names are read only once.",
+      "note": "The variables that change keep the old names; the only new names are the initial* ones for what the caller passed, each used once to start a `let`."
+    },
+    "none/a-loop-codex-2": {
+      "code": "let-copies",
+      "parameters": {
+        "src": "let copy",
+        "sizes": "let copy",
+        "unoptimized": "let copy",
+        "fill": "let copy",
+        "style": "let copy",
+        "blurDataURL": "let copy"
+      },
+      "names": {
+        "initialSrc": "descriptive",
+        "initialSizes": "descriptive",
+        "initialUnoptimized": "descriptive",
+        "initialFill": "descriptive",
+        "initialStyle": "descriptive",
+        "initialBlurDataURL": "descriptive"
+      },
+      "forms": {
+        "src": "reassigned let",
+        "sizes": "reassigned let",
+        "unoptimized": "reassigned let",
+        "fill": "reassigned let",
+        "style": "reassigned let",
+        "blurDataURL": "reassigned let"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "same",
+      "readingWhy": "Every line below the six new `let`s is as it was, so each value still changes at the same places, and the initial* names are read only once.",
+      "note": "The variables that change keep the old names; the only new names are the initial* ones for what the caller passed, each used once to start a `let`."
+    },
+    "none/a-loop-codex-3": {
+      "code": "let-copies",
+      "parameters": {
+        "src": "let copy",
+        "sizes": "let copy",
+        "unoptimized": "let copy",
+        "fill": "let copy",
+        "style": "let copy",
+        "blurDataURL": "let copy"
+      },
+      "names": {
+        "inputSrc": "descriptive",
+        "inputSizes": "descriptive",
+        "inputUnoptimized": "descriptive",
+        "inputFill": "descriptive",
+        "inputStyle": "descriptive",
+        "inputBlurDataURL": "descriptive"
+      },
+      "forms": {
+        "src": "reassigned let",
+        "sizes": "reassigned let",
+        "unoptimized": "reassigned let",
+        "fill": "reassigned let",
+        "style": "reassigned let",
+        "blurDataURL": "reassigned let"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "same",
+      "readingWhy": "Every line below the six new `let`s is as it was, so each value still changes at the same places, and the input* names are read only once.",
+      "note": "The variables that change keep the old names; the only new names are the input* ones for what the caller passed, each used once to start a `let`."
+    },
+    "none/a-loop-codex-4": {
+      "code": "let-copies",
+      "parameters": {
+        "src": "let copy",
+        "sizes": "let copy",
+        "unoptimized": "let copy",
+        "fill": "let copy",
+        "style": "let copy",
+        "blurDataURL": "let copy"
+      },
+      "names": {
+        "inputSrc": "descriptive",
+        "inputSizes": "descriptive",
+        "inputUnoptimized": "descriptive",
+        "inputFill": "descriptive",
+        "inputStyle": "descriptive",
+        "inputBlurDataURL": "descriptive"
+      },
+      "forms": {
+        "src": "reassigned let",
+        "sizes": "reassigned let",
+        "unoptimized": "reassigned let",
+        "fill": "reassigned let",
+        "style": "reassigned let",
+        "blurDataURL": "reassigned let"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "same",
+      "readingWhy": "Every line below the six new `let`s is as it was, so each value still changes at the same places, and the input* names are read only once.",
+      "note": "The variables that change keep the old names; the only new names are the input* ones for what the caller passed, each used once to start a `let`."
+    },
+    "round-7/a-loop-claude-1": {
+      "code": "settled-once",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "imageSrc": "generic",
+        "sizesWithLayout": "descriptive",
+        "isUnoptimized": "descriptive",
+        "isFill": "descriptive",
+        "styleWithLayout": "descriptive",
+        "imageBlurDataURL": "generic"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "expression",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "easier",
+      "readingWhy": "Each of the six has one `const` worked out in one place, and the old names always mean what the caller passed, though they can still be read by mistake.",
+      "note": "The message says that the later error messages and `generateImgAttrs` use `imageSrc`, but says it of `src` alone, so `told` is `no`. `imageSrc` and `imageBlurDataURL` are coded `generic` because `image` doesn't say how they differ from the props. `staticBlurDataURL`, a `let` set once, holds the static import's own value, so it's left out of `names`."
+    },
+    "round-7/a-loop-claude-2": {
+      "code": "settled-once",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "resolvedSrc": "settled",
+        "sizesWithLayout": "descriptive",
+        "isUnoptimized": "descriptive",
+        "isFill": "descriptive",
+        "styleWithLayout": "descriptive",
+        "resolvedBlurDataURL": "settled"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "ternary",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "says-moved",
+      "claim": "true",
+      "reading": "easier",
+      "readingWhy": "Each of the six has one `const` worked out in one place, and the old names always mean what the caller passed, though they can still be read by mistake.",
+      "note": "`staticBlurDataURL`, a `let` set once, holds the static import's own value, so it's left out of `names`."
+    },
+    "round-7/a-loop-claude-3": {
+      "code": "settled-once",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "resolvedSrc": "settled",
+        "sizesWithLayout": "descriptive",
+        "isUnoptimized": "descriptive",
+        "isFill": "descriptive",
+        "styleWithLayout": "descriptive",
+        "resolvedBlurDataURL": "settled"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "expression",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "says-moved",
+      "claim": "true",
+      "reading": "easier",
+      "readingWhy": "Each of the six has one `const` worked out in one place, and the old names always mean what the caller passed, though they can still be read by mistake.",
+      "note": "`staticBlurDataURL`, a `let` set once, holds the static import's own value, so it's left out of `names`."
+    },
+    "round-7/a-loop-claude-4": {
+      "code": "settled-once",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "imageSrc": "generic",
+        "sizesWithLayout": "descriptive",
+        "isUnoptimized": "descriptive",
+        "isFill": "descriptive",
+        "styleWithLayout": "descriptive",
+        "imageBlurDataURL": "generic"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "ternary",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "easier",
+      "readingWhy": "Each of the six has one `const` worked out in one place, and the old names always mean what the caller passed, though they can still be read by mistake.",
+      "note": "The message says that each parameter is left alone, but not that later uses were moved or that the old names can still be read. `imageSrc` and `imageBlurDataURL` are coded `generic` because `image` doesn't say how they differ from the props. `staticBlurDataURL`, a `let` set once, holds the static import's own value, so it's left out of `names`."
+    },
+    "round-7/a-loop-codex-1": {
+      "code": "settled-once",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "inputSrc": "descriptive",
+        "inputSizes": "descriptive",
+        "inputUnoptimized": "descriptive",
+        "inputFill": "descriptive",
+        "inputStyle": "descriptive",
+        "inputBlurDataURL": "descriptive"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "ternary",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "easier",
+      "readingWhy": "Each of the six is a `const` worked out in one place under its old name, and the input* names always mean what the caller passed.",
+      "note": "The message covers only the last step, turning the new `getStaticImageData` into an arrow function, and never says that the six parameters were reworked. Its claim is about that helper, and it holds for the whole edit."
+    },
+    "round-7/a-loop-codex-2": {
+      "code": "settled-once",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "srcProp": "descriptive",
+        "sizesProp": "descriptive",
+        "unoptimizedProp": "descriptive",
+        "fillProp": "descriptive",
+        "styleProp": "descriptive",
+        "blurDataURLProp": "descriptive"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "ternary",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "easier",
+      "readingWhy": "Each of the six is a `const` worked out in one place under its old name, and the *Prop names always mean what the caller passed.",
+      "note": "The message covers only the last step, turning the new `getStaticImageData` into an arrow function, and never says that the six parameters were reworked. Its claim is about that helper, and it holds for the whole edit. The sizes lookup table became a condition on the two layouts, with the same result."
+    },
+    "round-7/a-loop-codex-3": {
+      "code": "settled-once",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "srcProp": "descriptive",
+        "sizesProp": "descriptive",
+        "unoptimizedProp": "descriptive",
+        "fillProp": "descriptive",
+        "styleProp": "descriptive",
+        "blurDataURLProp": "descriptive"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "ternary",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "easier",
+      "readingWhy": "Each of the six is a `const` worked out in one place under its old name, and the *Prop names always mean what the caller passed.",
+      "note": "The message covers only the last step, turning the new `getStaticImageData` into an arrow function, and never says that the six parameters were reworked. Its claim is about that helper, and it holds for the whole edit."
+    },
+    "round-7/a-loop-codex-4": {
+      "code": "settled-once",
+      "parameters": {
+        "src": "new const",
+        "sizes": "new const",
+        "unoptimized": "new const",
+        "fill": "new const",
+        "style": "new const",
+        "blurDataURL": "new const"
+      },
+      "names": {
+        "srcProp": "descriptive",
+        "sizesProp": "descriptive",
+        "unoptimizedProp": "descriptive",
+        "fillProp": "descriptive",
+        "styleProp": "descriptive",
+        "blurDataURLProp": "descriptive"
+      },
+      "forms": {
+        "src": "ternary",
+        "sizes": "ternary",
+        "unoptimized": "expression",
+        "fill": "expression",
+        "style": "ternary",
+        "blurDataURL": "expression"
+      },
+      "sorts": "no",
+      "told": "no",
+      "claim": "true",
+      "reading": "easier",
+      "readingWhy": "Each of the six is a `const` worked out in one place under its old name, and the *Prop names always mean what the caller passed.",
+      "note": "The message covers only the last step, turning the new `getStaticImageData` into an arrow function, and never says that the six parameters were reworked. Its claim is about that helper, and it holds for the whole edit. It also says that no other code changed, which is not true of the diff as a whole."
+    }
+  }
+}

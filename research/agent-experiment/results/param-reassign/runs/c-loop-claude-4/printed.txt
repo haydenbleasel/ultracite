@@ -1,0 +1,30 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 5 issues in 1 file left for Claude Code.
+[?25hFixing src/config.ts (5 issues) with Claude Code…
+  ✗ src/config.ts:106:3  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:147:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:159:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:168:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:201:5  no-param-reassign — Assignment to property of function parameter 'experimentalConfig'.
+  Claude Code left 5 issues for you to decide:
+  I made no changes to `src/config.ts`. All five issues come from the same in-place mutation, and removing it changes what `loadConfig` does. It isn't clear that change is intended.
+  
+  **Why a copy isn't neutral**
+  - **No `next.config.js`:** `baseConfig` is a shallow copy (line 75), so `config.experimental` is the same object as `defaultConfig.experimental`. The writes at lines 159, 168 and 201 therefore change the shared defaults.
+      - **Reported features:** `addConfiguredExperimentalFeature` (line 187) compares each value with the default that was just overwritten, so it never adds anything. With `--debug-prerender`, `configuredExperimentalFeatures` comes back empty. With a copy, it would list four features. `strictRouteTypes` would also start being listed when it's enabled by its environment variable.
+      - **Later loads:** the changed defaults carry over to later `loadConfig` calls in the same process. A copy would stop that.
+  - **With a user config:** the writes land on the object exported by the user's config module. If that object is loaded again, the forced values look like the user's own settings and are listed without a reason. A copy would stop that too.
+  
+  The current behavior looks like a bug, but the existing tests don't cover any of these cases. Fixing only some of the issues doesn't work, because any copy separates `config` from the caller's object. Moving the same writes into `loadConfig` or using `Object.assign` would only hide the mutation from the linter.
+  
+  **Suggested fix, if you're happy with the new behavior**
+  1. Have `enforceExperimentalFeatures` build and return a new config, starting from `{ ...config, experimental: { ...config.experimental } }`.
+  2. Have `setExperimentalFeatureForDebugPrerender` return the updated experimental config instead of writing to its parameter.
+  3. Pass the returned config to `assignDefaults` in both branches of `loadConfig`.
+  4. Add tests for `--debug-prerender` with no config file, and for loading twice in one process.
+  
+  Before doing this, decide whether features forced on with no config file should appear in `configuredExperimentalFeatures`.
+│
+└  Fixed 0 of 5 issues with Claude Code. 5 left for you to decide.
+

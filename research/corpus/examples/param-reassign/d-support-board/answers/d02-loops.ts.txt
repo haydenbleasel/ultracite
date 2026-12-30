@@ -1,0 +1,77 @@
+import { defaultOptions } from "./defaults";
+import type {
+  BoardOptions,
+  PartialBoardOptions,
+  PersonalSettings,
+  Settings,
+  Ticket,
+} from "./types";
+
+const rank = { high: 0, normal: 1, low: 2 };
+
+export function sortTickets(tickets: Ticket[]): Ticket[] {
+  const sorted = tickets.slice();
+  sorted.sort((a, b) => {
+    if (a.priority !== b.priority) {
+      return rank[a.priority] - rank[b.priority];
+    }
+    return a.openedOn < b.openedOn ? -1 : 1;
+  });
+  return sorted;
+}
+
+export function dropClosed(tickets: Ticket[]): Ticket[] {
+  const open: Ticket[] = [];
+  for (const ticket of tickets) {
+    if (ticket.closed) {
+      continue;
+    }
+    const checklist = [];
+    for (const item of ticket.checklist) {
+      if (!item.done) {
+        checklist.push(item);
+      }
+    }
+    open.push({ ...ticket, checklist });
+  }
+  return open;
+}
+
+export function fillOptions(options: PartialBoardOptions): BoardOptions {
+  const { columns } = defaultOptions;
+  return {
+    heading: options.heading ?? defaultOptions.heading,
+    topCount: options.topCount ?? defaultOptions.topCount,
+    columns: {
+      id: options.columns?.id ?? columns.id,
+      openedOn: options.columns?.openedOn ?? columns.openedOn,
+      checklist: options.columns?.checklist ?? columns.checklist,
+    },
+  };
+}
+
+export function mergeSettings(
+  team: Settings,
+  personal: PersonalSettings,
+): Settings {
+  const { email, quietHours, sms } = team.notifications;
+  const own = personal.notifications;
+  const labels = [...team.labels];
+  for (const label of personal.labels ?? []) {
+    if (!labels.includes(label)) {
+      labels.push(label);
+    }
+  }
+  return {
+    language: personal.language ?? team.language,
+    notifications: {
+      email: own?.email ?? email,
+      sms: own?.sms ?? sms,
+      quietHours: {
+        from: own?.quietHours?.from ?? quietHours.from,
+        to: own?.quietHours?.to ?? quietHours.to,
+      },
+    },
+    labels,
+  };
+}
