@@ -46,6 +46,7 @@ import {
   renderProviderImports,
   splitProviderImport,
   withHeader,
+  withoutModuleComments,
 } from "./config-module";
 import type {
   ConfigEntry,
@@ -152,8 +153,19 @@ interface OxlintOptions {
 // the editor extension run core's typed rules once oxlint-tsgolint is there.
 const typeAwareOptions = "{ typeAware: true }";
 
-/** Finds `typeAware: true` in the text of an Oxlint config. */
-export const TYPE_AWARE_RE = /\btypeAware["']?\s*:\s*true\b/u;
+// The text of an Oxlint or Vite+ config without its comments, so a setting
+// that's commented out isn't read as one that's on. A file that doesn't parse
+// comes back as it is.
+const withoutComments = (contents: string): string =>
+  parseJsoncStrict(contents, z.json()) === undefined
+    ? withoutModuleComments(contents)
+    : stripComments(contents);
+
+const TYPE_AWARE_RE = /\btypeAware["']?\s*:\s*true\b/u;
+
+/** Whether an Oxlint or Vite+ config turns on type-aware linting. */
+export const setsTypeAware = (contents: string): boolean =>
+  TYPE_AWARE_RE.test(withoutComments(contents));
 
 const oxlintJsPluginConfig = {
   "eslint-plugin-github": { name: "github" },
@@ -963,9 +975,11 @@ const parseExistingJsPlugins = (
   // Ultracite's selection.
   ownSelectJsPlugins = false
 ): OxlintJsPlugin[] => {
+  const code = withoutComments(contents);
+
   const match =
-    (ownSelectJsPlugins ? null : SELECT_JS_PLUGINS_RE.exec(contents)) ??
-    SELECTED_JS_PLUGIN_NAMES_RE.exec(contents);
+    (ownSelectJsPlugins ? null : SELECT_JS_PLUGINS_RE.exec(code)) ??
+    SELECTED_JS_PLUGIN_NAMES_RE.exec(code);
 
   if (!match?.groups?.names) {
     return [];
@@ -1570,12 +1584,7 @@ const readConfigStrings = (contents: string): string[] => {
     return strings;
   }
 
-  const text =
-    parseJsoncStrict(contents, z.json()) === undefined
-      ? contents
-      : stripComments(contents);
-
-  return [...text.matchAll(QUOTED_STRING_RE)].map(
+  return [...withoutComments(contents).matchAll(QUOTED_STRING_RE)].map(
     (match) => match.groups?.name ?? ""
   );
 };
@@ -2740,7 +2749,7 @@ export const oxlint = {
     if (
       opts?.typeAware &&
       existingOptions &&
-      !TYPE_AWARE_RE.test(existingOptions.text)
+      !setsTypeAware(`({ ${existingOptions.text}\n})`)
     ) {
       log.warn(
         `${configFile} already sets \`options\`, so type-aware linting wasn't turned on. Add \`typeAware: true\` to its \`options\` to run the type-aware rules.`

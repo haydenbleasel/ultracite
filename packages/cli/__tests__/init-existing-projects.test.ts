@@ -400,6 +400,28 @@ export default defineConfig({
     }
   });
 
+  test.each(["// options: { typeAware: true },\n  rules: {}", "rules: {}"])(
+    "doesn't turn on type-aware linting for a config with %j",
+    (setting) => {
+      write(
+        "oxlint.config.ts",
+        `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+
+export default defineConfig({
+  env: core.env,
+  extends: [core],
+  ignorePatterns: core.ignorePatterns,
+  ${setting},
+});
+`
+      );
+      init("--linter", "oxlint");
+
+      expect(read("package.json")).not.toContain("oxlint-tsgolint");
+    }
+  );
+
   test("sees type-aware linting turned on in a migrated .oxlintrc.json", () => {
     write(".oxlintrc.json", '{ "options": { "typeAware": true } }\n');
     write(

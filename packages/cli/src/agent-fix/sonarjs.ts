@@ -44,12 +44,9 @@ const usesSonar = (
     return readModuleStrings(source)?.some((name) => eslintSources.has(name));
   }
 
-  // The reader recovers selectJsPlugins([...]) from text. A commented-out
-  // selection must neither enable SonarJS nor mask the real selection.
-  const code = withoutModuleComments(source);
-  const lint = vitePlus ? vitePlusLintConfig(code) : null;
+  const lint = vitePlus ? vitePlusLintConfig(source) : null;
 
-  return findLoadedJsPlugins(code, lint ?? undefined).includes(SONARJS);
+  return findLoadedJsPlugins(source, lint ?? undefined).includes(SONARJS);
 };
 
 // Oxlint takes a plugin as `{ name, specifier }` too, and then reports its

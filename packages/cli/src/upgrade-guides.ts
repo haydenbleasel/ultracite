@@ -16,7 +16,7 @@ import {
   lintStagedConfigFiles,
   packageYamlPaths,
 } from "./integrations/lint-staged";
-import { TYPE_AWARE_RE } from "./linters/oxlint";
+import { setsTypeAware } from "./linters/oxlint";
 import {
   biomeConfigNames,
   eslintConfigNames,
@@ -315,7 +315,7 @@ const missesOxlintTypeAware = ({
 }: ProjectState): boolean =>
   Boolean(oxlintConfig) &&
   dependencies.includes("oxlint-tsgolint") &&
-  !TYPE_AWARE_RE.test(oxlintConfig ?? "");
+  !setsTypeAware(oxlintConfig ?? "");
 
 const SONARJS_RULE_KEY_RE = /(?<quote>["'])sonarjs\/[a-z-]+\k<quote>\s*:/gu;
 const LOADS_SONARJS_RE = /ultracite\/eslint\/sonarjs|eslint-plugin-sonarjs/u;

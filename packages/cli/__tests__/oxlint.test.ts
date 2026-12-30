@@ -1880,6 +1880,32 @@ export default defineConfig({
     expect(content).not.toContain("import fullPlugins");
   });
 
+  test("doesn't select a plugin that's commented out", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import { selectJsPlugins } from "ultracite/oxlint/js-plugins";
+
+const jsPlugins = selectJsPlugins([
+  "github",
+  // "sonarjs",
+]);
+
+export default defineConfig({
+  env: core.env,
+  extends: [core, jsPlugins],
+  ignorePatterns: core.ignorePatterns,
+  jsPlugins: jsPlugins.jsPlugins,
+});
+`,
+    });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain('const jsPlugins = selectJsPlugins(["github"]);');
+  });
+
   test("doesn't import a helper a comment names", async () => {
     const config = `import { defineConfig } from "oxlint";
 import core from "ultracite/oxlint/core";
@@ -3116,6 +3142,21 @@ describe("findLoadedJsPlugins", () => {
         )
       )
     ).toEqual(["oxlint-plugin-react-doctor", "eslint-plugin-tsdoc"]);
+  });
+
+  test("leaves out the plugins a selection has commented out", () => {
+    expect(
+      findLoadedJsPlugins(
+        coreConfigWith(
+          'import { selectJsPlugins } from "ultracite/oxlint/js-plugins";',
+          `// const jsPlugins = selectJsPlugins(["github", "tsdoc"]);
+const jsPlugins = selectJsPlugins([
+  "github",
+  // "sonarjs",
+]);`
+        )
+      )
+    ).toEqual(["eslint-plugin-github"]);
   });
 
   test("reads a selection written with single quotes", () => {

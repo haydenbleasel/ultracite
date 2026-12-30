@@ -55,7 +55,7 @@ import { needsAstroCompiler, oxfmt } from "./linters/oxfmt";
 import {
   findOxlintPlaywrightFiles,
   oxlint,
-  TYPE_AWARE_RE,
+  setsTypeAware,
 } from "./linters/oxlint";
 import { prettier } from "./linters/prettier";
 import { stylelint } from "./linters/stylelint";
@@ -1748,7 +1748,7 @@ const hasTypeAwareSetup = async (
   vitePlus: boolean
 ): Promise<boolean> => {
   if (vitePlus) {
-    return TYPE_AWARE_RE.test(readFirstConfig([VITE_CONFIG]));
+    return setsTypeAware(readFirstConfig([VITE_CONFIG]));
   }
 
   if (linter === "biome") {
@@ -1767,7 +1767,7 @@ const hasTypeAwareSetup = async (
 
   return (
     "oxlint-tsgolint" in (packageJsonObject?.devDependencies ?? {}) ||
-    TYPE_AWARE_RE.test(readFirstConfig(oxlintConfigNames))
+    setsTypeAware(readFirstConfig(oxlintConfigNames))
   );
 };
 
