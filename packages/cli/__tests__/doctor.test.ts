@@ -2255,6 +2255,157 @@ test("doctor finds the Prettier and Stylelint keys of a parent package.json", ()
   }
 });
 
+const oxlintIgnoring = (
+  ignores: string,
+  local = "core"
+) => `import { defineConfig } from "oxlint";
+import ${local} from "ultracite/oxlint/core";
+
+export default defineConfig({
+  env: ${local}.env,
+  extends: [${local}],
+${ignores}});
+`;
+
+const oxfmtWith = (options: string) => `import { defineConfig } from "oxfmt";
+import ultracite from "ultracite/oxfmt";
+
+export default defineConfig({
+${options}});
+`;
+
+const biomeIncluding = (includes: string[]) =>
+  JSON.stringify({ extends: ["ultracite/biome/core"], files: { includes } });
+
+describe("doctor on ignore lists", () => {
+  const checkNames = new Set([
+    "Oxlint ignore patterns",
+    "oxfmt ignore patterns",
+    "Biome files.includes",
+  ]);
+
+  // Doctor's warnings about ignore lists for a project made of this config.
+  const ignoreWarnings = (
+    linter: "biome" | "oxlint",
+    fileName: string,
+    contents: string
+  ) => {
+    mockFileSystem({ [nodePath.join(process.cwd(), fileName)]: contents });
+
+    try {
+      return runDiagnostics(linter).filter(({ name }) => checkNames.has(name));
+    } finally {
+      restoreFileSystemMock();
+    }
+  };
+
+  test.each([
+    [
+      "lists only its own",
+      oxlintIgnoring('  ignorePatterns: ["fixtures/**"],\n'),
+      "Add `...core.ignorePatterns` to the list",
+    ],
+    [
+      "sets none",
+      oxlintIgnoring("", "base"),
+      "Add `ignorePatterns: base.ignorePatterns`",
+    ],
+  ])("warns about an Oxlint config that %s", (_what, contents, advice) => {
+    const [warning, ...others] = ignoreWarnings(
+      "oxlint",
+      "oxlint.config.ts",
+      contents
+    );
+
+    expect(others).toEqual([]);
+    expect(warning).toMatchObject({
+      name: "Oxlint ignore patterns",
+      status: "warn",
+    });
+    expect(warning?.message).toContain(advice);
+  });
+
+  test.each([
+    ["takes core's", "  ignorePatterns: core.ignorePatterns,\n"],
+    [
+      "adds to core's",
+      '  ignorePatterns: [...core.ignorePatterns, "fixtures/**"],\n',
+    ],
+    [
+      "has a full list of its own",
+      '  ignorePatterns: ["**/node_modules", "dist"],\n',
+    ],
+    ["takes its list from elsewhere", "  ignorePatterns: shared,\n"],
+    [
+      "may be given one by a spread",
+      '  ignorePatterns: ["fixtures/**"],\n  ...shared,\n',
+    ],
+  ])("says nothing of an Oxlint config that %s", (_what, ignores) => {
+    expect(
+      ignoreWarnings("oxlint", "oxlint.config.ts", oxlintIgnoring(ignores))
+    ).toEqual([]);
+  });
+
+  test("warns about an Oxfmt list that replaces the preset's", () => {
+    const [warning] = ignoreWarnings(
+      "oxlint",
+      "oxfmt.config.ts",
+      oxfmtWith('  ...ultracite,\n  ignorePatterns: ["fixtures/**"],\n')
+    );
+
+    expect(warning).toMatchObject({
+      name: "oxfmt ignore patterns",
+      status: "warn",
+    });
+    expect(warning?.message).toContain("Add `...ultracite.ignorePatterns`");
+  });
+
+  test.each([
+    ["has none of its own", "  ...ultracite,\n"],
+    [
+      "has the preset's win",
+      '  ignorePatterns: ["fixtures/**"],\n  ...ultracite,\n',
+    ],
+    [
+      "adds to the preset's",
+      '  ...ultracite,\n  ignorePatterns: [...ultracite.ignorePatterns, "a"],\n',
+    ],
+  ])("says nothing of an Oxfmt config that %s", (_what, options) => {
+    expect(
+      ignoreWarnings("oxlint", "oxfmt.config.ts", oxfmtWith(options))
+    ).toEqual([]);
+  });
+
+  test.each(["**", "**/*", "*", "src/**", "src/*", "packages/*/src/**"])(
+    "warns about %s in Biome's files.includes",
+    (pattern) => {
+      const [warning] = ignoreWarnings(
+        "biome",
+        "biome.jsonc",
+        biomeIncluding([pattern, "!components/ui/**"])
+      );
+
+      expect(warning).toMatchObject({
+        name: "Biome files.includes",
+        status: "warn",
+      });
+      expect(warning?.message).toContain(`Remove "${pattern}":`);
+    }
+  );
+
+  test("says nothing of Biome patterns that bring no excluded files back", () => {
+    for (const contents of [
+      biomeIncluding(["!components/ui/**", "!!**/vendor", "!**"]),
+      biomeIncluding(["src/generated/**", ".github/**", "src/index.ts"]),
+      '{ "extends": ["ultracite/biome/core"] }',
+      '{ "extends": ["ultracite/biome/core"], "files": { "includes": 1 } }',
+      '{ "files": { "includes": ["**"] } }',
+    ]) {
+      expect(ignoreWarnings("biome", "biome.jsonc", contents)).toEqual([]);
+    }
+  });
+});
+
 describe("doctor for Bun", () => {
   test("passes a Bun project set up by init", () => {
     mockBunProject({ files: bunProjectFiles });

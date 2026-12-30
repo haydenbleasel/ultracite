@@ -145,7 +145,7 @@ Formatting is handled by the project's configured linter/formatter. Respect the 
 Run `bunx ultracite doctor` to diagnose. It checks:
 
 1. Linter and formatter installation and versions (Biome; or ESLint + Prettier + Stylelint; or Oxlint + oxfmt; or a Bun with `bun lint` and `bun fmt`), plus the versions of the lint plugins the config loads
-2. Config validity (extends the ultracite presets correctly), and on Oxlint that the root config sets `env` (`ultracite upgrade` adds it)
+2. Config validity (extends the ultracite presets correctly), and on Oxlint that the root config sets `env` (`ultracite upgrade` adds it). Also that the config keeps Ultracite's ignore list, so `fix` leaves generated code and build output alone
 3. Ultracite in package.json dependencies
 4. Conflicting tools when not using the ESLint backend (legacy `.eslintrc.*` files, `.prettierrc.*`/`prettier.config.*`)
 

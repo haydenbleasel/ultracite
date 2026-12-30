@@ -18,6 +18,7 @@ import { BUN_CONFIG_MODULE } from "./bun";
 import {
   buildsOnUltracite,
   findConfigWrapper,
+  isOwnIgnoreList,
   noComments,
   parseConfigModule,
   renderEntries,
@@ -87,6 +88,41 @@ const astroOption = (opts: OxfmtOptions): string | null => {
   }
 
   return skipsAstroFiles(opts) ? "astro: true" : null;
+};
+
+/**
+ * What to add to the `ignorePatterns` of a config that spreads the preset and
+ * then lists its own, which replaces the preset's. Null when it keeps the
+ * preset's, or when that can't be told.
+ */
+export const missingPresetIgnorePatterns = (
+  contents: string
+): string | null => {
+  const parsed = parseConfigModule(contents);
+
+  if (parsed.kind !== "module") {
+    return null;
+  }
+
+  const { entries, imports } = parsed.module;
+
+  const local = imports.find(
+    ({ defaultLocal, source }) => source === ULTRACITE_OXFMT && defaultLocal
+  )?.defaultLocal;
+
+  const spread = local
+    ? entries.findLastIndex(({ spreadOf }) => spreadOf === local)
+    : -1;
+
+  const later = spread === -1 ? [] : entries.slice(spread + 1);
+
+  if (later.some(({ key }) => key === null)) {
+    return null;
+  }
+
+  const own = later.findLast(({ key }) => key === "ignorePatterns");
+
+  return own && isOwnIgnoreList(own) ? `...${local}.ignorePatterns` : null;
 };
 
 /**

@@ -1296,6 +1296,20 @@ export const stringArrayValues = (node: ASTNode | null): string[] | null => {
   return values;
 };
 
+/**
+ * Whether an `ignorePatterns` entry is a plain list the project wrote without
+ * Ultracite's patterns. One that names node_modules is taken for a complete
+ * list of the project's own, and any other kind of value can't be told.
+ */
+export const isOwnIgnoreList = ({ value }: ConfigEntry): boolean => {
+  const patterns = stringArrayValues(value);
+
+  return (
+    patterns !== null &&
+    !patterns.some((pattern) => pattern.includes("node_modules"))
+  );
+};
+
 export const renderEntries = (
   entries: RenderedEntry[],
   danglingComments: string[] = [],

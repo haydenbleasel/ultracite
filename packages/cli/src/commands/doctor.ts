@@ -7,6 +7,7 @@ import { parse } from "jsonc-parser";
 import type { ParseError } from "jsonc-parser";
 import { gtr, satisfies, valid } from "semver";
 
+import { ignorePatterns } from "../../config/shared/ignores.mjs";
 import packageJson from "../../package.json" with { type: "json" };
 import {
   canResolveUltracite,
@@ -25,7 +26,8 @@ import {
 } from "../dependencies";
 import type { ToolchainPackageName } from "../dependencies";
 import { hasBunLint, isBunTooOld, readBunVersion } from "../linters/bun";
-import { readCoreEnv } from "../linters/oxlint";
+import { missingPresetIgnorePatterns } from "../linters/oxfmt";
+import { missingCoreIgnorePatterns, readCoreEnv } from "../linters/oxlint";
 import type { CoreEnv, EnvBlocker } from "../linters/oxlint";
 import { vitePlusCompatibilityError } from "../linters/vite-plus";
 import { vitePlusLintConfig } from "../linters/vite-plus-config";
@@ -65,9 +67,12 @@ const ESLINT_CHECK = "ESLint configuration";
 const PRETTIER_CHECK = "Prettier configuration";
 const STYLELINT_CHECK = "Stylelint configuration";
 const BIOME_JSX_RUNTIME_CHECK = "Biome JSX runtime";
+const BIOME_INCLUDES_CHECK = "Biome files.includes";
 const OXLINT_CHECK = "Oxlint configuration";
 const OXLINT_ENV_CHECK = "Oxlint environment";
+const OXLINT_IGNORES_CHECK = "Oxlint ignore patterns";
 const OXFMT_CHECK = "oxfmt configuration";
+const OXFMT_IGNORES_CHECK = "oxfmt ignore patterns";
 const BUN_CHECK = "Bun installation";
 const BUN_FORMAT_CONFIG_CHECK = "Bun formatter configuration";
 const BUNFIG_CHECK = "bunfig.toml";
@@ -437,12 +442,70 @@ const checkBiomeJsxRuntime = (): DiagnosticCheck | null => {
   }
 };
 
-// The JSX runtime check only runs on a config Biome can load.
-const checkBiomeConfigAndJsxRuntime = (): DiagnosticCheck[] => {
-  const config = checkBiomeConfig();
-  const jsxRuntime = config.status === "fail" ? null : checkBiomeJsxRuntime();
+// `**`, `src/**`, `*`: a pattern that takes in every folder below a place.
+const WHOLE_FOLDER_RE = /^(?:[^!.].*\/)?\*{1,2}(?:\/\*)?$/u;
 
-  return jsxRuntime ? [config, jsxRuntime] : [config];
+const bringsBackExcluded = (pattern: string): boolean =>
+  WHOLE_FOLDER_RE.test(pattern) &&
+  // One that names an excluded folder, such as `src/generated/**`, leaves it
+  // excluded.
+  !pattern
+    .split("/")
+    .some((segment) => ignorePatterns.includes(`**/${segment}`));
+
+/**
+ * Biome adds a project's `files.includes` to the end of the core preset's,
+ * which starts with `**` and then excludes generated code and build output.
+ * The last match wins, so `**` or `src/**` in the project's list includes
+ * those files again. Our docs said to start the list with `**` until 8.4.3.
+ * Biome's noBiomeFirstException takes out a `**` that comes first, but in the
+ * same `fix` that has changed the files, and it doesn't report `src/**`.
+ * Skipped for a config that doesn't extend core.
+ */
+const checkBiomeIncludes = (): DiagnosticCheck | null => {
+  const configPath = findEffectiveBiomeConfig();
+
+  if (!configPath) {
+    return null;
+  }
+
+  const config = biomeConfigSchema.safeParse(
+    parse(readFileSync(configPath, "utf-8"))
+  );
+
+  if (
+    !config.success ||
+    ![config.data.extends].flat().includes("ultracite/biome/core")
+  ) {
+    return null;
+  }
+
+  const patterns = (config.data.files?.includes ?? []).filter(
+    bringsBackExcluded
+  );
+
+  if (patterns.length === 0) {
+    return null;
+  }
+
+  const names = patterns.map((pattern) => `"${pattern}"`).join(", ");
+
+  return {
+    message: `${path.basename(configPath)} has ${names} in \`files.includes\`. Biome adds that list to the end of the core preset's, so it brings back the generated code and build output the preset excludes, and \`ultracite fix\` changes any of it that .gitignore doesn't list. Remove ${names}: the preset includes every other file already. Keep the patterns that start with \`!\``,
+    name: BIOME_INCLUDES_CHECK,
+    status: "warn",
+  };
+};
+
+// The other checks only run on a config Biome can load.
+const checkBiomeConfigAndSettings = (): DiagnosticCheck[] => {
+  const config = checkBiomeConfig();
+
+  return config.status === "fail"
+    ? [config]
+    : [config, checkBiomeIncludes(), checkBiomeJsxRuntime()].filter(
+        (check) => check !== null
+      );
 };
 
 const checkEslintConfig = (): DiagnosticCheck => {
@@ -779,18 +842,86 @@ const checkOxlintEnv = (tool: string): DiagnosticCheck | null => {
   }
 };
 
-// The env check only runs on a config Oxlint can load. The configuration
+// The contents of the nearest .ts config of a tool, and its name.
+const readNearestConfig = (
+  names: readonly string[]
+): { contents: string; fileName: string } | null => {
+  const found = findNearestFile(names);
+
+  try {
+    return found && TS_CONFIG_RE.test(found.fileName)
+      ? {
+          contents: readFileSync(found.path, "utf-8"),
+          fileName: found.fileName,
+        }
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Oxlint doesn't inherit `ignorePatterns` through `extends`, so a config that
+ * extends core without repeating them lints, and fixes, everything that isn't
+ * in .gitignore. Init left a config that listed its own that way until 8.4.3.
+ */
+const checkOxlintIgnores = (tool: string): DiagnosticCheck | null => {
+  const config = readNearestConfig(oxlintConfigNames);
+  const missing = config && missingCoreIgnorePatterns(config.contents);
+
+  if (!missing) {
+    return null;
+  }
+
+  const [problem, fix] = missing.own
+    ? [
+        "lists its own `ignorePatterns` without the core preset's",
+        `Add \`${missing.add}\` to the list`,
+      ]
+    : [
+        "extends the core preset but sets no `ignorePatterns` of its own",
+        `Add \`${missing.add}\``,
+      ];
+
+  return {
+    message: `${config.fileName} ${problem}, which ${tool} doesn't inherit through \`extends\`. \`ultracite fix\` changes any generated code, build output and installed packages that .gitignore doesn't list. ${fix}`,
+    name: OXLINT_IGNORES_CHECK,
+    status: "warn",
+  };
+};
+
+/**
+ * An `ignorePatterns` after the preset's spread replaces the preset's list.
+ * Oxfmt skips node_modules whatever the config says.
+ */
+const checkOxfmtIgnores = (): DiagnosticCheck | null => {
+  const config = readNearestConfig(oxfmtConfigNames);
+  const missing = config && missingPresetIgnorePatterns(config.contents);
+
+  return missing
+    ? {
+        message: `${config.fileName} lists its own \`ignorePatterns\`, which replaces the Ultracite preset's. \`ultracite fix\` formats any generated code and build output that .gitignore doesn't list. Add \`${missing}\` to the list`,
+        name: OXFMT_IGNORES_CHECK,
+        status: "warn",
+      }
+    : null;
+};
+
+// The other checks only run on a config Oxlint can load. The configuration
 // check fails on one it can't (beside another Oxlint config, say, or a .ts
 // one in a CommonJS package) and says how to fix it, and upgrade leaves
 // those for init.
-const checkOxlintConfigAndEnv = (
+const checkOxlintConfigAndSettings = (
   tool: string,
   bunCommand: string | null = null
 ): DiagnosticCheck[] => {
   const config = checkOxlintConfig(bunCommand);
-  const env = config.status === "fail" ? null : checkOxlintEnv(tool);
 
-  return env ? [config, env] : [config];
+  return config.status === "fail"
+    ? [config]
+    : [config, checkOxlintEnv(tool), checkOxlintIgnores(tool)].filter(
+        (check) => check !== null
+      );
 };
 
 const checkOxfmtConfig = (bunCommand: string | null): DiagnosticCheck =>
@@ -1106,14 +1237,15 @@ const linterChecks: Record<Linter, readonly Check[]> = {
   biome: [
     () => checkToolInstallation("biome", true),
     () => checkToolVersion("@biomejs/biome", true),
-    checkBiomeConfigAndJsxRuntime,
+    checkBiomeConfigAndSettings,
   ],
   // oxlint and oxfmt are only installed for the editor extensions, which run
   // them on the same configs.
   bun: [
     checkBunInstallation,
-    () => checkOxlintConfigAndEnv("`bun lint`", "bun lint"),
+    () => checkOxlintConfigAndSettings("`bun lint`", "bun lint"),
     () => checkOxfmtConfig("bun fmt"),
+    checkOxfmtIgnores,
     checkBunFormatConfig,
     checkBunfig,
     checkBunScripts,
@@ -1137,10 +1269,11 @@ const linterChecks: Record<Linter, readonly Check[]> = {
   oxlint: [
     () => checkToolInstallation("oxlint", true),
     () => checkToolVersion("oxlint", true),
-    () => checkOxlintConfigAndEnv("Oxlint"),
+    () => checkOxlintConfigAndSettings("Oxlint"),
     () => checkToolInstallation("oxfmt", true),
     () => checkToolVersion("oxfmt", true),
     () => checkOxfmtConfig(null),
+    checkOxfmtIgnores,
     () => checkPluginVersions("oxlint"),
   ],
 };

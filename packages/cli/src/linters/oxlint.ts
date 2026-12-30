@@ -40,6 +40,7 @@ import {
   compact,
   findConfigWrapper,
   identifierName,
+  isOwnIgnoreList,
   noComments,
   parseConfigModule,
   readModuleImports,
@@ -2263,6 +2264,23 @@ const findUpdateRefusal = (contents: string): UpdateRefusal | null => {
   return plan.kind === "plan" ? null : plan;
 };
 
+// A config that extends the core preset. Null for any other, and for one init
+// can't read.
+const readConfigWithCore = (contents: string) => {
+  const parsed = parseConfigModule(contents);
+
+  const existing =
+    parsed.kind === "module"
+      ? readExistingConfig(contents, parsed.module)
+      : null;
+
+  return parsed.kind === "module" &&
+    existing &&
+    [...existing.presets, ...existing.reached].includes(corePath)
+    ? { entries: parsed.module.entries, existing }
+    : null;
+};
+
 /**
  * Oxlint doesn't carry `env` through `extends` (oxc-project/oxc#20087), so
  * a config that extends core without its own runs `no-implied-eval` and
@@ -2271,21 +2289,13 @@ const findUpdateRefusal = (contents: string): UpdateRefusal | null => {
  * `env` look like this.
  */
 export const readCoreEnv = (contents: string): CoreEnv | null => {
-  const parsed = parseConfigModule(contents);
+  const config = readConfigWithCore(contents);
 
-  if (parsed.kind !== "module") {
+  if (!config) {
     return null;
   }
 
-  const existing = readExistingConfig(contents, parsed.module);
-  const { entries } = parsed.module;
-
-  if (
-    !existing ||
-    ![...existing.presets, ...existing.reached].includes(corePath)
-  ) {
-    return null;
-  }
+  const { entries, existing } = config;
 
   if (entries.some((entry) => entry.key === "env")) {
     return { kind: "declared" };
@@ -2298,6 +2308,33 @@ export const readCoreEnv = (contents: string): CoreEnv | null => {
     kind: "missing",
     spreads: entries.some((entry) => entry.key === null),
   };
+};
+
+/**
+ * What to add to a config that extends core without ignoring what core does:
+ * Oxlint doesn't carry `ignorePatterns` through `extends` either. `own` is
+ * whether the config lists patterns of its own. Null when it takes core's, or
+ * when that can't be told.
+ */
+export const missingCoreIgnorePatterns = (
+  contents: string
+): { add: string; own: boolean } | null => {
+  const config = readConfigWithCore(contents);
+
+  if (!config || config.entries.some(({ key }) => key === null)) {
+    return null;
+  }
+
+  const { presetIdentifiers } = config.existing.extras;
+  const patterns = `${presetIdentifiers.get(corePath) ?? "core"}.ignorePatterns`;
+
+  const own = config.entries.findLast(({ key }) => key === "ignorePatterns");
+
+  if (!own) {
+    return { add: `ignorePatterns: ${patterns}`, own: false };
+  }
+
+  return isOwnIgnoreList(own) ? { add: `...${patterns}`, own: true } : null;
 };
 
 /** Whether a root config lacks the `env` core needs, and upgrade can add it. */

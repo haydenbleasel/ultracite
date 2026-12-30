@@ -65,6 +65,13 @@ export const jsonObjectSchema = z.record(z.string(), z.json());
 // monorepo config that inherits the root configuration.
 export const biomeConfigSchema = z.looseObject({
   extends: z.union([z.string(), z.array(z.string())]).optional(),
+  files: z
+    .looseObject({
+      // Not validated either.
+      includes: z.array(z.string()).optional().catch(undefined),
+    })
+    .optional()
+    .catch(undefined),
   javascript: z
     .looseObject({
       // Read, never validated: a value Biome wouldn't accept is Biome's to
