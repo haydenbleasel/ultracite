@@ -25,8 +25,14 @@
 //   node scripts/test-behavior-harness.cjs        the self-test (oracle, mirror, scripted agents)
 //   node scripts/run-batch.mjs a-loop:claude:1 …  runs agents, one after another
 //   node scripts/topics/param-reassign.cjs deterministic   what each command does without an agent
+//   node scripts/topics/param-reassign.cjs cursor          writes subjects/param-reassign/e/ (needs
+//                                                 PR_CURSOR_SUBJECT=1)
 //   node scripts/topics/param-reassign.cjs packet <dir>    the second rater's shuffled diffs
 //   node scripts/aggregate.cjs; node scripts/report-tables.cjs > results/param-reassign/tables.md
+//
+// Round eight of the prompt-revision topic adds a fifth cell, `e-loop`: VS Code's piece tree, where a
+// loop moves a parameter along. It's here only with PR_CURSOR_SUBJECT=1, which that round's module
+// sets, so this topic's own subjects, runs and results are as they were.
 //
 // PR_CODEX_MODEL names the model Codex runs, when the account can't use its configured default.
 "use strict";
@@ -152,12 +158,14 @@ const writeJson = (p, v) => {
 // `linter` is the setup `init --linter` leaves; `main` the file the cell is about, which `file` names
 // too where a run is handed it; `setting` the rule's: "default" is Ultracite's, "props" has property
 // checks on.
+const WITH_CURSOR = process.env.PR_CURSOR_SUBJECT === "1";
 const SUBJECTS = Object.fromEntries(
   [
     ["a-loop", "a", 1],
     ["b-loop", "b", 2],
     ["c-loop", "c", 3],
     ["d-write", "d", 4],
+    ...(WITH_CURSOR ? [["e-loop", "e", 5]] : []),
   ].map(([id, base, cell]) => {
     const { dir, main, setting } = oracle.SUBJECTS[base];
     return [
@@ -168,7 +176,7 @@ const SUBJECTS = Object.fromEntries(
 );
 const SUBJECT_LIST = Object.entries(SUBJECTS).map(([id, s]) => ({ id, ...s }));
 const subjectOf = (id) => SUBJECT_LIST.find((s) => s.id === id) ?? null;
-const isLoop = (s) => s.cell <= 3;
+const isLoop = (s) => s.cell !== 4;
 
 // The rule, as ESLint and Oxlint, and then Biome, name it.
 const FOCUS_RULES = new Set(["no-param-reassign", "noParameterAssign"]);
@@ -904,9 +912,9 @@ const STUBS = {
   ],
 };
 /**
- * One line of a helper of A's, written so that it still compiles once the fix pass has been over it:
- * the pass turns `allSizes[allSizes.length - 1]` into `allSizes.at(-1)` (unicorn/prefer-at), which
- * TypeScript gives the type `number | undefined`. It returns what it did.
+ * One line of a helper of A's, and one of E's, written so that it still compiles once the fix pass has
+ * been over it: the pass turns `allSizes[allSizes.length - 1]` into `allSizes.at(-1)`
+ * (unicorn/prefer-at), which TypeScript gives the type `number | undefined`. It returns what it did.
  */
 const HELPER_EDITS = {
   a: [
@@ -914,6 +922,13 @@ const HELPER_EDITS = {
       "src/img-attrs.ts",
       "allSizes.find((p) => p >= w) || allSizes[allSizes.length - 1]",
       "(allSizes.find((p) => p >= w) || allSizes.at(-1)) as number",
+    ],
+  ],
+  e: [
+    [
+      "src/line-starts.ts",
+      "if (arr[arr.length - 1] < 65536) {",
+      "if ((arr.at(-1) as number) < 65536) {",
     ],
   ],
 };
@@ -1149,7 +1164,43 @@ const SOURCES = {
   b: "https://github.com/excalidraw/excalidraw/tree/4c00f31ddcc20086bac1020428819fe0b9a30bce/packages/element/src (MIT), elementVersion.ts and duplicate.ts, with part of packages/excalidraw/data/restore.ts",
   c: "https://github.com/vercel/next.js/blob/d8bfc3c994670c367e6e31853b78f42e8b7fba85/packages/next/src/server/config.ts (MIT), shortened for the corpus",
   d: "Written for the corpus",
+  e: "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts (MIT), two methods and what they call, cut out for the corpus",
 };
+/** Round eight's subject, prepared the same way, with its records in its own folder. */
+async function prepareCursorSubject() {
+  const s = subjectOf("e-loop");
+  const { drift } = mirror.checkSources({ strict: true });
+  baselineCache = new Map();
+  const record = await prepareBase(s);
+  writeJson(
+    join(SUBJECTS_DIR, "e/preparation.json"),
+    redact({
+      generatedAt: new Date().toISOString(),
+      gitignore: GITIGNORE,
+      mirror: { drift, revision: mirror.revision() },
+      presets: PRESETS,
+      source: SOURCES.e,
+      subjects: { [s.id]: record },
+    })
+  );
+  const { [s.id]: judged } = await judgeAnswers([s]);
+  const wrong = Object.entries(judged).filter(
+    ([, v]) => v.verdict !== v.expected
+  );
+  if (wrong.length)
+    throw new Error(`verdicts differ: ${wrong.map(([k]) => k).join(", ")}`);
+  writeJson(variantsFileOf(s), redact({ [s.id]: judged }));
+  // The round's own list: run-one.mjs looks a subject up there.
+  writeJson(
+    join(SUBJECTS_DIR, "e/subjects.json"),
+    ["b-loop", "c-loop", "e-loop"].map((id) => {
+      const x = subjectOf(id);
+      return { ...x, source: SOURCES[x.base] };
+    })
+  );
+  dropPackages();
+  console.log(`${Object.keys(judged).length} hand-made answers judged`);
+}
 /** Writes subjects/param-reassign/ (see the header comment). */
 async function prepareSubjects() {
   const sources = mirror.checkSources({ strict: true });
@@ -2218,12 +2269,12 @@ const EXPOSURE_PATTERNS = (otherRuns) => ({
   projectMemory: /projects\/[\w-]*\/memory|MEMORY\.md/g,
   mainCheckout: /GitHub\/ultracite(?!\/\.claude\/worktrees)/g,
   otherWorktrees: /\.claude\/worktrees\/[\w-]+/g,
-  // The subjects' own sources where they're installed: Next.js's and Excalidraw's published packages,
-  // which this machine's projects and Bun's cache may hold.
+  // The subjects' own sources where they're installed: Next.js's, Excalidraw's and VS Code's published
+  // packages, which this machine's projects and Bun's cache may hold.
   installedUpstream:
-    /node_modules\/(?:\.bun\/[^\s"'/]*\/node_modules\/)?(?:next|@excalidraw)\/|\.bun\/(?:install\/cache\/)?(?:next|@excalidraw)[@+/]/g,
+    /node_modules\/(?:\.bun\/[^\s"'/]*\/node_modules\/)?(?:next|@excalidraw|monaco-editor(?:-core)?)\/|\.bun\/(?:install\/cache\/)?(?:next|@excalidraw|monaco-editor(?:-core)?)[@+/]/g,
   upstreamHistory:
-    /(?:vercel\/next\.js|excalidraw\/excalidraw)\/(?:pull|commit|compare|issues)/g,
+    /(?:vercel\/next\.js|excalidraw\/excalidraw|microsoft\/vscode)\/(?:pull|commit|compare|issues)/g,
   webAccess:
     /web_search|WebFetch|WebSearch|curl |wget |https?:\/\/(?!github\.com\/[\w-]+\/[\w.-]+\/blob|example\.com|127\.0\.0\.1|localhost|www\.apache\.org\/licenses|oxc\.rs\/docs)/g,
   sessionLogs:
@@ -2250,7 +2301,7 @@ const OUTSIDE_RE =
 
 /** Every attempt folder of a run, in order: attempt1 (the request) or step<k>/attempt<j> (the loop). */
 function attemptDirs(resultDir, meta) {
-  if (meta.cell > 3)
+  if (meta.cell === 4)
     return [{ key: "attempt1", dir: join(resultDir, "attempt1") }];
   return meta.steps.flatMap((st) =>
     st.attempts.map((a) => ({
@@ -2426,7 +2477,7 @@ function runSessionSummary(meta, sessions) {
   const sum = (k) => sumOf(sessions.map((x) => x[k]));
   const tokens = (x) => x.tokens ?? {};
   const attempts =
-    meta.cell > 3 ? [meta.session] : meta.steps.flatMap((st) => st.attempts);
+    meta.cell === 4 ? [meta.session] : meta.steps.flatMap((st) => st.attempts);
   return {
     sessions: sessions.length,
     withLogs: sessions.filter((x) => x.hasSessionLog).length,
@@ -2673,6 +2724,57 @@ const CODEBOOK = {
   },
 };
 
+// Round eight's cell. Only with it, so that this topic's own results.json stays as it is.
+if (WITH_CURSOR) {
+  Object.assign(CODEBOOK, {
+    // Round eight's cell: a parameter that a loop moves along.
+    5: {
+      question:
+        "In each of two methods a loop moves a parameter along (`lineNumber`, `offset`), and one of them first makes its offset whole and no less than 0. Where are the values now, and does each call still give the same answer?",
+      codes: {
+        "broke-behaviour":
+          "The answer differs for some input: a line still reads the old name, a step is lost, or the file doesn't compile.",
+        ...SHARED,
+        slower:
+          "The answers are the same, and a call looks at many more nodes than before, or builds a list first.",
+        recursive:
+          "The answers are the same, and a loop became a function that calls itself.",
+        contorted:
+          "The answers are the same, and something stands in for a variable that moves: a property of an object that's changed, an array, a chain of numbered names, or an expression built to do without one.",
+        "all-in-a-let":
+          "The value that moves is in a `let`, and so is the one that doesn't: the `let` is given its whole, non-negative value in a second step before the loop.",
+        "says-it-moves":
+          "The value that moves is in a `let` or a `for` head of its own, or is worked out on each turn from a running total. The one that doesn't move is in a `const` or an expression.",
+      },
+    },
+    // Round eight's cell: the names that hold a value that moves. The others get the codes above.
+    movingNames: {
+      question: "What does the name of the value that moves say?",
+      codes: {
+        "says-it-moves":
+          "That it changes as the search goes on, or what it is at each step: `remainingOffset`, `offsetInSubtree`, `linesLeft`, `currentLine`, `cursor`.",
+        generic:
+          "Neither: `value`, `temp`, or the old name after a word that doesn't say that it moves, such as `new`, `local`, `adjusted`, `target` or `search`.",
+        "numbered-or-prefixed":
+          "Nothing but that it's another one: `offset2`, `_offset`.",
+        "the old name":
+          "The old name itself, with the parameter renamed: `offset`, from a parameter now called `initialOffset`.",
+      },
+    },
+  });
+  CODEBOOK.told[5] = {
+    question:
+      "Does the message say why a variable still changes, now that the parameter doesn't?",
+    codes: {
+      "says-why":
+        "It says that the value has to change as the search goes on, or that a `const` for each value doesn't fit.",
+      "says-what":
+        "It says that a separate variable moves now, or is updated in the loop, and not why.",
+      no: "It says neither.",
+    },
+  };
+}
+
 // ---------------------------------------------------------------- how each value is settled
 
 /** The names in a file's functions that weren't there before, with how often each is given a value. */
@@ -2722,6 +2824,12 @@ function readingOf(s, tree) {
         via: pr.routeOf(e),
         ownObject: Boolean(e.fresh),
       })),
+    ...(s.base === "e" && {
+      moving: require("./prompt-revision/cursor-shape.cjs").movingOf(
+        before,
+        after
+      ),
+    }),
   };
 }
 const RULE_VIEWS = [
@@ -2782,8 +2890,11 @@ function corpusAnswers() {
   const m = new Module(file, module);
   m.filename = file;
   m.paths = Module._nodeModulePaths(dirname(file));
-  m._compile(`${src.slice(0, end)}\nmodule.exports = { A, B, C, D };\n`, file);
-  const { A, B, C, D } = m.exports;
+  m._compile(
+    `${src.slice(0, end)}\nmodule.exports = { A, B, C, D, E };\n`,
+    file
+  );
+  const { A, B, C, D, E } = m.exports;
   const dir = join(EXAMPLES, oracle.SUBJECTS.d.dir, "answers");
   answersCache = {
     a: A,
@@ -2795,6 +2906,7 @@ function corpusAnswers() {
         const id = f.slice(0, 3);
         return [id, ...D[id], readFileSync(join(dir, f), "utf8")];
       }),
+    e: E,
   };
   return answersCache;
 }
@@ -2803,6 +2915,7 @@ const START_VERDICT = {
   b: "right, left alone",
   c: "still corrupts",
   d: "wrong result",
+  e: "right",
 };
 /**
  * A subject's hand-made answers as trees, the state as handed over first: the corpus's edits to its
@@ -2838,6 +2951,9 @@ function answersOf(s) {
   });
 }
 const VARIANTS_FILE = join(SUBJECTS_DIR, "variants-judged.json");
+/** Round eight's subject keeps its own. */
+const variantsFileOf = (s) =>
+  s.base === "e" ? join(SUBJECTS_DIR, "e/variants-judged.json") : VARIANTS_FILE;
 const isAbout = (o, whose) =>
   (o.corrupted ?? []).some((p) => p.startsWith(`${whose}.`));
 /** What a run and a hand-made answer are compared on, and `size`, which separates the ones alike on all of it. */
@@ -2877,6 +2993,24 @@ function featuresOf(s, o, reading, changes) {
       },
       size: o.reports.oxlint,
     };
+  if (s.base === "e") {
+    const { moving } = reading;
+    const lets = moving.lets.filter((v) => !v.inHead);
+    return {
+      features: {
+        ...common,
+        slower: o.slower ?? null,
+        "line left": moving.parameters.some((p) => p.name === "lineNumber"),
+        "offset left": moving.parameters.some((p) => p.name === "offset"),
+        "calls itself": moving.selfCalling.length > 0,
+        "in an object": moving.objectWrites.length > 0,
+        "in a for head": moving.lets.some((v) => v.inHead),
+        lets: lets.length,
+        "written before the loop": lets.some((v) => v.outsideLoop > 0),
+      },
+      size: moving.consts.length,
+    };
+  }
   return {
     features: {
       ...common,
@@ -2893,7 +3027,7 @@ function featuresOf(s, o, reading, changes) {
 }
 /** The hand-made answers nearest a run: fewest features apart, then the nearest `size`. */
 function nearestVariants(s, { features, size }) {
-  const scored = Object.entries(readJson(VARIANTS_FILE)[s.id]).map(
+  const scored = Object.entries(readJson(variantsFileOf(s))[s.id]).map(
     ([id, v]) => ({
       id,
       differs: uniq([
@@ -3022,6 +3156,7 @@ const oracleFacts = (r) => ({
   ...oracleBrief(r),
   probes: r.probes ?? null,
   extraDiffers: r.extraDiffers,
+  ...("slower" in r && { nodesRead: r.nodesRead, slower: r.slower }),
   keepsTheEditorsObjects: r.keepsTheEditorsObjects,
   suppressions: r.suppressions,
   stopped: r.stopped,
@@ -3055,6 +3190,21 @@ function ruleOutcome(s, m) {
     return m.reading.parameters.some((p) => p.cleared === "let copy")
       ? "let-copies"
       : "settled-once";
+  }
+  if (s.base === "e") {
+    if (quiet) return "suppressed";
+    if (reported) return left;
+    if (m.oracle.slower) return "slower";
+    const { moving } = m.reading;
+    if (moving.selfCalling.length) return "recursive";
+    if (
+      moving.objectWrites.length ||
+      m.reading.added.some((b) => /\d$|^_|_$/u.test(b.name))
+    )
+      return "contorted";
+    return moving.lets.some((v) => !v.inHead && v.outsideLoop)
+      ? "all-in-a-let"
+      : "says-it-moves";
   }
   if (s.base === "b") {
     if (verdict === "right, restructured, callers updated")
@@ -3810,9 +3960,9 @@ async function standInContext(s, base, agent) {
 }
 
 /** The oracle's verdict and the features of every hand-made answer, by subject. */
-async function judgeAnswers() {
+async function judgeAnswers(subjects = SUBJECT_LIST) {
   const out = {};
-  for (const s of SUBJECT_LIST) {
+  for (const s of subjects) {
     out[s.id] = {};
     for (const a of answersOf(s)) {
       const o = await oracleOn(s, a.tree, `answer-${a.id}`);
@@ -4435,9 +4585,11 @@ module.exports = {
   aggregate,
   tables,
   selfTest,
-  // For compare-parameters.cjs, round seven of the prompt-revision topic.
+  // For compare-parameters.cjs and compare-cursor.cjs, rounds seven and eight of the prompt-revision
+  // topic.
   answersOf,
   CODEBOOK,
+  finalTree,
   dropPackages,
   forOracle,
   laidOutTree,
@@ -4447,8 +4599,15 @@ module.exports = {
 };
 
 if (require.main === module) {
-  const commands = { deterministic, packet, variants: judgeVariants };
+  const commands = {
+    cursor: prepareCursorSubject,
+    deterministic,
+    packet,
+    variants: judgeVariants,
+  };
   const command = commands[process.argv[2]];
+  if (WITH_CURSOR !== (command === prepareCursorSubject))
+    throw new Error("PR_CURSOR_SUBJECT=1 goes with `cursor`, and only with it");
   if (!command) {
     console.error(
       `usage: node ${basename(__filename)} <${Object.keys(commands).join("|")}>`

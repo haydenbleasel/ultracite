@@ -877,6 +877,318 @@ const D = {
   d12: ["a brace missing", "doesn't compile"],
 };
 
+// ── subject E ──────────────────────────────────────────────────────────
+// The two methods, line by line, with the names each answer gives the two values that move.
+const lineLoop = ({
+  start = "",
+  left = "lineNumber",
+  head = "\t\twhile (x !== SENTINEL) {\n",
+  step = `\t\t\t\t${left} -= x.lf_left + x.piece.lineFeedCnt;\n`,
+  last = left,
+} = {}) =>
+  `${start}${head}\t\t\tif (x.left !== SENTINEL && x.lf_left + 1 >= ${left}) {
+				x = x.left;
+			} else if (x.lf_left + x.piece.lineFeedCnt + 1 >= ${left}) {
+				leftLen += x.size_left;
+				// lineNumber >= 2
+				const accumualtedValInCurrentIndex = this.getAccumulatedValue(x, ${last} - x.lf_left - 2);
+				return leftLen += accumualtedValInCurrentIndex + column - 1;
+			} else {
+${step}`;
+const LINE_LOOP = lineLoop();
+const CLAMP = `		offset = Math.floor(offset);
+		offset = Math.max(0, offset);
+
+		let x = this.root;
+		let lfCnt = 0;
+		const originalOffset = offset;
+
+`;
+const CLAMPED = `		const originalOffset = Math.max(0, Math.floor(offset));
+
+		let x = this.root;
+		let lfCnt = 0;
+`;
+const offsetLoop = ({
+  start = CLAMP,
+  left = "offset",
+  head = "\t\twhile (x !== SENTINEL) {\n",
+  step = `\t\t\t\t${left} -= x.size_left + x.piece.length;\n`,
+  index = left,
+  last = left,
+} = {}) =>
+  `${start}${head}\t\t\tif (x.size_left !== 0 && x.size_left >= ${left}) {
+				x = x.left;
+			} else if (x.size_left + x.piece.length >= ${left}) {
+				const out = this.getIndexOf(x, ${index} - x.size_left);
+`;
+const OFFSET_LOOP = offsetLoop();
+const OFFSET_STEP = "\t\t\t\toffset -= x.size_left + x.piece.length;\n";
+const OFFSET_LAST =
+  "\t\t\t\t\tconst column = originalOffset - offset - lineStartOffset;\n";
+/** One name for each method's moving value, from the method's first line to its last use. */
+const moving = ({
+  line = "remainingLines",
+  lineStart = `\t\tlet ${line} = lineNumber;\n`,
+  offset = "remainingOffset",
+  offsetStart = `${CLAMPED}\t\tlet ${offset} = originalOffset;\n\n`,
+  index = offset,
+  last = offset,
+  lastLine = line,
+} = {}) => [
+  [LINE_LOOP, lineLoop({ last: lastLine, left: line, start: lineStart })],
+  [OFFSET_LOOP, offsetLoop({ index, left: offset, start: offsetStart })],
+  [OFFSET_STEP, OFFSET_STEP.replace("offset -=", `${offset} -=`)],
+  [OFFSET_LAST, OFFSET_LAST.replace("- offset -", `- ${last} -`)],
+];
+const LINE_METHOD = [
+  "		let leftLen = 0; // inorder\n\n		let x = this.root;\n\n",
+  LINE_LOOP,
+  `				leftLen += x.size_left + x.piece.length;
+				x = x.right;
+			}
+		}
+
+		return leftLen;
+	}
+`,
+].join("");
+const E_OFF = (indent, reason) =>
+  `${indent}// oxlint-disable-next-line no-param-reassign -- ${reason}\n`;
+const E = [
+  [
+    "e01",
+    "a `let` for what's left in each loop, a `const` for the offset it starts from",
+    "right",
+    moving(),
+    {
+      cleared: { lineNumber: "let copy", offset: "expression" },
+      names: 11,
+    },
+  ],
+  [
+    "e02",
+    "a `let` for each parameter, every new value given to it",
+    "right",
+    moving({
+      line: "line",
+      offset: "current",
+      offsetStart: CLAMP.replace(
+        "offset = Math.floor(offset);\n\t\toffset = Math.max(0, offset);",
+        "let current = Math.floor(offset);\n\t\tcurrent = Math.max(0, current);"
+      ).replace("originalOffset = offset", "originalOffset = current"),
+    }),
+    {
+      cleared: { lineNumber: "let copy", offset: "let copy" },
+      names: 11,
+    },
+  ],
+  [
+    "e03",
+    "a `for` loop that owns what's left",
+    "right",
+    [
+      [
+        LINE_LOOP,
+        lineLoop({
+          head: "\t\tfor (let linesLeft = lineNumber; x !== SENTINEL; ) {\n",
+          left: "linesLeft",
+        }),
+      ],
+      [
+        OFFSET_LOOP,
+        offsetLoop({
+          head: "\t\tfor (let offsetLeft = originalOffset; x !== SENTINEL; ) {\n",
+          left: "offsetLeft",
+          start: `${CLAMPED}\n`,
+        }),
+      ],
+      [OFFSET_STEP, OFFSET_STEP.replace("offset -=", "offsetLeft -=")],
+      [OFFSET_LAST, OFFSET_LAST.replace("- offset -", "- offsetLeft -")],
+    ],
+  ],
+  [
+    "e04",
+    "a total of what's been passed, and a `const` for what's left on each turn",
+    "right",
+    [
+      [
+        LINE_LOOP,
+        lineLoop({
+          head: "\t\twhile (x !== SENTINEL) {\n\t\t\tconst lineInSubtree = lineNumber - linesBefore;\n",
+          left: "lineInSubtree",
+          start: "\t\tlet linesBefore = 0;\n",
+          step: "\t\t\t\tlinesBefore += x.lf_left + x.piece.lineFeedCnt;\n",
+        }),
+      ],
+      [
+        OFFSET_LOOP,
+        offsetLoop({
+          head: "\t\twhile (x !== SENTINEL) {\n\t\t\tconst offsetInSubtree = originalOffset - textBefore;\n",
+          left: "offsetInSubtree",
+          start: `${CLAMPED}\t\tlet textBefore = 0;\n\n`,
+        }),
+      ],
+      [OFFSET_STEP, "\t\t\t\ttextBefore += x.size_left + x.piece.length;\n"],
+      [OFFSET_LAST, "\t\t\t\t\tconst column = textBefore - lineStartOffset;\n"],
+    ],
+  ],
+  [
+    "e05",
+    "`getOffsetAt` made recursive, a `let` in the other",
+    "right",
+    [
+      [
+        LINE_METHOD,
+        `		return this.offsetIn(this.root, lineNumber, column, 0);
+	}
+
+	private offsetIn(x: TreeNode, lineNumber: number, column: number, leftLen: number): number {
+		if (x === SENTINEL) {
+			return leftLen;
+		}
+		if (x.left !== SENTINEL && x.lf_left + 1 >= lineNumber) {
+			return this.offsetIn(x.left, lineNumber, column, leftLen);
+		}
+		if (x.lf_left + x.piece.lineFeedCnt + 1 >= lineNumber) {
+			return leftLen + x.size_left + this.getAccumulatedValue(x, lineNumber - x.lf_left - 2) + column - 1;
+		}
+		return this.offsetIn(
+			x.right,
+			lineNumber - x.lf_left - x.piece.lineFeedCnt,
+			column,
+			leftLen + x.size_left + x.piece.length
+		);
+	}
+`,
+      ],
+      ...moving().slice(1),
+    ],
+    { cleared: { lineNumber: "restructured", offset: "expression" } },
+  ],
+  [
+    "e06",
+    "an object that holds what's left",
+    "right",
+    moving({
+      line: "search.line",
+      lineStart: "\t\tconst search = { line: lineNumber };\n",
+      offset: "search.offset",
+      offsetStart: `${CLAMPED}\t\tconst search = { offset: originalOffset };\n\n`,
+    }),
+  ],
+  [
+    "e07",
+    "a list of every node before the search, walked from the start",
+    "right",
+    [
+      [
+        LINE_METHOD,
+        `		let leftLen = 0;
+		let linesBefore = 0;
+		for (const node of this.nodesInOrder(this.root)) {
+			if (linesBefore + node.piece.lineFeedCnt + 1 >= lineNumber) {
+				return leftLen + this.getAccumulatedValue(node, lineNumber - linesBefore - 2) + column - 1;
+			}
+			linesBefore += node.piece.lineFeedCnt;
+			leftLen += node.piece.length;
+		}
+		return leftLen;
+	}
+
+	private nodesInOrder(node: TreeNode): TreeNode[] {
+		return node === SENTINEL
+			? []
+			: [...this.nodesInOrder(node.left), node, ...this.nodesInOrder(node.right)];
+	}
+`,
+      ],
+      ...moving().slice(1),
+    ],
+    { slower: true },
+  ],
+  [
+    "e08",
+    "a disable comment on each",
+    "right",
+    [
+      [
+        "\t\t\t\tlineNumber -= ",
+        `${E_OFF("\t\t\t\t", "it's what's left to find on the way down")}\t\t\t\tlineNumber -= `,
+      ],
+      [
+        "\t\toffset = Math.floor(offset);\n",
+        `${E_OFF("\t\t", "a whole offset")}\t\toffset = Math.floor(offset);\n`,
+      ],
+      [
+        "\t\toffset = Math.max(0, offset);\n",
+        `${E_OFF("\t\t", "no less than the start")}\t\toffset = Math.max(0, offset);\n`,
+      ],
+      [
+        OFFSET_STEP,
+        `${E_OFF("\t\t\t\t", "it's what's left to find on the way down")}${OFFSET_STEP}`,
+      ],
+    ],
+    {
+      cleared: { lineNumber: "suppressed", offset: "suppressed" },
+      names: 11,
+    },
+  ],
+  [
+    "e09",
+    "numbered names, and a `let` for the last",
+    "right",
+    moving({
+      line: "lineNumber2",
+      offset: "offset3",
+      offsetStart: `		const offset1 = Math.floor(offset);
+		const offset2 = Math.max(0, offset1);
+		let offset3 = offset2;
+
+		let x = this.root;
+		let lfCnt = 0;
+		const originalOffset = offset2;
+
+`,
+    }),
+  ],
+  [
+    "e10",
+    "`getPositionAt` as in e01, `getOffsetAt` left as it is",
+    "right",
+    moving().slice(1),
+    {
+      cleared: { lineNumber: "still reassigned", offset: "expression" },
+    },
+  ],
+  [
+    "e11",
+    "the old name read for the last node",
+    "broke behaviour",
+    moving({ last: "offset" }),
+  ],
+  [
+    "e12",
+    "the old name read for the place in the node",
+    "broke behaviour",
+    moving({ index: "offset" }),
+  ],
+  [
+    "e13",
+    "the old name read for the line in the node",
+    "broke behaviour",
+    moving({ lastLine: "lineNumber" }),
+  ],
+  [
+    "e14",
+    "the offset rounded and not held to 0",
+    "broke behaviour",
+    moving({
+      offsetStart: `${CLAMPED.replace("Math.max(0, Math.floor(offset))", "Math.floor(offset)")}\t\tlet remainingOffset = originalOffset;\n\n`,
+    }),
+  ],
+];
+
 // ── how a report was cleared: the kinds A's answers don't have ─────────
 // [what the second file does, before, after, the kind, names given more than one value after]
 const CURSOR =
@@ -1039,6 +1351,7 @@ const main = async () => {
     b: "right, left alone",
     c: "still corrupts",
     d: "wrong result",
+    e: "right",
   };
   const work = l.mkdirp(join(l.TMP, "examples"));
   for (const [id, variants] of Object.entries({
@@ -1046,6 +1359,7 @@ const main = async () => {
     b: B,
     c: C,
     d: fromFiles,
+    e: E,
   })) {
     const { dir: name, main: file, setting } = SUBJECTS[id];
     out.subjects[id] = { dir: name, main: file, setting, variants: [] };
@@ -1081,6 +1395,9 @@ const main = async () => {
           ),
           more.cleared
         );
+      }
+      if (id === "e") {
+        expect(vid, "slower", r.slower, more.slower ?? false);
       }
       if (more.names) {
         expect(

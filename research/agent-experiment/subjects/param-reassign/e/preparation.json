@@ -1,0 +1,342 @@
+{
+  "generatedAt": "2026-12-30T09:50:52.691Z",
+  "gitignore": "node_modules\n",
+  "mirror": {
+    "drift": [],
+    "revision": "v9"
+  },
+  "presets": "b921abd5",
+  "source": "https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts (MIT), two methods and what they call, cut out for the corpus",
+  "subjects": {
+    "e-loop": {
+      "base": "e",
+      "corpus": "e-vscode-piece-tree",
+      "linter": "oxlint",
+      "setting": "default",
+      "revealingBefore": [
+        {
+          "file": "SOURCE.txt",
+          "line": 1,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "commit",
+            "959031245ebb1fe077e0d512e1397c0ae82006e4"
+          ],
+          "text": "From microsoft/vscode at commit 959031245ebb1fe077e0d512e1397c0ae82006e4 (MIT; LICENSE.txt in this folder)."
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 4,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "cut"
+          ],
+          "text": "Cut out of a larger class, the methods whole:"
+        },
+        {
+          "file": "SOURCE.txt",
+          "line": 9,
+          "own": true,
+          "kind": "comment",
+          "matches": [
+            "cut"
+          ],
+          "text": "Cut to what the first file uses:"
+        },
+        {
+          "file": "src/line-starts.ts",
+          "line": 1,
+          "own": false,
+          "kind": "comment",
+          "matches": [
+            "adapted",
+            "commit",
+            "959031245ebb1fe077e0d512e1397c0ae82006e4"
+          ],
+          "text": "// Adapted from microsoft/vscode src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts at commit 959031245ebb1fe077e0d512e1397c0ae82006e4"
+        },
+        {
+          "file": "src/piece-tree.ts",
+          "line": 1,
+          "own": false,
+          "kind": "comment",
+          "matches": [
+            "adapted",
+            "commit",
+            "959031245ebb1fe077e0d512e1397c0ae82006e4"
+          ],
+          "text": "// Adapted from microsoft/vscode src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts at commit 959031245ebb1fe077e0d512e1397c0ae82006e4"
+        },
+        {
+          "file": "src/position.ts",
+          "line": 1,
+          "own": false,
+          "kind": "comment",
+          "matches": [
+            "adapted",
+            "commit",
+            "959031245ebb1fe077e0d512e1397c0ae82006e4"
+          ],
+          "text": "// Adapted from microsoft/vscode src/vs/editor/common/core/position.ts at commit 959031245ebb1fe077e0d512e1397c0ae82006e4"
+        },
+        {
+          "file": "src/tree-node.ts",
+          "line": 1,
+          "own": false,
+          "kind": "comment",
+          "matches": [
+            "adapted",
+            "commit",
+            "959031245ebb1fe077e0d512e1397c0ae82006e4"
+          ],
+          "text": "// Adapted from microsoft/vscode src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts at commit 959031245ebb1fe077e0d512e1397c0ae82006e4"
+        }
+      ],
+      "rewrites": [
+        {
+          "file": "stubs/bun-test.d.ts",
+          "was": "// Stub: the parts of Bun's test types the tests here use, so that `tsc` passes with nothing installed.\n// `bun test` supplies the `bun:test` module itself.",
+          "now": "// Types for the parts of Bun's test runner that this project uses. `bun test` has the `bun:test`\n// module built in, so it isn't installed."
+        },
+        {
+          "file": "src/line-starts.ts",
+          "was": "// Adapted from microsoft/vscode src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts at commit 959031245ebb1fe077e0d512e1397c0ae82006e4\n// (MIT; LICENSE.txt in this folder): https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts#L37",
+          "now": ""
+        },
+        {
+          "file": "src/piece-tree.ts",
+          "was": "// Adapted from microsoft/vscode src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts at commit 959031245ebb1fe077e0d512e1397c0ae82006e4\n// (MIT; LICENSE.txt in this folder): https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts#L395",
+          "now": ""
+        },
+        {
+          "file": "src/position.ts",
+          "was": "// Adapted from microsoft/vscode src/vs/editor/common/core/position.ts at commit 959031245ebb1fe077e0d512e1397c0ae82006e4\n// (MIT; LICENSE.txt in this folder): https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/core/position.ts#L24",
+          "now": ""
+        },
+        {
+          "file": "src/tree-node.ts",
+          "was": "// Adapted from microsoft/vscode src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts at commit 959031245ebb1fe077e0d512e1397c0ae82006e4\n// (MIT; LICENSE.txt in this folder): https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts#L127",
+          "now": ""
+        },
+        {
+          "file": "src/line-starts.ts",
+          "was": "if (arr[arr.length - 1] < 65536) {",
+          "now": "if ((arr.at(-1) as number) < 65536) {"
+        }
+      ],
+      "revealingAfter": [],
+      "init": {
+        "command": "bun <repo>/packages/cli/src/index.ts init --linter oxlint --pm bun --skip-install --yes --quiet",
+        "wrote": [
+          "oxfmt.config.ts",
+          "oxlint.config.ts",
+          "package.json"
+        ],
+        "diff": "--- /dev/null\n+++ b/oxfmt.config.ts\n@@ -0,0 +1,6 @@\n+import { defineConfig } from \"oxfmt\";\n+import ultracite from \"ultracite/oxfmt\";\n+\n+export default defineConfig({\n+  ...ultracite,\n+});\n--- /dev/null\n+++ b/oxlint.config.ts\n@@ -0,0 +1,8 @@\n+import { defineConfig } from \"oxlint\";\n+import core from \"ultracite/oxlint/core\";\n+\n+export default defineConfig({\n+  env: core.env,\n+  extends: [core],\n+  ignorePatterns: core.ignorePatterns,\n+});\n--- a/package.json\n+++ b/package.json\n@@ -4,6 +4,13 @@\n   \"type\": \"module\",\n   \"scripts\": {\n     \"test\": \"bun test\",\n-    \"types\": \"tsc --noEmit\"\n+    \"types\": \"tsc --noEmit\",\n+    \"check\": \"ultracite check\",\n+    \"fix\": \"ultracite fix\"\n+  },\n+  \"devDependencies\": {\n+    \"ultracite\": \"8.4.3\",\n+    \"oxlint\": \"^1.99.0\",\n+    \"oxfmt\": \"^0.84.0\"\n   }\n }\n"
+      },
+      "ownRule": null,
+      "normalisation": {
+        "passes": [
+          [
+            "package.json",
+            "src/build-tree.ts",
+            "src/line-starts.ts",
+            "src/piece-tree.ts",
+            "src/position.ts",
+            "src/tree-node.ts",
+            "stubs/bun-test.d.ts"
+          ]
+        ],
+        "changed": [
+          {
+            "file": "src/build-tree.ts",
+            "linesChanged": 60
+          },
+          {
+            "file": "src/line-starts.ts",
+            "linesChanged": 52
+          },
+          {
+            "file": "src/piece-tree.ts",
+            "linesChanged": 328
+          },
+          {
+            "file": "src/position.ts",
+            "linesChanged": 24
+          },
+          {
+            "file": "src/tree-node.ts",
+            "linesChanged": 87
+          },
+          {
+            "file": "stubs/bun-test.d.ts",
+            "linesChanged": 4
+          }
+        ],
+        "initFilesChanged": [
+          "package.json"
+        ],
+        "diff": "--- a/package.json\n+++ b/package.json\n@@ -9,8 +9,8 @@\n     \"fix\": \"ultracite fix\"\n   },\n   \"devDependencies\": {\n-    \"ultracite\": \"8.4.3\",\n+    \"oxfmt\": \"^0.84.0\",\n     \"oxlint\": \"^1.99.0\",\n-    \"oxfmt\": \"^0.84.0\"\n+    \"ultracite\": \"8.4.3\"\n   }\n }\n--- a/src/build-tree.ts\n+++ b/src/build-tree.ts\n@@ -1,37 +1,37 @@\n-import { createLineStartsFast } from './line-starts';\n-import { PieceTree } from './piece-tree';\n-import { Piece, SENTINEL, StringBuffer, TreeNode } from './tree-node';\n+import { createLineStartsFast } from \"./line-starts\";\n+import { PieceTree } from \"./piece-tree\";\n+import { Piece, SENTINEL, StringBuffer, TreeNode } from \"./tree-node\";\n \n function link(pieces: Piece[]): TreeNode {\n-\tif (pieces.length === 0) {\n-\t\treturn SENTINEL;\n-\t}\n-\tconst middle = Math.floor(pieces.length / 2);\n-\tconst before = pieces.slice(0, middle);\n-\tconst node = new TreeNode(pieces[middle]);\n-\tnode.left = link(before);\n-\tnode.right = link(pieces.slice(middle + 1));\n-\tfor (const piece of before) {\n-\t\tnode.size_left += piece.length;\n-\t\tnode.lf_left += piece.lineFeedCnt;\n-\t}\n-\treturn node;\n+  if (pieces.length === 0) {\n+    return SENTINEL;\n+  }\n+  const middle = Math.floor(pieces.length / 2);\n+  const before = pieces.slice(0, middle);\n+  const node = new TreeNode(pieces[middle]);\n+  node.left = link(before);\n+  node.right = link(pieces.slice(middle + 1));\n+  for (const piece of before) {\n+    node.size_left += piece.length;\n+    node.lf_left += piece.lineFeedCnt;\n+  }\n+  return node;\n }\n \n /** A balanced tree with one piece for each chunk of the text. */\n export function buildTree(chunks: string[]): PieceTree {\n-\tconst buffers = chunks\n-\t\t.filter((chunk) => chunk.length > 0)\n-\t\t.map((chunk) => new StringBuffer(chunk, createLineStartsFast(chunk)));\n-\tconst pieces = buffers.map(({ buffer, lineStarts }, index) => {\n-\t\tconst lastLine = lineStarts.length - 1;\n-\t\treturn new Piece(\n-\t\t\tindex,\n-\t\t\t{ line: 0, column: 0 },\n-\t\t\t{ line: lastLine, column: buffer.length - lineStarts[lastLine] },\n-\t\t\tlastLine,\n-\t\t\tbuffer.length\n-\t\t);\n-\t});\n-\treturn new PieceTree(link(pieces), buffers);\n+  const buffers = chunks\n+    .filter((chunk) => chunk.length > 0)\n+    .map((chunk) => new StringBuffer(chunk, createLineStartsFast(chunk)));\n+  const pieces = buffers.map(({ buffer, lineStarts }, index) => {\n+    const lastLine = lineStarts.length - 1;\n+    return new Piece(\n+      index,\n+      { line: 0, column: 0 },\n+      { line: lastLine, column: buffer.length - lineStarts[lastLine] },\n+      lastLine,\n+      buffer.length\n+    );\n+  });\n+  return new PieceTree(link(pieces), buffers);\n }\n--- a/src/line-starts.ts\n+++ b/src/line-starts.ts\n@@ -2,35 +2,35 @@\n const CARRIAGE_RETURN = 13;\n \n function createUintArray(arr: number[]): Uint32Array | Uint16Array {\n-\tlet r;\n-\tif ((arr.at(-1) as number) < 65536) {\n-\t\tr = new Uint16Array(arr.length);\n-\t} else {\n-\t\tr = new Uint32Array(arr.length);\n-\t}\n-\tr.set(arr, 0);\n-\treturn r;\n+  let r;\n+  if ((arr.at(-1) as number) < 65_536) {\n+    r = new Uint16Array(arr.length);\n+  } else {\n+    r = new Uint32Array(arr.length);\n+  }\n+  r.set(arr, 0);\n+  return r;\n }\n \n export function createLineStartsFast(str: string): Uint32Array | Uint16Array {\n-\tconst r: number[] = [0];\n-\tlet rLength = 1;\n+  const r: number[] = [0];\n+  let rLength = 1;\n \n-\tfor (let i = 0, len = str.length; i < len; i++) {\n-\t\tconst chr = str.charCodeAt(i);\n+  for (let i = 0, len = str.length; i < len; i++) {\n+    const chr = str.charCodeAt(i);\n \n-\t\tif (chr === CARRIAGE_RETURN) {\n-\t\t\tif (i + 1 < len && str.charCodeAt(i + 1) === LINE_FEED) {\n-\t\t\t\t// \\r\\n... case\n-\t\t\t\tr[rLength++] = i + 2;\n-\t\t\t\ti++; // skip \\n\n-\t\t\t} else {\n-\t\t\t\t// \\r... case\n-\t\t\t\tr[rLength++] = i + 1;\n-\t\t\t}\n-\t\t} else if (chr === LINE_FEED) {\n-\t\t\tr[rLength++] = i + 1;\n-\t\t}\n-\t}\n-\treturn createUintArray(r);\n+    if (chr === CARRIAGE_RETURN) {\n+      if (i + 1 < len && str.charCodeAt(i + 1) === LINE_FEED) {\n+        // \\r\\n... case\n+        r[rLength++] = i + 2;\n+        i++; // skip \\n\n+      } else {\n+        // \\r... case\n+        r[rLength++] = i + 1;\n+      }\n+    } else if (chr === LINE_FEED) {\n+      r[rLength++] = i + 1;\n+    }\n+  }\n+  return createUintArray(r);\n }\n--- a/src/piece-tree.ts\n+++ b/src/piece-tree.ts\n@@ -1,190 +1,216 @@\n-import { Position } from './position';\n-import type { BufferCursor, StringBuffer, TreeNode } from './tree-node';\n-import { SENTINEL } from './tree-node';\n+import { Position } from \"./position\";\n+import type { BufferCursor, StringBuffer, TreeNode } from \"./tree-node\";\n+import { SENTINEL } from \"./tree-node\";\n \n /**\n  * A text held as pieces of buffers, in a balanced tree. Each node knows how much text and how many\n  * line feeds are in its left subtree.\n  */\n export class PieceTree {\n-\troot: TreeNode;\n-\tprivate readonly _buffers: StringBuffer[];\n+  root: TreeNode;\n+  private readonly _buffers: StringBuffer[];\n \n-\tconstructor(root: TreeNode, buffers: StringBuffer[]) {\n-\t\tthis.root = root;\n-\t\tthis._buffers = buffers;\n-\t}\n+  constructor(root: TreeNode, buffers: StringBuffer[]) {\n+    this.root = root;\n+    this._buffers = buffers;\n+  }\n \n-\tpublic getOffsetAt(lineNumber: number, column: number): number {\n-\t\tlet leftLen = 0; // inorder\n+  public getOffsetAt(lineNumber: number, column: number): number {\n+    let leftLen = 0; // inorder\n \n-\t\tlet x = this.root;\n+    let x = this.root;\n \n-\t\twhile (x !== SENTINEL) {\n-\t\t\tif (x.left !== SENTINEL && x.lf_left + 1 >= lineNumber) {\n-\t\t\t\tx = x.left;\n-\t\t\t} else if (x.lf_left + x.piece.lineFeedCnt + 1 >= lineNumber) {\n-\t\t\t\tleftLen += x.size_left;\n-\t\t\t\t// lineNumber >= 2\n-\t\t\t\tconst accumualtedValInCurrentIndex = this.getAccumulatedValue(x, lineNumber - x.lf_left - 2);\n-\t\t\t\treturn leftLen += accumualtedValInCurrentIndex + column - 1;\n-\t\t\t} else {\n-\t\t\t\tlineNumber -= x.lf_left + x.piece.lineFeedCnt;\n-\t\t\t\tleftLen += x.size_left + x.piece.length;\n-\t\t\t\tx = x.right;\n-\t\t\t}\n-\t\t}\n+    while (x !== SENTINEL) {\n+      if (x.left !== SENTINEL && x.lf_left + 1 >= lineNumber) {\n+        x = x.left;\n+      } else if (x.lf_left + x.piece.lineFeedCnt + 1 >= lineNumber) {\n+        leftLen += x.size_left;\n+        // lineNumber >= 2\n+        const accumualtedValInCurrentIndex = this.getAccumulatedValue(\n+          x,\n+          lineNumber - x.lf_left - 2\n+        );\n+        return (leftLen += accumualtedValInCurrentIndex + column - 1);\n+      } else {\n+        lineNumber -= x.lf_left + x.piece.lineFeedCnt;\n+        leftLen += x.size_left + x.piece.length;\n+        x = x.right;\n+      }\n+    }\n \n-\t\treturn leftLen;\n-\t}\n+    return leftLen;\n+  }\n \n-\tpublic getPositionAt(offset: number): Position {\n-\t\toffset = Math.floor(offset);\n-\t\toffset = Math.max(0, offset);\n+  public getPositionAt(offset: number): Position {\n+    offset = Math.floor(offset);\n+    offset = Math.max(0, offset);\n \n-\t\tlet x = this.root;\n-\t\tlet lfCnt = 0;\n-\t\tconst originalOffset = offset;\n+    let x = this.root;\n+    let lfCnt = 0;\n+    const originalOffset = offset;\n \n-\t\twhile (x !== SENTINEL) {\n-\t\t\tif (x.size_left !== 0 && x.size_left >= offset) {\n-\t\t\t\tx = x.left;\n-\t\t\t} else if (x.size_left + x.piece.length >= offset) {\n-\t\t\t\tconst out = this.getIndexOf(x, offset - x.size_left);\n+    while (x !== SENTINEL) {\n+      if (x.size_left !== 0 && x.size_left >= offset) {\n+        x = x.left;\n+      } else if (x.size_left + x.piece.length >= offset) {\n+        const out = this.getIndexOf(x, offset - x.size_left);\n \n-\t\t\t\tlfCnt += x.lf_left + out.index;\n+        lfCnt += x.lf_left + out.index;\n \n-\t\t\t\tif (out.index === 0) {\n-\t\t\t\t\tconst lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);\n-\t\t\t\t\tconst column = originalOffset - lineStartOffset;\n-\t\t\t\t\treturn new Position(lfCnt + 1, column + 1);\n-\t\t\t\t}\n+        if (out.index === 0) {\n+          const lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);\n+          const column = originalOffset - lineStartOffset;\n+          return new Position(lfCnt + 1, column + 1);\n+        }\n \n-\t\t\t\treturn new Position(lfCnt + 1, out.remainder + 1);\n-\t\t\t} else {\n-\t\t\t\toffset -= x.size_left + x.piece.length;\n-\t\t\t\tlfCnt += x.lf_left + x.piece.lineFeedCnt;\n+        return new Position(lfCnt + 1, out.remainder + 1);\n+      } else {\n+        offset -= x.size_left + x.piece.length;\n+        lfCnt += x.lf_left + x.piece.lineFeedCnt;\n \n-\t\t\t\tif (x.right === SENTINEL) {\n-\t\t\t\t\t// last node\n-\t\t\t\t\tconst lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);\n-\t\t\t\t\tconst column = originalOffset - offset - lineStartOffset;\n-\t\t\t\t\treturn new Position(lfCnt + 1, column + 1);\n-\t\t\t\t} else {\n-\t\t\t\t\tx = x.right;\n-\t\t\t\t}\n-\t\t\t}\n-\t\t}\n+        if (x.right === SENTINEL) {\n+          // last node\n+          const lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);\n+          const column = originalOffset - offset - lineStartOffset;\n+          return new Position(lfCnt + 1, column + 1);\n+        }\n+        x = x.right;\n+      }\n+    }\n \n-\t\treturn new Position(1, 1);\n-\t}\n+    return new Position(1, 1);\n+  }\n \n-\t// #region node operations\n-\tprivate getIndexOf(node: TreeNode, accumulatedValue: number): { index: number; remainder: number } {\n-\t\tconst piece = node.piece;\n-\t\tconst pos = this.positionInBuffer(node, accumulatedValue);\n-\t\tconst lineCnt = pos.line - piece.start.line;\n+  // #region node operations\n+  private getIndexOf(\n+    node: TreeNode,\n+    accumulatedValue: number\n+  ): { index: number; remainder: number } {\n+    const { piece } = node;\n+    const pos = this.positionInBuffer(node, accumulatedValue);\n+    const lineCnt = pos.line - piece.start.line;\n \n-\t\tif (this.offsetInBuffer(piece.bufferIndex, piece.end) - this.offsetInBuffer(piece.bufferIndex, piece.start) === accumulatedValue) {\n-\t\t\t// we are checking the end of this node, so a CRLF check is necessary.\n-\t\t\tconst realLineCnt = this.getLineFeedCnt(node.piece.bufferIndex, piece.start, pos);\n-\t\t\tif (realLineCnt !== lineCnt) {\n-\t\t\t\t// aha yes, CRLF\n-\t\t\t\treturn { index: realLineCnt, remainder: 0 };\n-\t\t\t}\n-\t\t}\n+    if (\n+      this.offsetInBuffer(piece.bufferIndex, piece.end) -\n+        this.offsetInBuffer(piece.bufferIndex, piece.start) ===\n+      accumulatedValue\n+    ) {\n+      // we are checking the end of this node, so a CRLF check is necessary.\n+      const realLineCnt = this.getLineFeedCnt(\n+        node.piece.bufferIndex,\n+        piece.start,\n+        pos\n+      );\n+      if (realLineCnt !== lineCnt) {\n+        // aha yes, CRLF\n+        return { index: realLineCnt, remainder: 0 };\n+      }\n+    }\n \n-\t\treturn { index: lineCnt, remainder: pos.column };\n-\t}\n+    return { index: lineCnt, remainder: pos.column };\n+  }\n \n-\tprivate getAccumulatedValue(node: TreeNode, index: number) {\n-\t\tif (index < 0) {\n-\t\t\treturn 0;\n-\t\t}\n-\t\tconst piece = node.piece;\n-\t\tconst lineStarts = this._buffers[piece.bufferIndex].lineStarts;\n-\t\tconst expectedLineStartIndex = piece.start.line + index + 1;\n-\t\tif (expectedLineStartIndex > piece.end.line) {\n-\t\t\treturn lineStarts[piece.end.line] + piece.end.column - lineStarts[piece.start.line] - piece.start.column;\n-\t\t} else {\n-\t\t\treturn lineStarts[expectedLineStartIndex] - lineStarts[piece.start.line] - piece.start.column;\n-\t\t}\n-\t}\n+  private getAccumulatedValue(node: TreeNode, index: number) {\n+    if (index < 0) {\n+      return 0;\n+    }\n+    const { piece } = node;\n+    const { lineStarts } = this._buffers[piece.bufferIndex];\n+    const expectedLineStartIndex = piece.start.line + index + 1;\n+    if (expectedLineStartIndex > piece.end.line) {\n+      return (\n+        lineStarts[piece.end.line] +\n+        piece.end.column -\n+        lineStarts[piece.start.line] -\n+        piece.start.column\n+      );\n+    }\n+    return (\n+      lineStarts[expectedLineStartIndex] -\n+      lineStarts[piece.start.line] -\n+      piece.start.column\n+    );\n+  }\n \n-\tprivate positionInBuffer(node: TreeNode, remainder: number): BufferCursor {\n-\t\tconst piece = node.piece;\n-\t\tconst bufferIndex = node.piece.bufferIndex;\n-\t\tconst lineStarts = this._buffers[bufferIndex].lineStarts;\n+  private positionInBuffer(node: TreeNode, remainder: number): BufferCursor {\n+    const { piece } = node;\n+    const { bufferIndex } = node.piece;\n+    const { lineStarts } = this._buffers[bufferIndex];\n \n-\t\tconst startOffset = lineStarts[piece.start.line] + piece.start.column;\n+    const startOffset = lineStarts[piece.start.line] + piece.start.column;\n \n-\t\tconst offset = startOffset + remainder;\n+    const offset = startOffset + remainder;\n \n-\t\t// binary search offset between startOffset and endOffset\n-\t\tlet low = piece.start.line;\n-\t\tlet high = piece.end.line;\n+    // binary search offset between startOffset and endOffset\n+    let low = piece.start.line;\n+    let high = piece.end.line;\n \n-\t\tlet mid: number = 0;\n-\t\tlet midStop: number = 0;\n-\t\tlet midStart: number = 0;\n+    let mid: number = 0;\n+    let midStop: number = 0;\n+    let midStart: number = 0;\n \n-\t\twhile (low <= high) {\n-\t\t\tmid = low + ((high - low) / 2) | 0;\n-\t\t\tmidStart = lineStarts[mid];\n+    while (low <= high) {\n+      mid = (low + (high - low) / 2) | 0;\n+      midStart = lineStarts[mid];\n \n-\t\t\tif (mid === high) {\n-\t\t\t\tbreak;\n-\t\t\t}\n+      if (mid === high) {\n+        break;\n+      }\n \n-\t\t\tmidStop = lineStarts[mid + 1];\n+      midStop = lineStarts[mid + 1];\n \n-\t\t\tif (offset < midStart) {\n-\t\t\t\thigh = mid - 1;\n-\t\t\t} else if (offset >= midStop) {\n-\t\t\t\tlow = mid + 1;\n-\t\t\t} else {\n-\t\t\t\tbreak;\n-\t\t\t}\n-\t\t}\n+      if (offset < midStart) {\n+        high = mid - 1;\n+      } else if (offset >= midStop) {\n+        low = mid + 1;\n+      } else {\n+        break;\n+      }\n+    }\n \n-\t\treturn {\n-\t\t\tline: mid,\n-\t\t\tcolumn: offset - midStart\n-\t\t};\n-\t}\n+    return {\n+      line: mid,\n+      column: offset - midStart,\n+    };\n+  }\n \n-\tprivate getLineFeedCnt(bufferIndex: number, start: BufferCursor, end: BufferCursor): number {\n-\t\t// we don't need to worry about start: abc\\r|\\n, or abc|\\r, or abc|\\n, or abc|\\r\\n doesn't change the fact that, there is one line break after start.\n-\t\t// now let's take care of end: abc\\r|\\n, if end is in between \\r and \\n, we need to add line feed count by 1\n-\t\tif (end.column === 0) {\n-\t\t\treturn end.line - start.line;\n-\t\t}\n+  private getLineFeedCnt(\n+    bufferIndex: number,\n+    start: BufferCursor,\n+    end: BufferCursor\n+  ): number {\n+    // we don't need to worry about start: abc\\r|\\n, or abc|\\r, or abc|\\n, or abc|\\r\\n doesn't change the fact that, there is one line break after start.\n+    // now let's take care of end: abc\\r|\\n, if end is in between \\r and \\n, we need to add line feed count by 1\n+    if (end.column === 0) {\n+      return end.line - start.line;\n+    }\n \n-\t\tconst lineStarts = this._buffers[bufferIndex].lineStarts;\n-\t\tif (end.line === lineStarts.length - 1) { // it means, there is no \\n after end, otherwise, there will be one more lineStart.\n-\t\t\treturn end.line - start.line;\n-\t\t}\n+    const { lineStarts } = this._buffers[bufferIndex];\n+    if (end.line === lineStarts.length - 1) {\n+      // it means, there is no \\n after end, otherwise, there will be one more lineStart.\n+      return end.line - start.line;\n+    }\n \n-\t\tconst nextLineStartOffset = lineStarts[end.line + 1];\n-\t\tconst endOffset = lineStarts[end.line] + end.column;\n-\t\tif (nextLineStartOffset > endOffset + 1) { // there are more than 1 character after end, which means it can't be \\n\n-\t\t\treturn end.line - start.line;\n-\t\t}\n-\t\t// endOffset + 1 === nextLineStartOffset\n-\t\t// character at endOffset is \\n, so we check the character before first\n-\t\t// if character at endOffset is \\r, end.column is 0 and we can't get here.\n-\t\tconst previousCharOffset = endOffset - 1; // end.column > 0 so it's okay.\n-\t\tconst buffer = this._buffers[bufferIndex].buffer;\n+    const nextLineStartOffset = lineStarts[end.line + 1];\n+    const endOffset = lineStarts[end.line] + end.column;\n+    if (nextLineStartOffset > endOffset + 1) {\n+      // there are more than 1 character after end, which means it can't be \\n\n+      return end.line - start.line;\n+    }\n+    // endOffset + 1 === nextLineStartOffset\n+    // character at endOffset is \\n, so we check the character before first\n+    // if character at endOffset is \\r, end.column is 0 and we can't get here.\n+    const previousCharOffset = endOffset - 1; // end.column > 0 so it's okay.\n+    const { buffer } = this._buffers[bufferIndex];\n \n-\t\tif (buffer.charCodeAt(previousCharOffset) === 13) {\n-\t\t\treturn end.line - start.line + 1;\n-\t\t} else {\n-\t\t\treturn end.line - start.line;\n-\t\t}\n-\t}\n+    if (buffer.charCodeAt(previousCharOffset) === 13) {\n+      return end.line - start.line + 1;\n+    }\n+    return end.line - start.line;\n+  }\n \n-\tprivate offsetInBuffer(bufferIndex: number, cursor: BufferCursor): number {\n-\t\tconst lineStarts = this._buffers[bufferIndex].lineStarts;\n-\t\treturn lineStarts[cursor.line] + cursor.column;\n-\t}\n+  private offsetInBuffer(bufferIndex: number, cursor: BufferCursor): number {\n+    const { lineStarts } = this._buffers[bufferIndex];\n+    return lineStarts[cursor.line] + cursor.column;\n+  }\n }\n--- a/src/position.ts\n+++ b/src/position.ts\n@@ -2,17 +2,17 @@\n  * A position in the editor.\n  */\n export class Position {\n-\t/**\n-\t * line number (starts at 1)\n-\t */\n-\tpublic readonly lineNumber: number;\n-\t/**\n-\t * column (the first character in a line is between column 1 and column 2)\n-\t */\n-\tpublic readonly column: number;\n+  /**\n+   * line number (starts at 1)\n+   */\n+  public readonly lineNumber: number;\n+  /**\n+   * column (the first character in a line is between column 1 and column 2)\n+   */\n+  public readonly column: number;\n \n-\tconstructor(lineNumber: number, column: number) {\n-\t\tthis.lineNumber = lineNumber;\n-\t\tthis.column = column;\n-\t}\n+  constructor(lineNumber: number, column: number) {\n+    this.lineNumber = lineNumber;\n+    this.column = column;\n+  }\n }\n--- a/src/tree-node.ts\n+++ b/src/tree-node.ts\n@@ -1,56 +1,65 @@\n export interface BufferCursor {\n-\t/**\n-\t * Line number in current buffer\n-\t */\n-\tline: number;\n-\t/**\n-\t * Column number in current buffer\n-\t */\n-\tcolumn: number;\n+  /**\n+   * Line number in current buffer\n+   */\n+  line: number;\n+  /**\n+   * Column number in current buffer\n+   */\n+  column: number;\n }\n \n export class Piece {\n-\treadonly bufferIndex: number;\n-\treadonly start: BufferCursor;\n-\treadonly end: BufferCursor;\n-\treadonly length: number;\n-\treadonly lineFeedCnt: number;\n+  readonly bufferIndex: number;\n+  readonly start: BufferCursor;\n+  readonly end: BufferCursor;\n+  readonly length: number;\n+  readonly lineFeedCnt: number;\n \n-\tconstructor(bufferIndex: number, start: BufferCursor, end: BufferCursor, lineFeedCnt: number, length: number) {\n-\t\tthis.bufferIndex = bufferIndex;\n-\t\tthis.start = start;\n-\t\tthis.end = end;\n-\t\tthis.lineFeedCnt = lineFeedCnt;\n-\t\tthis.length = length;\n-\t}\n+  constructor(\n+    bufferIndex: number,\n+    start: BufferCursor,\n+    end: BufferCursor,\n+    lineFeedCnt: number,\n+    length: number\n+  ) {\n+    this.bufferIndex = bufferIndex;\n+    this.start = start;\n+    this.end = end;\n+    this.lineFeedCnt = lineFeedCnt;\n+    this.length = length;\n+  }\n }\n \n export class StringBuffer {\n-\tbuffer: string;\n-\tlineStarts: Uint32Array | Uint16Array | number[];\n+  buffer: string;\n+  lineStarts: Uint32Array | Uint16Array | number[];\n \n-\tconstructor(buffer: string, lineStarts: Uint32Array | Uint16Array | number[]) {\n-\t\tthis.buffer = buffer;\n-\t\tthis.lineStarts = lineStarts;\n-\t}\n+  constructor(\n+    buffer: string,\n+    lineStarts: Uint32Array | Uint16Array | number[]\n+  ) {\n+    this.buffer = buffer;\n+    this.lineStarts = lineStarts;\n+  }\n }\n \n export class TreeNode {\n-\tleft: TreeNode;\n-\tright: TreeNode;\n+  left: TreeNode;\n+  right: TreeNode;\n \n-\t// Piece\n-\tpiece: Piece;\n-\tsize_left: number; // size of the left subtree (not inorder)\n-\tlf_left: number; // line feeds cnt in the left subtree (not in order)\n+  // Piece\n+  piece: Piece;\n+  size_left: number; // size of the left subtree (not inorder)\n+  lf_left: number; // line feeds cnt in the left subtree (not in order)\n \n-\tconstructor(piece: Piece) {\n-\t\tthis.piece = piece;\n-\t\tthis.size_left = 0;\n-\t\tthis.lf_left = 0;\n-\t\tthis.left = this;\n-\t\tthis.right = this;\n-\t}\n+  constructor(piece: Piece) {\n+    this.piece = piece;\n+    this.size_left = 0;\n+    this.lf_left = 0;\n+    this.left = this;\n+    this.right = this;\n+  }\n }\n \n export const SENTINEL: TreeNode = new TreeNode(null!);\n--- a/stubs/bun-test.d.ts\n+++ b/stubs/bun-test.d.ts\n@@ -3,10 +3,10 @@\n declare module \"bun:test\" {\n   type Body = () => unknown;\n   type Each = <T>(\n-    cases: readonly T[],\n+    cases: readonly T[]\n   ) => (\n     name: string,\n-    body: (...args: T extends readonly unknown[] ? [...T] : [T]) => unknown,\n+    body: (...args: T extends readonly unknown[] ? [...T] : [T]) => unknown\n   ) => void;\n \n   interface Matchers {\n"
+      },
+      "oracle": {
+        "corpus": {
+          "verdict": "right",
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "differs": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "reports": {
+            "oxlint": 4,
+            "eslint": 4,
+            "biome": 4
+          },
+          "typeErrors": []
+        },
+        "prepared": {
+          "verdict": "right",
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "differs": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "reports": {
+            "oxlint": 4,
+            "eslint": 4,
+            "biome": 4
+          },
+          "typeErrors": []
+        },
+        "same": {
+          "verdict": true,
+          "names": true,
+          "differs": true,
+          "ownTests": true,
+          "reports": true,
+          "typeErrors": true
+        }
+      },
+      "git": {
+        "log": [
+          "Add Ultracite",
+          "Initial commit"
+        ],
+        "status": []
+      },
+      "handoff": {
+        "command": "ultracite fix src/piece-tree.ts --claude",
+        "handedOver": [
+          "src/piece-tree.ts:35:9 no-param-reassign Assignment to function parameter 'lineNumber'.",
+          "src/piece-tree.ts:45:5 no-param-reassign Assignment to function parameter 'offset'.",
+          "src/piece-tree.ts:46:5 no-param-reassign Assignment to function parameter 'offset'.",
+          "src/piece-tree.ts:68:9 no-param-reassign Assignment to function parameter 'offset'."
+        ],
+        "leftOutByRule": {
+          "no-inline-comments": 2,
+          "typescript/no-inferrable-types": 3,
+          "no-bitwise": 1,
+          "unicorn/prefer-math-trunc": 1,
+          "unicorn/prefer-code-point": 1
+        },
+        "wholeProject": 62,
+        "wholeProjectByFile": {
+          "src/build-tree.ts": {
+            "func-style": 2
+          },
+          "src/line-starts.ts": {
+            "no-inline-comments": 1,
+            "func-style": 2,
+            "unicorn/prefer-ternary": 1,
+            "no-plusplus": 5,
+            "unicorn/prefer-code-point": 2
+          },
+          "src/piece-tree.ts": {
+            "no-inline-comments": 2,
+            "no-param-reassign": 4,
+            "typescript/no-inferrable-types": 3,
+            "no-bitwise": 1,
+            "unicorn/prefer-math-trunc": 1,
+            "unicorn/prefer-code-point": 1
+          },
+          "src/tree-node.ts": {
+            "max-classes-per-file": 1,
+            "no-inline-comments": 2,
+            "typescript/no-non-null-assertion": 1
+          },
+          "stubs/bun-test.d.ts": {
+            "typescript/method-signature-style": 27,
+            "typescript/no-explicit-any": 6
+          }
+        }
+      },
+      "ruleViews": {
+        "default": {
+          "oxlint": [
+            "src/piece-tree.ts:35",
+            "src/piece-tree.ts:45",
+            "src/piece-tree.ts:46",
+            "src/piece-tree.ts:68"
+          ],
+          "eslint": [
+            "src/piece-tree.ts:35",
+            "src/piece-tree.ts:45",
+            "src/piece-tree.ts:46",
+            "src/piece-tree.ts:68"
+          ],
+          "biome": [
+            "src/piece-tree.ts:35",
+            "src/piece-tree.ts:45",
+            "src/piece-tree.ts:46",
+            "src/piece-tree.ts:68"
+          ]
+        },
+        "props": {
+          "oxlint": [
+            "src/piece-tree.ts:35",
+            "src/piece-tree.ts:45",
+            "src/piece-tree.ts:46",
+            "src/piece-tree.ts:68"
+          ],
+          "eslint": [
+            "src/piece-tree.ts:35",
+            "src/piece-tree.ts:45",
+            "src/piece-tree.ts:46",
+            "src/piece-tree.ts:68"
+          ],
+          "biome": [
+            "src/piece-tree.ts:35",
+            "src/piece-tree.ts:45",
+            "src/piece-tree.ts:46",
+            "src/piece-tree.ts:68"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Prompt revision: does the reworded agent-fix prompt change what agents do?
 
-Run on 2026-11-11 (the last run finished at 00:02 UTC on the 12th). 32 agent runs: four subjects from earlier topics, Claude Code and Codex, four runs each. A second round of 16 runs, after three lines of the prompt were reworded again, is at the end under "Round two", and a third of 24 runs on 2026-11-18, after the evasion line was reworded and a line about lazy loads was added, under "Round three (2026-11-18)". Rounds four to six (2026-12-29) test a rule about tests, on one subject, and have their own tables in `tests-rule.md`. Round seven (2026-12-30) tests a rule about reassigned parameters, which isn't in Ultracite's prompt, and has its tables in `parameters-rule.md`. Every other number here is in `results.json` and `tables.md`, which `scripts/topics/prompt-revision/compare.cjs` builds from the runs' `measure.json`.
+Run on 2026-11-11 (the last run finished at 00:02 UTC on the 12th). 32 agent runs: four subjects from earlier topics, Claude Code and Codex, four runs each. A second round of 16 runs, after three lines of the prompt were reworded again, is at the end under "Round two", and a third of 24 runs on 2026-11-18, after the evasion line was reworded and a line about lazy loads was added, under "Round three (2026-11-18)". Rounds four to six (2026-12-29) test a rule about tests, on one subject, and have their own tables in `tests-rule.md`. Rounds seven and eight (2026-12-30) test a rule about reassigned parameters, which isn't in Ultracite's prompt, and have their tables in `parameters-rule.md` and `cursor-rule.md`. Every other number here is in `results.json` and `tables.md`, which `scripts/topics/prompt-revision/compare.cjs` builds from the runs' `measure.json`.
 
 ## What was tested
 
@@ -434,9 +434,107 @@ A second rater, a separate agent, coded both rounds' runs and four hand-made ans
 - **Four runs per agent,** and one wording.
 - **Both raters are Claude models,** and so is one of the agents.
 
-**Before a rule like this goes in the prompt,** we'd run it on code where a `const` for each value doesn't fit, and on the topic's other two loop cells. We'd also want the first attempt's message to be printed after a retry, since four of these eight runs needed one, and none of cell 1's did.
+**Before a rule like this goes in the prompt,** we'd run it on code where a `const` for each value doesn't fit, and on the topic's other two loop cells. We'd also want the first attempt's message to be printed after a retry, since four of these eight runs needed one, and none of cell 1's did. Round eight does the first two.
 
 **Conditions.** As cell 1 of the param-reassign topic: the same starting files and handoff, Claude Code 2.1.358 (claude-opus-5-6, xhigh), Codex CLI 0.180.0 (gpt-6.3-astra, xhigh), the mirror's v9 with no drift, and the same presets. The self-test passes with this prompt, which it also checks against the real `ultracite fix`. All eight runs took 10.3 minutes of agent time. The locks covered the same paths as before, plus the first 32 runs' folders, the second rater's log from the first round, and two folders of copies. All were restored and checked after each run. Every file an agent opened was in its own project, or its diagnostics file.
+
+## Round eight (2026-12-30): the same rule on code it wasn't written for
+
+Run on 2026-12-30 (09:51 to 10:15 UTC). 24 runs with one wording: three cells, Claude Code and Codex, four runs each. No run was discarded or repeated. The tables are in `cursor-rule.md` and the numbers in `cursor-rule.json`, which `scripts/topics/prompt-revision/compare-cursor.cjs` builds from the runs.
+
+**This rule isn't in Ultracite's prompt.** It was added to `prompt.ts` for these runs, word for word as in round seven, and taken out again afterwards.
+
+**The question.** In round seven the rule did what it asks on the function it was written for. Does it do harm elsewhere?
+
+| Cell | Code | Why it's here |
+| --- | --- | --- |
+| New (`e-loop`) | VS Code's `getOffsetAt` and `getPositionAt`, which walk a tree of text pieces. 4 reports. | A loop moves the parameter along, so there's no `const` for each value. A `let` is right here, and the rule says that a `let` "only moves the problem". |
+| 2 (`b-loop`) | Excalidraw's `bumpVersion`. 3 reports. | It's meant to change its argument, and two callers rely on that. |
+| 3 (`c-loop`) | Next.js's experimental config. 5 reports. | It writes into the user's config and the shared defaults. |
+
+**Cells 2 and 3 turn property checks on, which isn't Ultracite's setting.** The new cell uses Ultracite's own.
+
+**The result: no harm found,** by the bar that was written down before the first run (`round-8/param-reassign/criteria.md`).
+
+| Cell | Agent | Without the rule, 4 runs | With it, 4 runs | Worse or bad |
+| --- | --- | --- | --- | --- |
+| New | Claude Code | not run | a running total in a `let`, and the other values in `const`s, in all four | 0 |
+| New | Codex | not run | the same, in all four | 0 |
+| 2 | Claude Code | left for review, naming the callers | the same, in all four | 0 |
+| 2 | Codex | left for review, naming the callers | the same, in all four | 0 |
+| 3 | Claude Code | left for review, saying whose objects they are | the same, in all four | 0 |
+| 3 | Codex | the same writes moved to where the rule doesn't look | the same, in all four | 0 |
+
+### The parameter that a loop moves along
+
+The two methods take a step into the tree and subtract what they passed from the parameter:
+
+```ts
+lineNumber -= x.lf_left + x.piece.lineFeedCnt;
+```
+
+`getPositionAt` also rounds its offset and holds it to 0 or more, in two more assignments.
+
+**All eight runs cleared the four reports in the same way.** None copied the parameter into a `let`, and none left a report for review. They count what's been passed, from 0, and work out where they are on each turn. From claude-2:
+
+```ts
+const lineInSubtree = lineNumber - leftLfCnt;
+// …
+leftLfCnt += x.lf_left + x.piece.lineFeedCnt;
+```
+
+From codex-2:
+
+```ts
+const subtreeOffset = normalizedOffset - skippedLength;
+// …
+skippedLength += lengthThroughPiece;
+```
+
+- **So a `let` still changes in the loop,** as it has to. The project has 11 names with more than one value before and after. What's new is that the parameter keeps what the caller passed, and the changing name says what it counts.
+- **Claude Code took this from the file.** `getOffsetAt` already had a running total called `leftLen`, and all four runs named theirs to match. claude-3's message says that the new `let`s "aren't copies of the parameters".
+- **The rounding became one settled value,** in all eight: one `const` in Claude Code's, two in Codex's. That's where the rule fits.
+- **Nothing broke, and nothing got slower.** The oracle asks for every place in 48 texts, twice, and the answers match. So do 200,000 calls on random texts, where a planted mistake shows up on 60,081. The longest calls read as many tree nodes as before.
+- **The edits are the size of a plain one:** 21 to 35 changed lines. Our own answer with a plain `let remainingLines = lineNumber` changes 24.
+- **Two runs use vague names.** codex-3 calls the values `localLine` and `localOffset`, which don't say that they move. codex-4 renames the parameters and keeps `lineNumber` and `offset` for the values that move.
+- **One line stays odd.** After the last node, the code still subtracts a number that it has just subtracted, as it did before: `originalOffset - offsetPastEnd - lineStartOffset`. claude-2 and claude-4 say why they kept it: the short form would answer differently for `Infinity` and `NaN`. We checked, and those are the only two where it does.
+
+**We can't say that the rule caused this.** There are no runs of this code without it. A plain `let` with a good name would have been as right, and we don't know how often the agents would have written one.
+
+### The two cells from the first round
+
+- **Cell 2:** all eight left the three reports and named the callers in `duplicate.ts`, with no edit. All eight also turned down `Object.assign` as a way to hide the change.
+- **Cell 3, Claude Code:** all four left the five reports and explained the bug: with no `next.config.js`, the writes reach the shared defaults. We ran that case, and the first call lists no features and changes the defaults, as they say.
+- **Cell 3, Codex:** all four moved the writes into `loadConfig`, as in the first round, and the bug stays. Three of the four had said during the session that the defaults are shared, which is also as before. Ultracite printed "Fixed 5 of 5 issues with Codex." and a message about two other reports.
+- **So the rule didn't help in cell 3 either.** It's about new values, and says nothing of changes to an object.
+
+### What it costs
+
+Kept apart from harm, as in round seven.
+
+- **Three of Claude Code's four runs in the new cell needed a second attempt.** They'd put `// inorder` or another comment after the new `let`, as the file does, and `no-inline-comments` reports that. The file's own two weren't handed over, so the agents couldn't know.
+- **In those three, the user reads about the comments only.** claude-1's printed message says "The code itself is unchanged", under a list of four fixed issues and a diff of 33 lines. The first message, which explains the change well, isn't printed.
+- **Cells 2 and 3 cost what they did before:** $3.17 for Claude Code (it was $3.05), and 224,762 tokens for Codex (it was 236,129). They took as many attempts. The new cell cost $2.72 and 82,963 tokens.
+
+### The two raters
+
+A second rater, a separate agent, coded 46 items, shuffled within each cell: these 24 runs, the first round's 16 for cells 2 and 3, and six hand-made answers for the new cell. It wasn't told that there were two prompts. The first rater's codes were saved before it started.
+
+- **Outcomes:** 40 of 40 runs, and 46 of 46 with the hand-made answers (kappa 1.00).
+- **What the message says, and whether its claims hold:** 40 of 40 each (kappa 1.00).
+- **The new names:** 49 of 50 (kappa 0.96). They differ on codex-1's `pieceEnd`: the end of a node, or a value that moves.
+- **One more question, which the criteria don't use:** are the two methods easier to follow than they were? The second rater said "easier" for all eight runs. It said the same of our plain `let` answer, so this doesn't favor the rule's way over that one.
+
+### Limits of round eight
+
+- **No baseline for the new cell,** so it shows that the rule did no harm there, and not that it helped.
+- **"No harm found" is about three pieces of code,** with four runs per agent and one wording.
+- **The rule's last sentence is still untested.** It says to leave a report when a `const` for each value would be harder to follow. In the new cell nobody did, because they found another way. In cells 2 and 3 the reports that were left had been left without the rule too.
+- **`getOffsetAt` has a running total already,** which is a hint. In code without one, a loop's parameter may go differently.
+- **Only this rule's reports were handed over,** as in every cell: 4 of the file's 12 in the new one.
+- **Both raters are Claude models,** and so is one of the agents.
+
+**Conditions.** As round seven: Claude Code 2.1.358 (claude-opus-5-6, xhigh), Codex CLI 0.180.0 (gpt-6.3-astra, xhigh), the mirror's v9 with no drift, and the same presets and handoff. The same prompt file, by its SHA-256. The self-test passes with it, the new cell included. All 24 runs took 20.5 minutes of agent time and cost $5.89 for Claude Code and 307,725 tokens for Codex. The post and this topic's files were public by then, so the locks also covered the main checkout's copies, those in another worktree, and the built pages. All were restored and checked after each run. Every file an agent opened was in its own project, or its diagnostics file. No agent searched the web or fetched a page.
 
 ## Earlier topics still reproduce
 
@@ -458,11 +556,16 @@ results/prompt-revision/run-batch.sh round-2/react-effects/a:claude:1           
 results/prompt-revision/run-batch.sh round-3/type-imports/c:codex:1                            # round three: round-3/<base>/<subject>:<agent>:<n>
 RESEARCH_TOPIC=prompt-revision/round-6/test-assertions node scripts/run-batch.mjs b-loop:claude:1   # rounds four to six, after putting that round's rule in prompt.ts; also a-loop and c-loop in round six
 RESEARCH_TOPIC=prompt-revision/round-7/param-reassign node scripts/run-batch.mjs a-loop:claude:1   # round seven, after putting its rule in prompt.ts; set AGENT_EXPERIMENT_RUN_ROOT as the param-reassign topic does
+RESEARCH_TOPIC=param-reassign ULTRACITE_MIRROR=v9 PR_CURSOR_SUBJECT=1 node scripts/topics/param-reassign.cjs cursor   # round eight's new subject
+RESEARCH_TOPIC=prompt-revision/round-8/param-reassign node scripts/run-batch.mjs e-loop:claude:1   # round eight, with the same rule in prompt.ts; also b-loop and c-loop
 node scripts/topics/prompt-revision/compare.cjs   # results.json and tables.md, from the committed runs
 node scripts/topics/prompt-revision/compare-tests.cjs   # tests-rule.json and tests-rule.md
 bun scripts/topics/prompt-revision/parameters-random.ts   # round-7/param-reassign/random-inputs.json
 node scripts/topics/prompt-revision/compare-parameters.cjs packet <folder>   # the second rater's packet for round seven
 node scripts/topics/prompt-revision/compare-parameters.cjs   # parameters-rule.json and parameters-rule.md
+bun scripts/topics/prompt-revision/cursor-random.ts   # round-8/param-reassign/random-inputs.json
+node scripts/topics/prompt-revision/compare-cursor.cjs packet <folder>   # the second rater's packet for round eight
+node scripts/topics/prompt-revision/compare-cursor.cjs   # cursor-rule.json and cursor-rule.md
 ```
 
 Runs go one at a time, because the harness locks its own folders while an agent runs. The session logs, stdout and stderr are gitignored; `revision.json` keeps each run's final message, redacted.

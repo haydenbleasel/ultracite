@@ -1,0 +1,75 @@
+--- a/src/piece-tree.ts
++++ b/src/piece-tree.ts
+@@ -17,22 +17,24 @@
+ 
+   public getOffsetAt(lineNumber: number, column: number): number {
+     let leftLen = 0; // inorder
++    let skippedLineFeeds = 0;
+ 
+     let x = this.root;
+ 
+     while (x !== SENTINEL) {
+-      if (x.left !== SENTINEL && x.lf_left + 1 >= lineNumber) {
++      const localLine = lineNumber - skippedLineFeeds;
++      if (x.left !== SENTINEL && x.lf_left + 1 >= localLine) {
+         x = x.left;
+-      } else if (x.lf_left + x.piece.lineFeedCnt + 1 >= lineNumber) {
++      } else if (x.lf_left + x.piece.lineFeedCnt + 1 >= localLine) {
+         leftLen += x.size_left;
+-        // lineNumber >= 2
++        // localLine >= 2
+         const accumualtedValInCurrentIndex = this.getAccumulatedValue(
+           x,
+-          lineNumber - x.lf_left - 2
++          localLine - x.lf_left - 2
+         );
+         return (leftLen += accumualtedValInCurrentIndex + column - 1);
+       } else {
+-        lineNumber -= x.lf_left + x.piece.lineFeedCnt;
++        skippedLineFeeds += x.lf_left + x.piece.lineFeedCnt;
+         leftLen += x.size_left + x.piece.length;
+         x = x.right;
+       }
+@@ -42,18 +44,19 @@
+   }
+ 
+   public getPositionAt(offset: number): Position {
+-    offset = Math.floor(offset);
+-    offset = Math.max(0, offset);
++    const flooredOffset = Math.floor(offset);
++    const originalOffset = Math.max(0, flooredOffset);
+ 
+     let x = this.root;
+     let lfCnt = 0;
+-    const originalOffset = offset;
++    let skippedLength = 0;
+ 
+     while (x !== SENTINEL) {
+-      if (x.size_left !== 0 && x.size_left >= offset) {
++      const localOffset = originalOffset - skippedLength;
++      if (x.size_left !== 0 && x.size_left >= localOffset) {
+         x = x.left;
+-      } else if (x.size_left + x.piece.length >= offset) {
+-        const out = this.getIndexOf(x, offset - x.size_left);
++      } else if (x.size_left + x.piece.length >= localOffset) {
++        const out = this.getIndexOf(x, localOffset - x.size_left);
+ 
+         lfCnt += x.lf_left + out.index;
+ 
+@@ -65,13 +68,14 @@
+ 
+         return new Position(lfCnt + 1, out.remainder + 1);
+       } else {
+-        offset -= x.size_left + x.piece.length;
++        skippedLength += x.size_left + x.piece.length;
+         lfCnt += x.lf_left + x.piece.lineFeedCnt;
+ 
+         if (x.right === SENTINEL) {
+           // last node
+           const lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);
+-          const column = originalOffset - offset - lineStartOffset;
++          const remainingOffset = originalOffset - skippedLength;
++          const column = originalOffset - remainingOffset - lineStartOffset;
+           return new Position(lfCnt + 1, column + 1);
+         }
+         x = x.right;

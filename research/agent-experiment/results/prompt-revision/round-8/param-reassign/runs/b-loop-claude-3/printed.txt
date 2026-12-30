@@ -1,0 +1,26 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing src/elementVersion.ts (3 issues) with Claude Code…
+  ✗ src/elementVersion.ts:55:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:56:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:57:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  Claude Code left 3 issues for you to decide:
+  I made no changes: all three issues are left for review, because the fix needs changes outside `src/elementVersion.ts`.
+  
+  **Why it can't be fixed here:** `bumpVersion` is meant to change the element it's given, and two calls in `src/duplicate.ts` ignore its return value and rely on that:
+  - **`src/duplicate.ts:55`**: `duplicateElement` calls `bumpVersion(copy)` and then keeps using `copy`. If `bumpVersion` returned a new object, the duplicate would keep its old `version` and `versionNonce`.
+  - **`src/duplicate.ts:121`**: `reconcileDuplicatedElements` merges the host's changes into `duplicate`, then calls `bumpVersion(duplicate)`. The bump would be lost here too, and the function returns those same objects in `elements` and `duplicatedElements`.
+  
+  The current tests only check the value `bumpVersion` returns, so they wouldn't necessarily catch either problem. Using `Object.assign(element, …)` or a second name for `element` would quiet the rule, but the parameter would still be changed.
+  
+  **Proper fix:**
+  1. Have `bumpVersion` return `{ ...element, version, versionNonce, updated }`.
+  2. In `duplicateElement`, use the returned object for the rest of the function.
+  3. In `reconcileDuplicatedElements`, build the merged duplicate as a new object and use it in both returned arrays. First check that no caller relies on the duplicates staying the same objects.
+  4. `src/restore.ts:38` already uses the return value, so it needs no edit. It would stop changing the caller's `targetElements`, so check that nothing depends on that.
+  
+  If changing elements in place is intentional, the alternative is to allow property assignment for this rule in the lint configuration.
+│
+└  Fixed 0 of 3 issues with Claude Code. 3 left for you to decide.
+

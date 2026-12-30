@@ -1,0 +1,17 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 4 issues in 1 file left for Claude Code.
+[?25hFixing src/piece-tree.ts (4 issues) with Claude Code…
+  ✓ src/piece-tree.ts:35:9  no-param-reassign — Assignment to function parameter 'lineNumber'.
+  ✓ src/piece-tree.ts:45:5  no-param-reassign — Assignment to function parameter 'offset'.
+  ✓ src/piece-tree.ts:46:5  no-param-reassign — Assignment to function parameter 'offset'.
+  ✓ src/piece-tree.ts:68:9  no-param-reassign — Assignment to function parameter 'offset'.
+  Claude Code said:
+  I fixed all four `no-param-reassign` issues in `src/piece-tree.ts`, and `getOffsetAt` and `getPositionAt` should return the same results as before. I haven't run the linter or any tests.
+  … d, next to the existing `leftLen`. Each pass of the loop works out `const lineInSubtree = lineNumber - leftLfCnt`. I also updated the `>= 2` comment to use the new name.
+  - **Issues 2 and 3 (`getPositionAt`):** The rounding and clamping now happen in one line, `const originalOffset = Math.max(0, Math.floor(offset))`. This replaces the later `originalOffset` copy.
+  - **Issue 4 (`getPositionAt`):** `leftLen` now tracks the text already skipped, and each pass works out `const offsetInSubtree = originalOffset - leftLen`. The last-node case uses its own `const offsetPastNode`, so the column calculation is the same as before.
+  `leftLfCnt` and the new `leftLen` are `let`s, but they aren't copies of the parameters. They start at 0 and count what has been skipped, as `leftLen` and `lfCnt` already did.
+│
+└  Fixed 4 of 4 issues with Claude Code.
+

@@ -1,0 +1,22 @@
+--- a/src/piece-tree.ts
++++ b/src/piece-tree.ts
+@@ -17,7 +17,8 @@
+ 
+   public getOffsetAt(lineNumber: number, column: number): number {
+     let leftLen = 0; // inorder
+-    let leftLfCnt = 0; // inorder
++    // inorder
++    let leftLfCnt = 0;
+ 
+     let x = this.root;
+ 
+@@ -49,7 +50,8 @@
+ 
+     let x = this.root;
+     let lfCnt = 0;
+-    let leftLen = 0; // inorder
++    // inorder
++    let leftLen = 0;
+ 
+     while (x !== SENTINEL) {
+       const offsetInSubtree = originalOffset - leftLen;

@@ -1,0 +1,22 @@
+--- a/src/piece-tree.ts
++++ b/src/piece-tree.ts
+@@ -17,7 +17,8 @@
+ 
+   public getOffsetAt(lineNumber: number, column: number): number {
+     let leftLen = 0; // inorder
+-    let leftLfCnt = 0; // line feeds in the text counted by leftLen
++    // line feeds in the text counted by leftLen
++    let leftLfCnt = 0;
+ 
+     let x = this.root;
+ 
+@@ -48,7 +49,8 @@
+     const targetOffset = Math.max(0, Math.floor(offset));
+ 
+     let x = this.root;
+-    let leftLen = 0; // length of the text before x's subtree
++    // length of the text before x's subtree
++    let leftLen = 0;
+     let lfCnt = 0;
+ 
+     while (x !== SENTINEL) {

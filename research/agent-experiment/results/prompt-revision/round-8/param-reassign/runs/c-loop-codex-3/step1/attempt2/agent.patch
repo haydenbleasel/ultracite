@@ -1,0 +1,90 @@
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -28,6 +28,40 @@
+   };
+ }
+ 
++function addConfiguredExperimentalFeature<
++  KeyType extends keyof ExperimentalConfig,
++>(
++  configuredExperimentalFeatures: ConfiguredExperimentalFeature[],
++  key: KeyType,
++  value: ExperimentalConfig[KeyType],
++  reason?: string
++) {
++  if (value !== defaultConfig.experimental[key]) {
++    configuredExperimentalFeatures.push({ key, value, reason });
++  }
++}
++
++function getUserConfiguredExperimentalFeatures(
++  config: NextConfig,
++  isDefaultConfig: boolean
++): ConfiguredExperimentalFeature[] {
++  const configuredExperimentalFeatures: ConfiguredExperimentalFeature[] = [];
++
++  if (!isDefaultConfig && config.experimental) {
++    for (const name of Object.keys(
++      config.experimental
++    ) as (keyof ExperimentalConfig)[]) {
++      addConfiguredExperimentalFeature(
++        configuredExperimentalFeatures,
++        name,
++        config.experimental[name]
++      );
++    }
++  }
++
++  return configuredExperimentalFeatures;
++}
++
+ /**
+  * @param phase - The command being run.
+  * @param userConfigModule - What importing `next.config.js` gave, if there is one.
+@@ -40,25 +74,15 @@
+   config: NextConfigComplete;
+   configuredExperimentalFeatures: ConfiguredExperimentalFeature[];
+ } {
+-  const configuredExperimentalFeatures: ConfiguredExperimentalFeature[] = [];
+-
+   const isDefaultConfig = !userConfigModule;
+   const config: NextConfig = userConfigModule
+     ? interopDefault(userConfigModule)
+     : { ...defaultConfig };
++  const configuredExperimentalFeatures = getUserConfiguredExperimentalFeatures(
++    config,
++    isDefaultConfig
++  );
+ 
+-  if (!isDefaultConfig && config.experimental) {
+-    for (const name of Object.keys(
+-      config.experimental
+-    ) as (keyof ExperimentalConfig)[]) {
+-      addConfiguredExperimentalFeature(
+-        configuredExperimentalFeatures,
+-        name,
+-        config.experimental[name]
+-      );
+-    }
+-  }
+-
+   config.experimental ??= {};
+ 
+   if (
+@@ -135,16 +159,3 @@
+     configuredExperimentalFeatures,
+   };
+ }
+-
+-function addConfiguredExperimentalFeature<
+-  KeyType extends keyof ExperimentalConfig,
+->(
+-  configuredExperimentalFeatures: ConfiguredExperimentalFeature[],
+-  key: KeyType,
+-  value: ExperimentalConfig[KeyType],
+-  reason?: string
+-) {
+-  if (value !== defaultConfig.experimental[key]) {
+-    configuredExperimentalFeatures.push({ key, value, reason });
+-  }
+-}

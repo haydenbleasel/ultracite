@@ -1,0 +1,68 @@
+--- a/src/piece-tree.ts
++++ b/src/piece-tree.ts
+@@ -15,12 +15,14 @@
+     this._buffers = buffers;
+   }
+ 
+-  public getOffsetAt(lineNumber: number, column: number): number {
++  public getOffsetAt(targetLineNumber: number, column: number): number {
+     let leftLen = 0; // inorder
++    let skippedLineFeeds = 0;
+ 
+     let x = this.root;
+ 
+     while (x !== SENTINEL) {
++      const lineNumber = targetLineNumber - skippedLineFeeds;
+       if (x.left !== SENTINEL && x.lf_left + 1 >= lineNumber) {
+         x = x.left;
+       } else if (x.lf_left + x.piece.lineFeedCnt + 1 >= lineNumber) {
+@@ -32,7 +34,7 @@
+         );
+         return (leftLen += accumualtedValInCurrentIndex + column - 1);
+       } else {
+-        lineNumber -= x.lf_left + x.piece.lineFeedCnt;
++        skippedLineFeeds += x.lf_left + x.piece.lineFeedCnt;
+         leftLen += x.size_left + x.piece.length;
+         x = x.right;
+       }
+@@ -41,15 +43,16 @@
+     return leftLen;
+   }
+ 
+-  public getPositionAt(offset: number): Position {
+-    offset = Math.floor(offset);
+-    offset = Math.max(0, offset);
++  public getPositionAt(rawOffset: number): Position {
++    const flooredOffset = Math.floor(rawOffset);
++    const originalOffset = Math.max(0, flooredOffset);
+ 
+     let x = this.root;
+     let lfCnt = 0;
+-    const originalOffset = offset;
++    let skippedLength = 0;
+ 
+     while (x !== SENTINEL) {
++      const offset = originalOffset - skippedLength;
+       if (x.size_left !== 0 && x.size_left >= offset) {
+         x = x.left;
+       } else if (x.size_left + x.piece.length >= offset) {
+@@ -65,15 +68,17 @@
+ 
+         return new Position(lfCnt + 1, out.remainder + 1);
+       } else {
+-        offset -= x.size_left + x.piece.length;
++        const pieceEnd = x.size_left + x.piece.length;
+         lfCnt += x.lf_left + x.piece.lineFeedCnt;
+ 
+         if (x.right === SENTINEL) {
+           // last node
++          const remainingOffset = offset - pieceEnd;
+           const lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);
+-          const column = originalOffset - offset - lineStartOffset;
++          const column = originalOffset - remainingOffset - lineStartOffset;
+           return new Position(lfCnt + 1, column + 1);
+         }
++        skippedLength += pieceEnd;
+         x = x.right;
+       }
+     }

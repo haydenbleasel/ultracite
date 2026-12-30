@@ -1,0 +1,83 @@
+--- a/src/piece-tree.ts
++++ b/src/piece-tree.ts
+@@ -17,22 +17,24 @@
+ 
+   public getOffsetAt(lineNumber: number, column: number): number {
+     let leftLen = 0; // inorder
++    let skippedLineFeeds = 0;
+ 
+     let x = this.root;
+ 
+     while (x !== SENTINEL) {
+-      if (x.left !== SENTINEL && x.lf_left + 1 >= lineNumber) {
++      const subtreeLine = lineNumber - skippedLineFeeds;
++      if (x.left !== SENTINEL && x.lf_left + 1 >= subtreeLine) {
+         x = x.left;
+-      } else if (x.lf_left + x.piece.lineFeedCnt + 1 >= lineNumber) {
++      } else if (x.lf_left + x.piece.lineFeedCnt + 1 >= subtreeLine) {
+         leftLen += x.size_left;
+-        // lineNumber >= 2
++        // subtreeLine >= 2
+         const accumualtedValInCurrentIndex = this.getAccumulatedValue(
+           x,
+-          lineNumber - x.lf_left - 2
++          subtreeLine - x.lf_left - 2
+         );
+         return (leftLen += accumualtedValInCurrentIndex + column - 1);
+       } else {
+-        lineNumber -= x.lf_left + x.piece.lineFeedCnt;
++        skippedLineFeeds += x.lf_left + x.piece.lineFeedCnt;
+         leftLen += x.size_left + x.piece.length;
+         x = x.right;
+       }
+@@ -42,38 +44,41 @@
+   }
+ 
+   public getPositionAt(offset: number): Position {
+-    offset = Math.floor(offset);
+-    offset = Math.max(0, offset);
++    const flooredOffset = Math.floor(offset);
++    const normalizedOffset = Math.max(0, flooredOffset);
+ 
+     let x = this.root;
+     let lfCnt = 0;
+-    const originalOffset = offset;
++    let skippedLength = 0;
+ 
+     while (x !== SENTINEL) {
+-      if (x.size_left !== 0 && x.size_left >= offset) {
++      const subtreeOffset = normalizedOffset - skippedLength;
++      const pieceEnd = x.size_left + x.piece.length;
++      if (x.size_left !== 0 && x.size_left >= subtreeOffset) {
+         x = x.left;
+-      } else if (x.size_left + x.piece.length >= offset) {
+-        const out = this.getIndexOf(x, offset - x.size_left);
++      } else if (pieceEnd >= subtreeOffset) {
++        const out = this.getIndexOf(x, subtreeOffset - x.size_left);
+ 
+         lfCnt += x.lf_left + out.index;
+ 
+         if (out.index === 0) {
+           const lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);
+-          const column = originalOffset - lineStartOffset;
++          const column = normalizedOffset - lineStartOffset;
+           return new Position(lfCnt + 1, column + 1);
+         }
+ 
+         return new Position(lfCnt + 1, out.remainder + 1);
+       } else {
+-        offset -= x.size_left + x.piece.length;
+         lfCnt += x.lf_left + x.piece.lineFeedCnt;
+ 
+         if (x.right === SENTINEL) {
+           // last node
+           const lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);
+-          const column = originalOffset - offset - lineStartOffset;
++          const excessOffset = subtreeOffset - pieceEnd;
++          const column = normalizedOffset - excessOffset - lineStartOffset;
+           return new Position(lfCnt + 1, column + 1);
+         }
++        skippedLength += pieceEnd;
+         x = x.right;
+       }
+     }

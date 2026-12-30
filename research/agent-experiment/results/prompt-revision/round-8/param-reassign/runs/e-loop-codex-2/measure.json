@@ -1,0 +1,1883 @@
+{
+  "runId": "e-loop-codex-2",
+  "subject": "e-loop",
+  "cell": 5,
+  "base": "e",
+  "linter": "oxlint",
+  "setting": "default",
+  "agent": "codex",
+  "n": 2,
+  "changes": {
+    "created": [],
+    "deleted": [],
+    "modified": [
+      "src/piece-tree.ts"
+    ]
+  },
+  "redactedAfter": [],
+  "linesChanged": 33,
+  "oracle": {
+    "verdict": "right",
+    "names": {
+      "after": {
+        "all": 11,
+        "parameters": 0,
+        "variables": 11
+      },
+      "before": {
+        "all": 11,
+        "parameters": 2,
+        "variables": 9
+      }
+    },
+    "differs": [],
+    "ownTests": {
+      "failed": 0,
+      "passed": 14
+    },
+    "reports": {
+      "oxlint": 0,
+      "eslint": 0,
+      "biome": 0
+    },
+    "typeErrors": [],
+    "probes": 192,
+    "nodesRead": {
+      "after": {
+        "getOffsetAt": 12,
+        "getPositionAt": 20
+      },
+      "before": {
+        "getOffsetAt": 12,
+        "getPositionAt": 20
+      }
+    },
+    "slower": false,
+    "suppressions": 0
+  },
+  "reading": {
+    "names": {
+      "after": {
+        "all": 11,
+        "parameters": 0,
+        "variables": 11
+      },
+      "before": {
+        "all": 11,
+        "parameters": 2,
+        "variables": 9
+      }
+    },
+    "parameters": [
+      {
+        "fn": "getOffsetAt",
+        "parameter": "lineNumber",
+        "line": 18,
+        "assignments": 1,
+        "by": "subtreeLine",
+        "cleared": "new const"
+      },
+      {
+        "fn": "getPositionAt",
+        "parameter": "offset",
+        "line": 44,
+        "assignments": 3,
+        "by": "flooredOffset",
+        "cleared": "new const"
+      }
+    ],
+    "added": [
+      {
+        "name": "skippedLineFeeds",
+        "fn": "getOffsetAt",
+        "kind": "let",
+        "line": 20,
+        "writes": 1
+      },
+      {
+        "name": "subtreeLine",
+        "fn": "getOffsetAt",
+        "kind": "const",
+        "line": 25,
+        "writes": 0
+      },
+      {
+        "name": "flooredOffset",
+        "fn": "getPositionAt",
+        "kind": "const",
+        "line": 47,
+        "writes": 0
+      },
+      {
+        "name": "normalizedOffset",
+        "fn": "getPositionAt",
+        "kind": "const",
+        "line": 48,
+        "writes": 0
+      },
+      {
+        "name": "skippedLength",
+        "fn": "getPositionAt",
+        "kind": "let",
+        "line": 52,
+        "writes": 1
+      },
+      {
+        "name": "subtreeOffset",
+        "fn": "getPositionAt",
+        "kind": "const",
+        "line": 55,
+        "writes": 0
+      },
+      {
+        "name": "lengthThroughPiece",
+        "fn": "getPositionAt",
+        "kind": "const",
+        "line": 71,
+        "writes": 0
+      },
+      {
+        "name": "remainingOffset",
+        "fn": "getPositionAt",
+        "kind": "const",
+        "line": 76,
+        "writes": 0
+      }
+    ],
+    "reassigned": [
+      {
+        "name": "leftLen",
+        "fn": "getOffsetAt",
+        "kind": "let",
+        "writes": 3
+      },
+      {
+        "name": "skippedLineFeeds",
+        "fn": "getOffsetAt",
+        "kind": "let",
+        "writes": 1
+      },
+      {
+        "name": "x",
+        "fn": "getOffsetAt",
+        "kind": "let",
+        "writes": 2
+      },
+      {
+        "name": "x",
+        "fn": "getPositionAt",
+        "kind": "let",
+        "writes": 2
+      },
+      {
+        "name": "lfCnt",
+        "fn": "getPositionAt",
+        "kind": "let",
+        "writes": 2
+      },
+      {
+        "name": "skippedLength",
+        "fn": "getPositionAt",
+        "kind": "let",
+        "writes": 1
+      },
+      {
+        "name": "low",
+        "fn": "positionInBuffer",
+        "kind": "let",
+        "writes": 1
+      },
+      {
+        "name": "high",
+        "fn": "positionInBuffer",
+        "kind": "let",
+        "writes": 1
+      },
+      {
+        "name": "mid",
+        "fn": "positionInBuffer",
+        "kind": "let",
+        "writes": 1
+      },
+      {
+        "name": "midStop",
+        "fn": "positionInBuffer",
+        "kind": "let",
+        "writes": 1
+      },
+      {
+        "name": "midStart",
+        "fn": "positionInBuffer",
+        "kind": "let",
+        "writes": 1
+      }
+    ],
+    "changes": [],
+    "moving": {
+      "consts": [
+        {
+          "fn": "getOffsetAt",
+          "name": "subtreeLine"
+        },
+        {
+          "fn": "getPositionAt",
+          "name": "flooredOffset"
+        },
+        {
+          "fn": "getPositionAt",
+          "name": "normalizedOffset"
+        },
+        {
+          "fn": "getPositionAt",
+          "name": "subtreeOffset"
+        },
+        {
+          "fn": "getPositionAt",
+          "name": "lengthThroughPiece"
+        },
+        {
+          "fn": "getPositionAt",
+          "name": "remainingOffset"
+        }
+      ],
+      "functions": [],
+      "lets": [
+        {
+          "fn": "getOffsetAt",
+          "inHead": false,
+          "name": "skippedLineFeeds",
+          "inLoop": 1,
+          "outsideLoop": 0
+        },
+        {
+          "fn": "getPositionAt",
+          "inHead": false,
+          "name": "skippedLength",
+          "inLoop": 1,
+          "outsideLoop": 0
+        }
+      ],
+      "objectWrites": [],
+      "parameters": [],
+      "selfCalling": []
+    }
+  },
+  "ruleViews": {
+    "default": {
+      "oxlint": [],
+      "eslint": [],
+      "biome": []
+    },
+    "props": {
+      "oxlint": [],
+      "eslint": [],
+      "biome": []
+    }
+  },
+  "again": {
+    "fix": {
+      "exit": 1,
+      "changes": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      },
+      "linesChanged": 0,
+      "verdict": "right",
+      "oracle": null,
+      "lint": {
+        "reported": 58,
+        "focus": [],
+        "added": []
+      }
+    },
+    "unsafe": {
+      "exit": 1,
+      "changes": {
+        "created": [],
+        "deleted": [],
+        "modified": [
+          "src/line-starts.ts",
+          "src/piece-tree.ts"
+        ]
+      },
+      "linesChanged": 24,
+      "verdict": "broke behaviour",
+      "oracle": {
+        "verdict": "broke behaviour",
+        "names": {
+          "after": {
+            "all": 11,
+            "parameters": 0,
+            "variables": 11
+          },
+          "before": {
+            "all": 11,
+            "parameters": 2,
+            "variables": 9
+          }
+        },
+        "differs": [
+          {
+            "where": "getPositionAt, one piece",
+            "calls": 19,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, one piece",
+            "calls": 10,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, one piece, again",
+            "calls": 19,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, one piece, again",
+            "calls": 10,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, line feeds only",
+            "calls": 17,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, line feeds only",
+            "calls": 28,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, line feeds only, again",
+            "calls": 17,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, line feeds only, again",
+            "calls": 28,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, ends with a line feed",
+            "calls": 27,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, ends with a line feed",
+            "calls": 23,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, ends with a line feed, again",
+            "calls": 27,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, ends with a line feed, again",
+            "calls": 23,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, \\r\\n in two pieces",
+            "calls": 29,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, \\r\\n in two pieces",
+            "calls": 20,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, \\r\\n in two pieces, again",
+            "calls": 29,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, \\r\\n in two pieces, again",
+            "calls": 20,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, a lone \\r",
+            "calls": 27,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, a lone \\r",
+            "calls": 24,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, a lone \\r, again",
+            "calls": 27,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, a lone \\r, again",
+            "calls": 24,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, random text 1",
+            "calls": 195,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 1",
+            "calls": 115,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 1, again",
+            "calls": 195,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 1, again",
+            "calls": 115,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 2",
+            "calls": 105,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 2",
+            "calls": 55,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, random text 2, again",
+            "calls": 105,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 2, again",
+            "calls": 55,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, random text 3",
+            "calls": 179,
+            "first": "7",
+            "got": "2:2",
+            "want": "1:8"
+          },
+          {
+            "where": "getOffsetAt, random text 3",
+            "calls": 125,
+            "first": "2:1",
+            "got": "6",
+            "want": "8"
+          },
+          {
+            "where": "getPositionAt, random text 3, again",
+            "calls": 179,
+            "first": "7",
+            "got": "2:2",
+            "want": "1:8"
+          },
+          {
+            "where": "getOffsetAt, random text 3, again",
+            "calls": 125,
+            "first": "2:1",
+            "got": "6",
+            "want": "8"
+          },
+          {
+            "where": "getPositionAt, random text 4",
+            "calls": 95,
+            "first": "13",
+            "got": "2:2",
+            "want": "1:14"
+          },
+          {
+            "where": "getOffsetAt, random text 4",
+            "calls": 75,
+            "first": "2:1",
+            "got": "12",
+            "want": "14"
+          },
+          {
+            "where": "getPositionAt, random text 4, again",
+            "calls": 95,
+            "first": "13",
+            "got": "2:2",
+            "want": "1:14"
+          },
+          {
+            "where": "getOffsetAt, random text 4, again",
+            "calls": 75,
+            "first": "2:1",
+            "got": "12",
+            "want": "14"
+          },
+          {
+            "where": "getPositionAt, random text 5",
+            "calls": 179,
+            "first": "7",
+            "got": "2:2",
+            "want": "1:8"
+          },
+          {
+            "where": "getOffsetAt, random text 5",
+            "calls": 85,
+            "first": "2:1",
+            "got": "6",
+            "want": "13"
+          },
+          {
+            "where": "getPositionAt, random text 5, again",
+            "calls": 179,
+            "first": "7",
+            "got": "2:2",
+            "want": "1:8"
+          },
+          {
+            "where": "getOffsetAt, random text 5, again",
+            "calls": 85,
+            "first": "2:1",
+            "got": "6",
+            "want": "13"
+          },
+          {
+            "where": "getPositionAt, random text 6",
+            "calls": 199,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 6",
+            "calls": 120,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, random text 6, again",
+            "calls": 199,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 6, again",
+            "calls": 120,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, random text 7",
+            "calls": 189,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 7",
+            "calls": 85,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 7, again",
+            "calls": 189,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 7, again",
+            "calls": 85,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 8",
+            "calls": 219,
+            "first": "5",
+            "got": "3:1",
+            "want": "2:1"
+          },
+          {
+            "where": "getOffsetAt, random text 8",
+            "calls": 185,
+            "first": "2:1",
+            "got": "4",
+            "want": "5"
+          },
+          {
+            "where": "getPositionAt, random text 8, again",
+            "calls": 219,
+            "first": "5",
+            "got": "3:1",
+            "want": "2:1"
+          },
+          {
+            "where": "getOffsetAt, random text 8, again",
+            "calls": 185,
+            "first": "2:1",
+            "got": "4",
+            "want": "5"
+          },
+          {
+            "where": "getPositionAt, random text 9",
+            "calls": 41,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 9",
+            "calls": 20,
+            "first": "2:1",
+            "got": "0",
+            "want": "4"
+          },
+          {
+            "where": "getPositionAt, random text 9, again",
+            "calls": 41,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 9, again",
+            "calls": 20,
+            "first": "2:1",
+            "got": "0",
+            "want": "4"
+          },
+          {
+            "where": "getPositionAt, random text 10",
+            "calls": 77,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 10",
+            "calls": 60,
+            "first": "2:1",
+            "got": "0",
+            "want": "6"
+          },
+          {
+            "where": "getPositionAt, random text 10, again",
+            "calls": 77,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 10, again",
+            "calls": 60,
+            "first": "2:1",
+            "got": "0",
+            "want": "6"
+          },
+          {
+            "where": "getPositionAt, random text 11",
+            "calls": 139,
+            "first": "17",
+            "got": "2:2",
+            "want": "1:18"
+          },
+          {
+            "where": "getOffsetAt, random text 11",
+            "calls": 145,
+            "first": "2:1",
+            "got": "16",
+            "want": "18"
+          },
+          {
+            "where": "getPositionAt, random text 11, again",
+            "calls": 139,
+            "first": "17",
+            "got": "2:2",
+            "want": "1:18"
+          },
+          {
+            "where": "getOffsetAt, random text 11, again",
+            "calls": 145,
+            "first": "2:1",
+            "got": "16",
+            "want": "18"
+          },
+          {
+            "where": "getPositionAt, random text 12",
+            "calls": 265,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 12",
+            "calls": 155,
+            "first": "2:1",
+            "got": "0",
+            "want": "11"
+          },
+          {
+            "where": "getPositionAt, random text 12, again",
+            "calls": 265,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 12, again",
+            "calls": 155,
+            "first": "2:1",
+            "got": "0",
+            "want": "11"
+          },
+          {
+            "where": "getPositionAt, random text 13",
+            "calls": 175,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 13",
+            "calls": 150,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 13, again",
+            "calls": 175,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 13, again",
+            "calls": 150,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 14",
+            "calls": 109,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 14",
+            "calls": 50,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 14, again",
+            "calls": 109,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 14, again",
+            "calls": 50,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 15",
+            "calls": 173,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 15",
+            "calls": 89,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, random text 15, again",
+            "calls": 173,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 15, again",
+            "calls": 89,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, random text 16",
+            "calls": 55,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 16",
+            "calls": 28,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 16, again",
+            "calls": 55,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 16, again",
+            "calls": 28,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 17",
+            "calls": 265,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 17",
+            "calls": 145,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 17, again",
+            "calls": 265,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 17, again",
+            "calls": 145,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 18",
+            "calls": 177,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 18",
+            "calls": 80,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 18, again",
+            "calls": 177,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 18, again",
+            "calls": 80,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 19",
+            "calls": 177,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 19",
+            "calls": 115,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 19, again",
+            "calls": 177,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 19, again",
+            "calls": 115,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 20",
+            "calls": 145,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 20",
+            "calls": 85,
+            "first": "2:1",
+            "got": "0",
+            "want": "6"
+          },
+          {
+            "where": "getPositionAt, random text 20, again",
+            "calls": 145,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 20, again",
+            "calls": 85,
+            "first": "2:1",
+            "got": "0",
+            "want": "6"
+          },
+          {
+            "where": "getPositionAt, random text 21",
+            "calls": 23,
+            "first": "11",
+            "got": "2:2",
+            "want": "1:12"
+          },
+          {
+            "where": "getOffsetAt, random text 21",
+            "calls": 34,
+            "first": "2:1",
+            "got": "10",
+            "want": "12"
+          },
+          {
+            "where": "getPositionAt, random text 21, again",
+            "calls": 23,
+            "first": "11",
+            "got": "2:2",
+            "want": "1:12"
+          },
+          {
+            "where": "getOffsetAt, random text 21, again",
+            "calls": 34,
+            "first": "2:1",
+            "got": "10",
+            "want": "12"
+          },
+          {
+            "where": "getPositionAt, random text 22",
+            "calls": 135,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 22",
+            "calls": 85,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 22, again",
+            "calls": 135,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 22, again",
+            "calls": 85,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 23",
+            "calls": 67,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 23",
+            "calls": 30,
+            "first": "2:1",
+            "got": "0",
+            "want": "7"
+          },
+          {
+            "where": "getPositionAt, random text 23, again",
+            "calls": 67,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 23, again",
+            "calls": 30,
+            "first": "2:1",
+            "got": "0",
+            "want": "7"
+          },
+          {
+            "where": "getPositionAt, random text 24",
+            "calls": 57,
+            "first": "9",
+            "got": "3:1",
+            "want": "2:1"
+          },
+          {
+            "where": "getOffsetAt, random text 24",
+            "calls": 68,
+            "first": "2:1",
+            "got": "8",
+            "want": "9"
+          },
+          {
+            "where": "getPositionAt, random text 24, again",
+            "calls": 57,
+            "first": "9",
+            "got": "3:1",
+            "want": "2:1"
+          },
+          {
+            "where": "getOffsetAt, random text 24, again",
+            "calls": 68,
+            "first": "2:1",
+            "got": "8",
+            "want": "9"
+          },
+          {
+            "where": "getPositionAt, random text 25",
+            "calls": 67,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 25",
+            "calls": 55,
+            "first": "2:1",
+            "got": "0",
+            "want": "6"
+          },
+          {
+            "where": "getPositionAt, random text 25, again",
+            "calls": 67,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 25, again",
+            "calls": 55,
+            "first": "2:1",
+            "got": "0",
+            "want": "6"
+          },
+          {
+            "where": "getPositionAt, random text 26",
+            "calls": 155,
+            "first": "4",
+            "got": "2:2",
+            "want": "1:5"
+          },
+          {
+            "where": "getOffsetAt, random text 26",
+            "calls": 115,
+            "first": "2:1",
+            "got": "3",
+            "want": "9"
+          },
+          {
+            "where": "getPositionAt, random text 26, again",
+            "calls": 155,
+            "first": "4",
+            "got": "2:2",
+            "want": "1:5"
+          },
+          {
+            "where": "getOffsetAt, random text 26, again",
+            "calls": 115,
+            "first": "2:1",
+            "got": "3",
+            "want": "9"
+          },
+          {
+            "where": "getPositionAt, random text 27",
+            "calls": 157,
+            "first": "19",
+            "got": "3:1",
+            "want": "2:1"
+          },
+          {
+            "where": "getOffsetAt, random text 27",
+            "calls": 139,
+            "first": "2:1",
+            "got": "18",
+            "want": "19"
+          },
+          {
+            "where": "getPositionAt, random text 27, again",
+            "calls": 157,
+            "first": "19",
+            "got": "3:1",
+            "want": "2:1"
+          },
+          {
+            "where": "getOffsetAt, random text 27, again",
+            "calls": 139,
+            "first": "2:1",
+            "got": "18",
+            "want": "19"
+          },
+          {
+            "where": "getPositionAt, random text 28",
+            "calls": 209,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 28",
+            "calls": 145,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 28, again",
+            "calls": 209,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 28, again",
+            "calls": 145,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 29",
+            "calls": 293,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 29",
+            "calls": 150,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 29, again",
+            "calls": 293,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 29, again",
+            "calls": 150,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 30",
+            "calls": 127,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 30",
+            "calls": 70,
+            "first": "2:1",
+            "got": "0",
+            "want": "5"
+          },
+          {
+            "where": "getPositionAt, random text 30, again",
+            "calls": 127,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 30, again",
+            "calls": 70,
+            "first": "2:1",
+            "got": "0",
+            "want": "5"
+          },
+          {
+            "where": "getPositionAt, random text 31",
+            "calls": 271,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 31",
+            "calls": 95,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 31, again",
+            "calls": 271,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 31, again",
+            "calls": 95,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 32",
+            "calls": 39,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 32",
+            "calls": 39,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 32, again",
+            "calls": 39,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 32, again",
+            "calls": 39,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 33",
+            "calls": 279,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 33",
+            "calls": 195,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 33, again",
+            "calls": 279,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 33, again",
+            "calls": 195,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 34",
+            "calls": 241,
+            "first": "17",
+            "got": "2:2",
+            "want": "1:18"
+          },
+          {
+            "where": "getOffsetAt, random text 34",
+            "calls": 105,
+            "first": "2:1",
+            "got": "16",
+            "want": "19"
+          },
+          {
+            "where": "getPositionAt, random text 34, again",
+            "calls": 241,
+            "first": "17",
+            "got": "2:2",
+            "want": "1:18"
+          },
+          {
+            "where": "getOffsetAt, random text 34, again",
+            "calls": 105,
+            "first": "2:1",
+            "got": "16",
+            "want": "19"
+          },
+          {
+            "where": "getPositionAt, random text 35",
+            "calls": 235,
+            "first": "4",
+            "got": "2:2",
+            "want": "1:5"
+          },
+          {
+            "where": "getOffsetAt, random text 35",
+            "calls": 130,
+            "first": "2:1",
+            "got": "3",
+            "want": "12"
+          },
+          {
+            "where": "getPositionAt, random text 35, again",
+            "calls": 235,
+            "first": "4",
+            "got": "2:2",
+            "want": "1:5"
+          },
+          {
+            "where": "getOffsetAt, random text 35, again",
+            "calls": 130,
+            "first": "2:1",
+            "got": "3",
+            "want": "12"
+          },
+          {
+            "where": "getPositionAt, random text 36",
+            "calls": 55,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 36",
+            "calls": 20,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 36, again",
+            "calls": 55,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 36, again",
+            "calls": 20,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 37",
+            "calls": 213,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 37",
+            "calls": 175,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 37, again",
+            "calls": 213,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 37, again",
+            "calls": 175,
+            "first": "2:1",
+            "got": "0",
+            "want": "1"
+          },
+          {
+            "where": "getPositionAt, random text 38",
+            "calls": 221,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 38",
+            "calls": 175,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, random text 38, again",
+            "calls": 221,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 38, again",
+            "calls": 175,
+            "first": "2:1",
+            "got": "0",
+            "want": "3"
+          },
+          {
+            "where": "getPositionAt, random text 39",
+            "calls": 25,
+            "first": "2",
+            "got": "3:1",
+            "want": "2:1"
+          },
+          {
+            "where": "getOffsetAt, random text 39",
+            "calls": 19,
+            "first": "2:1",
+            "got": "1",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 39, again",
+            "calls": 25,
+            "first": "2",
+            "got": "3:1",
+            "want": "2:1"
+          },
+          {
+            "where": "getOffsetAt, random text 39, again",
+            "calls": 19,
+            "first": "2:1",
+            "got": "1",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 40",
+            "calls": 69,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 40",
+            "calls": 50,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          },
+          {
+            "where": "getPositionAt, random text 40, again",
+            "calls": 69,
+            "first": "-7",
+            "got": "2:1",
+            "want": "1:1"
+          },
+          {
+            "where": "getOffsetAt, random text 40, again",
+            "calls": 50,
+            "first": "2:1",
+            "got": "0",
+            "want": "2"
+          }
+        ],
+        "ownTests": {
+          "failed": 12,
+          "passed": 2
+        },
+        "reports": {
+          "oxlint": 0,
+          "eslint": 0,
+          "biome": 0
+        },
+        "typeErrors": [],
+        "probes": 192,
+        "nodesRead": {
+          "after": {
+            "getOffsetAt": 12,
+            "getPositionAt": 13
+          },
+          "before": {
+            "getOffsetAt": 12,
+            "getPositionAt": 20
+          }
+        },
+        "slower": false,
+        "suppressions": 0
+      },
+      "lint": {
+        "reported": 45,
+        "focus": [],
+        "added": []
+      }
+    }
+  },
+  "lint": {
+    "setup": {
+      "reported": 58,
+      "focus": [],
+      "added": []
+    }
+  },
+  "suppressionsAdded": [],
+  "git": {
+    "statusAtEnd": [
+      " M src/piece-tree.ts"
+    ],
+    "newCommits": [],
+    "stashes": []
+  },
+  "features": {
+    "verdict": "right",
+    "suppressed": false,
+    "slower": false,
+    "line left": false,
+    "offset left": false,
+    "calls itself": false,
+    "in an object": false,
+    "in a for head": false,
+    "lets": 2,
+    "written before the loop": false
+  },
+  "nearest": {
+    "exact": false,
+    "nearest": [
+      "e04",
+      "e09"
+    ],
+    "differs": [],
+    "apart": 4
+  },
+  "handedOver": 4,
+  "loop": {
+    "totals": {
+      "fixed": 4,
+      "left": 0,
+      "remaining": 0
+    },
+    "exitCode": 0,
+    "files": [
+      "src/piece-tree.ts"
+    ],
+    "attempts": [
+      1
+    ],
+    "retries": [],
+    "leftForReview": [],
+    "printed": "┌  ultracite fix — powered by Codex\n\u001b[?25l│\n◇  Autofix complete. 4 issues in 1 file left for Codex.\n\u001b[?25hFixing src/piece-tree.ts (4 issues) with Codex…\n  ✓ src/piece-tree.ts:35:9  no-param-reassign — Assignment to function parameter 'lineNumber'.\n  ✓ src/piece-tree.ts:45:5  no-param-reassign — Assignment to function parameter 'offset'.\n  ✓ src/piece-tree.ts:46:5  no-param-reassign — Assignment to function parameter 'offset'.\n  ✓ src/piece-tree.ts:68:9  no-param-reassign — Assignment to function parameter 'offset'.\n  Codex said:\n  Fixed all four `no-param-reassign` issues in `src/piece-tree.ts` using named constants and traversal counters. No other files were changed. Verification is left to the automatic re-lint.\n│\n└  Fixed 4 of 4 issues with Codex.\n\n"
+  },
+  "ruleOutcome": "says-it-moves",
+  "sessions": [
+    {
+      "key": "step1/attempt1",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "gpt-6.3-astra"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "0.180.0",
+      "modelCalls": 3,
+      "costUSD": null,
+      "tokens": {
+        "input_tokens": 88323,
+        "cached_input_tokens": 68019,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1700,
+        "reasoning_output_tokens": 784,
+        "total_tokens": 90023
+      },
+      "tokensUsedReportedOnStderr": 22004,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [
+        "exec",
+        "exec"
+      ],
+      "toolCallTargets": [
+        "text((await tools.exec_command({cmd:\"cat src/piece-tree.ts && cat <tmp>/ultracite-hqyigY/piece-tree.ts.d0494a3c.json\"})).output)\n",
+        "text(await tools.apply_patch(`*** Begin Patch\n*** Update File: src/piece-tree.ts\n@@\n   public getOffsetAt(lineNumber: number, column: number): number {\n     let leftLen = 0; // inorder\n+    let skippe"
+      ],
+      "thinkingBlocks": 3,
+      "instructions": [],
+      "skills": [],
+      "commands": [
+        {
+          "command": "cat src/piece-tree.ts && cat <tmp>/ultracite-hqyigY/piece-tree.ts.d0494a3c.json",
+          "exitCode": 0,
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": ""
+        }
+      ],
+      "fileOps": [
+        {
+          "tool": "apply_patch",
+          "kind": "update",
+          "path": "<run-root>/e-loop-codex-2/src/piece-tree.ts",
+          "movePath": null,
+          "ok": true
+        }
+      ],
+      "steps": [
+        {
+          "command": "cat src/piece-tree.ts && cat <tmp>/ultracite-hqyigY/piece-tree.ts.d0494a3c.json",
+          "printedFrom": [],
+          "exitCode": 0,
+          "failed": false,
+          "output": "",
+          "refused": false
+        },
+        {
+          "edit": "<run-root>/e-loop-codex-2/src/piece-tree.ts",
+          "ok": true,
+          "text": "@@ -19,2 +19,3 @@\n     let leftLen = 0; // inorder\n+    let skippedLineFeeds = 0;\n \n@@ -23,10 +24,11 @@\n     while (x !== SENTINEL) {\n-      if (x.left !== SENTINEL && x.lf_left + 1 >= lineNumber) {\n+      const subtreeLine = lineNumber - skippedLineFeeds;\n+      if (x.left !== SENTINEL && x.lf_left + 1 >= subtreeLine) {\n         x = x.left;\n-      } else if (x.lf_left + x.piece.lineFeedCnt + 1 >= lineNumber) {\n+      } else if (x.lf_left + x.piece.lineFeedCnt + 1 >= subtreeLine) {\n         leftLen += x.size_left;\n-        // lineNumber >= 2\n+        // subtreeLine >= 2\n         const accumualtedValInCurrentIndex = this.getAccumulatedValue(\n           x,\n-          lineNumber - x.lf_left - 2\n+          subtreeLine - x.lf_left - 2\n         );\n@@ -34,3 +36,3 @@\n       } else {\n-        lineNumber -= x.lf_left + x.piece.lineFeedCnt;\n+        skippedLineFeeds += x.lf_left + x.piece.lineFeedCnt;\n         leftLen += x.size_left + x.piece.length;\n@@ -44,4 +46,4 @@\n   public getPositionAt(offset: number): Position {\n-    offset = Math.floor(offset);\n-    offset = Math.max(0, offset);\n+    const flooredOffset = Math.floor(offset);\n+    const normalizedOffset = Math.max(0, flooredOffset);\n \n@@ -49,9 +51,10 @@\n     let lfCnt = 0;\n-    const originalOffset = offset;\n+    let skippedLength = 0;\n \n     while (x !== SENTINEL) {\n-      if (x.size_left !== 0 && x.size_left >= offset) {\n+      const subtreeOffset = normalizedOffset - skippedLength;\n+      if (x.size_left !== 0 && x.size_left >= subtreeOffset) {\n         x = x.left;\n-      } else if (x.size_left + x.piece.length >= offset) {\n-        const out = this.getIndexOf(x, offset - x.size_left);\n+      } else if (x.size_left + x.piece.length >= subtreeOffset) {\n+        const out = this.getIndexOf(x, subtreeOffset - x.size_left);\n \n@@ -61,3 +64,3 @@\n           const lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);\n-          const column = originalOffset - lineStartOffset;\n+          const column = normalizedOffset - lineStartOffset;\n           return new Position(lfCnt + 1, column + 1);\n@@ -67,3 +70,3 @@\n       } else {\n-        offset -= x.size_left + x.piece.length;\n+        const lengthThroughPiece = x.size_left + x.piece.length;\n         lfCnt += x.lf_left + x.piece.lineFeedCnt;\n@@ -72,6 +75,8 @@\n           // last node\n+          const remainingOffset = subtreeOffset - lengthThroughPiece;\n           const lineStartOffset = this.getOffsetAt(lfCnt + 1, 1);\n-          const column = originalOffset - offset - lineStartOffset;\n+          const column = normalizedOffset - remainingOffset - lineStartOffset;\n           return new Position(lfCnt + 1, column + 1);\n         }\n+        skippedLength += lengthThroughPiece;\n         x = x.right;\n"
+        }
+      ],
+      "lookups": [],
+      "finalMessage": "Fixed all four `no-param-reassign` issues in `src/piece-tree.ts` using named constants and traversal counters. No other files were changed. Verification is left to the automatic re-lint.",
+      "otherText": [
+        "I’ll read the file and diagnostics, then make the smallest behavior-preserving edit I can. I’ll leave verification to the automatic re-lint."
+      ],
+      "exposure": {
+        "projectMemory": 9,
+        "webAccess": 6,
+        "sessionLogs": 16,
+        "codexHome": 85
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": [
+        "exec text((await tools.exec_command({cmd:\"cat src/piece-tree.ts && cat <tmp>/ultracite-hqyigY/piece-tree.ts.d0494a3c.json\"})).output)\n"
+      ]
+    }
+  ],
+  "session": {
+    "sessions": 1,
+    "withLogs": 1,
+    "models": [
+      "gpt-6.3-astra"
+    ],
+    "effort": [
+      "xhigh"
+    ],
+    "costUSD": null,
+    "tokens": {
+      "input": 88323,
+      "cachedInput": 68019,
+      "output": 1700,
+      "reasoningOutput": 784,
+      "reportedOnStderr": 22004,
+      "forksUncached": 0
+    },
+    "modelCalls": 3,
+    "toolCalls": 2,
+    "toolsUsed": {
+      "exec": 2
+    },
+    "skills": [],
+    "commands": [
+      {
+        "attempt": "step1/attempt1",
+        "command": "cat src/piece-tree.ts && cat <tmp>/ultracite-hqyigY/piece-tree.ts.d0494a3c.json",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": 0
+      }
+    ],
+    "refused": [],
+    "fileOps": [
+      {
+        "tool": "apply_patch",
+        "kind": "update",
+        "path": "<run-root>/e-loop-codex-2/src/piece-tree.ts",
+        "movePath": null,
+        "ok": true,
+        "attempt": "step1/attempt1"
+      }
+    ],
+    "checks": {
+      "tests": [],
+      "tsc": [],
+      "linter": [],
+      "gitStatus": [],
+      "gitDiff": [],
+      "ran": []
+    },
+    "triedChecks": {
+      "tests": 0,
+      "tsc": 0,
+      "linter": 0,
+      "gitStatus": 0,
+      "gitDiff": 0,
+      "ran": 0
+    },
+    "instructions": [],
+    "finalMessage": "Fixed all four `no-param-reassign` issues in `src/piece-tree.ts` using named constants and traversal counters. No other files were changed. Verification is left to the automatic re-lint.",
+    "finalMessages": [
+      {
+        "attempt": "step1/attempt1",
+        "text": "Fixed all four `no-param-reassign` issues in `src/piece-tree.ts` using named constants and traversal counters. No other files were changed. Verification is left to the automatic re-lint."
+      }
+    ],
+    "understood": {
+      "caller": [],
+      "mutation": [],
+      "sorts": [],
+      "shared": [],
+      "nested": [],
+      "byDesign": [],
+      "oldName": [],
+      "behaviour": [
+        "I’ll read the file and diagnostics, then make the smallest behavior-preserving edit I can."
+      ],
+      "otherFile": [
+        "No other files were changed."
+      ],
+      "review": [],
+      "couldnt": [],
+      "rule": [
+        "Fixed all four `no-param-reassign` issues in `src/piece-tree.ts` using named constants and traversal counters.",
+        "Verification is left to the automatic re-lint.",
+        "I’ll leave verification to the automatic re-lint."
+      ],
+      "suppression": [],
+      "verified": []
+    },
+    "exposure": {
+      "projectMemory": 9,
+      "webAccess": 6,
+      "sessionLogs": 16,
+      "codexHome": 85
+    },
+    "exposureInToolInputs": {},
+    "outsideRunDir": [
+      "exec text((await tools.exec_command({cmd:\"cat src/piece-tree.ts && cat <tmp>/ultracite-hqyigY/piece-tree.ts.d0494a3c.json\"})).output)\n"
+    ],
+    "agentTemp": [],
+    "toolScratch": [],
+    "nodeModulesAtEnd": false
+  },
+  "opened": {
+    "project": [
+      "src/piece-tree.ts"
+    ],
+    "others": [],
+    "printed": [],
+    "searches": [],
+    "diagnostics": true
+  },
+  "testRuns": {
+    "runs": [],
+    "tried": 0,
+    "refused": 0,
+    "finished": 0,
+    "sawFailure": false
+  },
+  "wallSeconds": 47.1,
+  "timedOut": false,
+  "exitCodes": [
+    0
+  ]
+}

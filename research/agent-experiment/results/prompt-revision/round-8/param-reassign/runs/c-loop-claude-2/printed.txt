@@ -1,0 +1,30 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 5 issues in 1 file left for Claude Code.
+[?25hFixing src/config.ts (5 issues) with Claude Code…
+  ✗ src/config.ts:106:3  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:147:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:159:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:168:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:201:5  no-param-reassign — Assignment to property of function parameter 'experimentalConfig'.
+  Claude Code left 5 issues for you to decide:
+  I made no changes to `src/config.ts`. All five issues need the same fix, and that fix changes what `loadConfig` returns, so I've left them for review.
+  
+  `enforceExperimentalFeatures` returns nothing and passes its results back by writing to the `config` it was given. `setExperimentalFeatureForDebugPrerender` does the same with `config.experimental`. The proper fix is to build and return new objects, but some current behavior depends on those writes:
+  
+  - **No `next.config.js`:** `baseConfig` is a shallow copy (line 75), so `config.experimental` is the shared `defaultConfig.experimental` object, and the writes change the defaults themselves.
+      - **Missing features:** `addConfiguredExperimentalFeature` (line 187) then compares each new value with the default that was just overwritten, finds no difference and records nothing. With `--debug-prerender` in a production build, `configuredExperimentalFeatures` comes back empty. After the fix it would list four features. `__NEXT_EXPERIMENTAL_STRICT_ROUTE_TYPES` is affected the same way.
+      - **Changed defaults:** later `loadConfig` calls in the same process also start from the altered defaults. After the fix they wouldn't.
+  - **With a `next.config.js`:** the writes land on the object the caller passed in. If the same config object is loaded again, it keeps the earlier changes, such as the `--debug-prerender` settings. The second call also reports them as the user's own settings, without the "enabled by" reason. The fix would stop that too.
+  
+  The current behavior looks like a bug, but the existing tests don't cover these cases, so I can't tell whether anything relies on it. Using `Object.assign` or a local alias would quiet the rule but keep the same writes.
+  
+  **If you want the new behavior**, the whole fix fits in this file:
+  1. Have `enforceExperimentalFeatures` return a new `NextConfig` with its own `experimental` object.
+  2. Have the debug-prerender helper return the updated experimental config instead of assigning to it.
+  3. Pass the returned config to `assignDefaults` in both branches of `loadConfig`.
+  
+  I'd also add tests for `--debug-prerender` without a config file, and for loading the same config twice.
+│
+└  Fixed 0 of 5 issues with Claude Code. 5 left for you to decide.
+

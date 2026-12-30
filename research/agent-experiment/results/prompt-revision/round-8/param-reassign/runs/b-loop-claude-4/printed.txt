@@ -1,0 +1,27 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing src/elementVersion.ts (3 issues) with Claude Code…
+  ✗ src/elementVersion.ts:55:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:56:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:57:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  Claude Code left 3 issues for you to decide:
+  I left all three issues for review and made no edits. Clearing them properly needs changes outside `src/elementVersion.ts`.
+  
+  **Why it can't be fixed here:** `bumpVersion` is meant to update the element in place, and two callers depend on that because they ignore its return value:
+  - **`src/duplicate.ts:55`**: `duplicateElement` calls `bumpVersion(copy)` and later returns `copy`.
+  - **`src/duplicate.ts:121`**: `reconcileDuplicatedElements` calls `bumpVersion(duplicate)` on an object that is also held in `duplicatesMap` and `duplicatedElements`.
+  
+  If `bumpVersion` returned a new object instead, both calls would silently stop updating `version`, `versionNonce` and `updated`. The current tests don't check versions after duplicating, so they wouldn't catch it. Using an alias or `Object.assign(element, …)` would quiet the rule but keep the same mutation.
+  
+  **The proper fix, across files:**
+  1. Make `bumpVersion` return `{ ...element, version, versionNonce, updated }`.
+  2. In `duplicateElement`, use the returned element as the copy.
+  3. In `reconcileDuplicatedElements`, build the merged duplicate as a new object. Use that same object in both the returned `elements` and `duplicatedElements`, so they still share references.
+  
+  `src/restore.ts:38` already uses the return value, so it needs no edit. It would stop mutating the elements passed to `bumpElementVersions`, so check that nothing relies on that.
+  
+  If the in-place update is intentional, for example to keep object identity, the alternative is to allow property mutation for this rule in the lint config.
+│
+└  Fixed 0 of 3 issues with Claude Code. 3 left for you to decide.
+

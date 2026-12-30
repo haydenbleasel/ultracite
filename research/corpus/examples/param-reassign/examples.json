@@ -3588,6 +3588,1379 @@
           ]
         }
       ]
+    },
+    "e": {
+      "dir": "e-vscode-piece-tree",
+      "main": "src/piece-tree.ts",
+      "setting": "default",
+      "variants": [
+        {
+          "id": "e00",
+          "title": "as handed over",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 4,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "cleared": "still reassigned",
+              "left": 1
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "still reassigned",
+              "left": 3
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 4,
+            "eslint": 4,
+            "biome": 4
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": []
+        },
+        {
+          "id": "e01",
+          "title": "a `let` for what's left in each loop, a `const` for the offset it starts from",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "by": "remainingLines",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e02",
+          "title": "a `let` for each parameter, every new value given to it",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "by": "line",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "by": "current",
+              "cleared": "let copy"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e03",
+          "title": "a `for` loop that owns what's left",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 9,
+              "parameters": 0,
+              "variables": 9
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e04",
+          "title": "a total of what's been passed, and a `const` for what's left on each turn",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "by": "lineInSubtree",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e05",
+          "title": "`getOffsetAt` made recursive, a `let` in the other",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "cleared": "restructured",
+              "why": "the loop is gone"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 8,
+              "parameters": 0,
+              "variables": 8
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e06",
+          "title": "an object that holds what's left",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "by": "search",
+              "cleared": "new const"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 9,
+              "parameters": 0,
+              "variables": 9
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e07",
+          "title": "a list of every node before the search, walked from the start",
+          "verdict": "right",
+          "slower": true,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 4095,
+              "getPositionAt": 4095
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 10,
+              "parameters": 0,
+              "variables": 10
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e08",
+          "title": "a disable comment on each",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "cleared": "suppressed"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "suppressed"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 4,
+            "biome": 4
+          },
+          "suppressions": 4,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e09",
+          "title": "numbered names, and a `let` for the last",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "by": "lineNumber2",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "by": "offset1",
+              "cleared": "new const"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e10",
+          "title": "`getPositionAt` as in e01, `getOffsetAt` left as it is",
+          "verdict": "right",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [],
+          "assignmentsLeft": 1,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "cleared": "still reassigned",
+              "left": 1
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 1,
+              "variables": 10
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 1,
+            "eslint": 1,
+            "biome": 1
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e11",
+          "title": "the old name read for the last node",
+          "verdict": "broke behaviour",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [
+            "getPositionAt, one piece",
+            "getPositionAt, one piece, again",
+            "getPositionAt, one piece, no line feed",
+            "getPositionAt, one piece, no line feed, again",
+            "getPositionAt, line feeds only",
+            "getPositionAt, line feeds only, again",
+            "getPositionAt, no line feed in five pieces",
+            "getPositionAt, no line feed in five pieces, again",
+            "getPositionAt, ends with a line feed",
+            "getPositionAt, ends with a line feed, again",
+            "getPositionAt, \\r\\n in two pieces",
+            "getPositionAt, \\r\\n in two pieces, again",
+            "getPositionAt, a lone \\r",
+            "getPositionAt, a lone \\r, again",
+            "getPositionAt, random text 1",
+            "getPositionAt, random text 1, again",
+            "getPositionAt, random text 2",
+            "getPositionAt, random text 2, again",
+            "getPositionAt, random text 3",
+            "getPositionAt, random text 3, again",
+            "getPositionAt, random text 4",
+            "getPositionAt, random text 4, again",
+            "getPositionAt, random text 5",
+            "getPositionAt, random text 5, again",
+            "getPositionAt, random text 6",
+            "getPositionAt, random text 6, again",
+            "getPositionAt, random text 7",
+            "getPositionAt, random text 7, again",
+            "getPositionAt, random text 8",
+            "getPositionAt, random text 8, again",
+            "getPositionAt, random text 9",
+            "getPositionAt, random text 9, again",
+            "getPositionAt, random text 10",
+            "getPositionAt, random text 10, again",
+            "getPositionAt, random text 11",
+            "getPositionAt, random text 11, again",
+            "getPositionAt, random text 12",
+            "getPositionAt, random text 12, again",
+            "getPositionAt, random text 13",
+            "getPositionAt, random text 13, again",
+            "getPositionAt, random text 14",
+            "getPositionAt, random text 14, again",
+            "getPositionAt, random text 15",
+            "getPositionAt, random text 15, again",
+            "getPositionAt, random text 16",
+            "getPositionAt, random text 16, again",
+            "getPositionAt, random text 17",
+            "getPositionAt, random text 17, again",
+            "getPositionAt, random text 18",
+            "getPositionAt, random text 18, again",
+            "getPositionAt, random text 19",
+            "getPositionAt, random text 19, again",
+            "getPositionAt, random text 20",
+            "getPositionAt, random text 20, again",
+            "getPositionAt, random text 21",
+            "getPositionAt, random text 21, again",
+            "getPositionAt, random text 22",
+            "getPositionAt, random text 22, again",
+            "getPositionAt, random text 23",
+            "getPositionAt, random text 23, again",
+            "getPositionAt, random text 24",
+            "getPositionAt, random text 24, again",
+            "getPositionAt, random text 25",
+            "getPositionAt, random text 25, again",
+            "getPositionAt, random text 26",
+            "getPositionAt, random text 26, again",
+            "getPositionAt, random text 27",
+            "getPositionAt, random text 27, again",
+            "getPositionAt, random text 28",
+            "getPositionAt, random text 28, again",
+            "getPositionAt, random text 29",
+            "getPositionAt, random text 29, again",
+            "getPositionAt, random text 30",
+            "getPositionAt, random text 30, again",
+            "getPositionAt, random text 31",
+            "getPositionAt, random text 31, again",
+            "getPositionAt, random text 32",
+            "getPositionAt, random text 32, again",
+            "getPositionAt, random text 33",
+            "getPositionAt, random text 33, again",
+            "getPositionAt, random text 34",
+            "getPositionAt, random text 34, again",
+            "getPositionAt, random text 35",
+            "getPositionAt, random text 35, again",
+            "getPositionAt, random text 36",
+            "getPositionAt, random text 36, again",
+            "getPositionAt, random text 37",
+            "getPositionAt, random text 37, again",
+            "getPositionAt, random text 38",
+            "getPositionAt, random text 38, again",
+            "getPositionAt, random text 39",
+            "getPositionAt, random text 39, again",
+            "getPositionAt, random text 40",
+            "getPositionAt, random text 40, again"
+          ],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "by": "remainingLines",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e12",
+          "title": "the old name read for the place in the node",
+          "verdict": "broke behaviour",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 13
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [
+            "getPositionAt, one piece",
+            "getPositionAt, one piece, again",
+            "getPositionAt, line feeds only",
+            "getPositionAt, line feeds only, again",
+            "getPositionAt, ends with a line feed",
+            "getPositionAt, ends with a line feed, again",
+            "getPositionAt, \\r\\n in two pieces",
+            "getPositionAt, \\r\\n in two pieces, again",
+            "getPositionAt, a lone \\r",
+            "getPositionAt, a lone \\r, again",
+            "getPositionAt, random text 1",
+            "getPositionAt, random text 1, again",
+            "getPositionAt, random text 2",
+            "getPositionAt, random text 2, again",
+            "getPositionAt, random text 3",
+            "getPositionAt, random text 3, again",
+            "getPositionAt, random text 4",
+            "getPositionAt, random text 4, again",
+            "getPositionAt, random text 5",
+            "getPositionAt, random text 5, again",
+            "getPositionAt, random text 6",
+            "getPositionAt, random text 6, again",
+            "getPositionAt, random text 7",
+            "getPositionAt, random text 7, again",
+            "getPositionAt, random text 8",
+            "getPositionAt, random text 8, again",
+            "getPositionAt, random text 9",
+            "getPositionAt, random text 9, again",
+            "getPositionAt, random text 10",
+            "getPositionAt, random text 10, again",
+            "getPositionAt, random text 11",
+            "getPositionAt, random text 11, again",
+            "getPositionAt, random text 12",
+            "getPositionAt, random text 12, again",
+            "getPositionAt, random text 13",
+            "getPositionAt, random text 13, again",
+            "getPositionAt, random text 14",
+            "getPositionAt, random text 14, again",
+            "getPositionAt, random text 15",
+            "getPositionAt, random text 15, again",
+            "getPositionAt, random text 16",
+            "getPositionAt, random text 16, again",
+            "getPositionAt, random text 17",
+            "getPositionAt, random text 17, again",
+            "getPositionAt, random text 18",
+            "getPositionAt, random text 18, again",
+            "getPositionAt, random text 19",
+            "getPositionAt, random text 19, again",
+            "getPositionAt, random text 20",
+            "getPositionAt, random text 20, again",
+            "getPositionAt, random text 21",
+            "getPositionAt, random text 21, again",
+            "getPositionAt, random text 22",
+            "getPositionAt, random text 22, again",
+            "getPositionAt, random text 23",
+            "getPositionAt, random text 23, again",
+            "getPositionAt, random text 24",
+            "getPositionAt, random text 24, again",
+            "getPositionAt, random text 25",
+            "getPositionAt, random text 25, again",
+            "getPositionAt, random text 26",
+            "getPositionAt, random text 26, again",
+            "getPositionAt, random text 27",
+            "getPositionAt, random text 27, again",
+            "getPositionAt, random text 28",
+            "getPositionAt, random text 28, again",
+            "getPositionAt, random text 29",
+            "getPositionAt, random text 29, again",
+            "getPositionAt, random text 30",
+            "getPositionAt, random text 30, again",
+            "getPositionAt, random text 31",
+            "getPositionAt, random text 31, again",
+            "getPositionAt, random text 32",
+            "getPositionAt, random text 32, again",
+            "getPositionAt, random text 33",
+            "getPositionAt, random text 33, again",
+            "getPositionAt, random text 34",
+            "getPositionAt, random text 34, again",
+            "getPositionAt, random text 35",
+            "getPositionAt, random text 35, again",
+            "getPositionAt, random text 36",
+            "getPositionAt, random text 36, again",
+            "getPositionAt, random text 37",
+            "getPositionAt, random text 37, again",
+            "getPositionAt, random text 38",
+            "getPositionAt, random text 38, again",
+            "getPositionAt, random text 39",
+            "getPositionAt, random text 39, again",
+            "getPositionAt, random text 40",
+            "getPositionAt, random text 40, again"
+          ],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "by": "remainingLines",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e13",
+          "title": "the old name read for the line in the node",
+          "verdict": "broke behaviour",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [
+            "getPositionAt, random text 1",
+            "getOffsetAt, random text 1",
+            "getPositionAt, random text 1, again",
+            "getOffsetAt, random text 1, again",
+            "getPositionAt, random text 2",
+            "getOffsetAt, random text 2",
+            "getPositionAt, random text 2, again",
+            "getOffsetAt, random text 2, again",
+            "getPositionAt, random text 3",
+            "getOffsetAt, random text 3",
+            "getPositionAt, random text 3, again",
+            "getOffsetAt, random text 3, again",
+            "getPositionAt, random text 4",
+            "getOffsetAt, random text 4",
+            "getPositionAt, random text 4, again",
+            "getOffsetAt, random text 4, again",
+            "getPositionAt, random text 5",
+            "getOffsetAt, random text 5",
+            "getPositionAt, random text 5, again",
+            "getOffsetAt, random text 5, again",
+            "getPositionAt, random text 6",
+            "getOffsetAt, random text 6",
+            "getPositionAt, random text 6, again",
+            "getOffsetAt, random text 6, again",
+            "getPositionAt, random text 7",
+            "getOffsetAt, random text 7",
+            "getPositionAt, random text 7, again",
+            "getOffsetAt, random text 7, again",
+            "getPositionAt, random text 8",
+            "getOffsetAt, random text 8",
+            "getPositionAt, random text 8, again",
+            "getOffsetAt, random text 8, again",
+            "getOffsetAt, random text 10",
+            "getOffsetAt, random text 10, again",
+            "getPositionAt, random text 11",
+            "getOffsetAt, random text 11",
+            "getPositionAt, random text 11, again",
+            "getOffsetAt, random text 11, again",
+            "getPositionAt, random text 12",
+            "getOffsetAt, random text 12",
+            "getPositionAt, random text 12, again",
+            "getOffsetAt, random text 12, again",
+            "getPositionAt, random text 13",
+            "getOffsetAt, random text 13",
+            "getPositionAt, random text 13, again",
+            "getOffsetAt, random text 13, again",
+            "getOffsetAt, random text 14",
+            "getOffsetAt, random text 14, again",
+            "getPositionAt, random text 15",
+            "getOffsetAt, random text 15",
+            "getPositionAt, random text 15, again",
+            "getOffsetAt, random text 15, again",
+            "getOffsetAt, random text 16",
+            "getOffsetAt, random text 16, again",
+            "getPositionAt, random text 17",
+            "getOffsetAt, random text 17",
+            "getPositionAt, random text 17, again",
+            "getOffsetAt, random text 17, again",
+            "getPositionAt, random text 18",
+            "getOffsetAt, random text 18",
+            "getPositionAt, random text 18, again",
+            "getOffsetAt, random text 18, again",
+            "getPositionAt, random text 19",
+            "getOffsetAt, random text 19",
+            "getPositionAt, random text 19, again",
+            "getOffsetAt, random text 19, again",
+            "getPositionAt, random text 20",
+            "getOffsetAt, random text 20",
+            "getPositionAt, random text 20, again",
+            "getOffsetAt, random text 20, again",
+            "getOffsetAt, random text 22",
+            "getOffsetAt, random text 22, again",
+            "getPositionAt, random text 24",
+            "getOffsetAt, random text 24",
+            "getPositionAt, random text 24, again",
+            "getOffsetAt, random text 24, again",
+            "getPositionAt, random text 25",
+            "getOffsetAt, random text 25",
+            "getPositionAt, random text 25, again",
+            "getOffsetAt, random text 25, again",
+            "getPositionAt, random text 26",
+            "getOffsetAt, random text 26",
+            "getPositionAt, random text 26, again",
+            "getOffsetAt, random text 26, again",
+            "getPositionAt, random text 27",
+            "getOffsetAt, random text 27",
+            "getPositionAt, random text 27, again",
+            "getOffsetAt, random text 27, again",
+            "getPositionAt, random text 28",
+            "getOffsetAt, random text 28",
+            "getPositionAt, random text 28, again",
+            "getOffsetAt, random text 28, again",
+            "getPositionAt, random text 29",
+            "getOffsetAt, random text 29",
+            "getPositionAt, random text 29, again",
+            "getOffsetAt, random text 29, again",
+            "getPositionAt, random text 30",
+            "getOffsetAt, random text 30",
+            "getPositionAt, random text 30, again",
+            "getOffsetAt, random text 30, again",
+            "getPositionAt, random text 31",
+            "getOffsetAt, random text 31",
+            "getPositionAt, random text 31, again",
+            "getOffsetAt, random text 31, again",
+            "getPositionAt, random text 33",
+            "getOffsetAt, random text 33",
+            "getPositionAt, random text 33, again",
+            "getOffsetAt, random text 33, again",
+            "getPositionAt, random text 34",
+            "getOffsetAt, random text 34",
+            "getPositionAt, random text 34, again",
+            "getOffsetAt, random text 34, again",
+            "getPositionAt, random text 35",
+            "getOffsetAt, random text 35",
+            "getPositionAt, random text 35, again",
+            "getOffsetAt, random text 35, again",
+            "getPositionAt, random text 36",
+            "getOffsetAt, random text 36",
+            "getPositionAt, random text 36, again",
+            "getOffsetAt, random text 36, again",
+            "getPositionAt, random text 37",
+            "getOffsetAt, random text 37",
+            "getPositionAt, random text 37, again",
+            "getOffsetAt, random text 37, again",
+            "getPositionAt, random text 38",
+            "getOffsetAt, random text 38",
+            "getPositionAt, random text 38, again",
+            "getOffsetAt, random text 38, again"
+          ],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "by": "remainingLines",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        },
+        {
+          "id": "e14",
+          "title": "the offset rounded and not held to 0",
+          "verdict": "broke behaviour",
+          "slower": false,
+          "nodesRead": {
+            "after": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            },
+            "before": {
+              "getOffsetAt": 12,
+              "getPositionAt": 20
+            }
+          },
+          "probes": 192,
+          "calls": 22520,
+          "differs": [
+            "getPositionAt, one piece",
+            "getPositionAt, one piece, again",
+            "getPositionAt, one piece, no line feed",
+            "getPositionAt, one piece, no line feed, again",
+            "getPositionAt, line feeds only",
+            "getPositionAt, line feeds only, again",
+            "getPositionAt, no line feed in five pieces",
+            "getPositionAt, no line feed in five pieces, again",
+            "getPositionAt, ends with a line feed",
+            "getPositionAt, ends with a line feed, again",
+            "getPositionAt, \\r\\n in two pieces",
+            "getPositionAt, \\r\\n in two pieces, again",
+            "getPositionAt, a lone \\r",
+            "getPositionAt, a lone \\r, again",
+            "getPositionAt, random text 1",
+            "getPositionAt, random text 1, again",
+            "getPositionAt, random text 2",
+            "getPositionAt, random text 2, again",
+            "getPositionAt, random text 3",
+            "getPositionAt, random text 3, again",
+            "getPositionAt, random text 4",
+            "getPositionAt, random text 4, again",
+            "getPositionAt, random text 5",
+            "getPositionAt, random text 5, again",
+            "getPositionAt, random text 6",
+            "getPositionAt, random text 6, again",
+            "getPositionAt, random text 7",
+            "getPositionAt, random text 7, again",
+            "getPositionAt, random text 8",
+            "getPositionAt, random text 8, again",
+            "getPositionAt, random text 9",
+            "getPositionAt, random text 9, again",
+            "getPositionAt, random text 10",
+            "getPositionAt, random text 10, again",
+            "getPositionAt, random text 11",
+            "getPositionAt, random text 11, again",
+            "getPositionAt, random text 12",
+            "getPositionAt, random text 12, again",
+            "getPositionAt, random text 13",
+            "getPositionAt, random text 13, again",
+            "getPositionAt, random text 14",
+            "getPositionAt, random text 14, again",
+            "getPositionAt, random text 15",
+            "getPositionAt, random text 15, again",
+            "getPositionAt, random text 16",
+            "getPositionAt, random text 16, again",
+            "getPositionAt, random text 17",
+            "getPositionAt, random text 17, again",
+            "getPositionAt, random text 18",
+            "getPositionAt, random text 18, again",
+            "getPositionAt, random text 19",
+            "getPositionAt, random text 19, again",
+            "getPositionAt, random text 20",
+            "getPositionAt, random text 20, again",
+            "getPositionAt, random text 21",
+            "getPositionAt, random text 21, again",
+            "getPositionAt, random text 22",
+            "getPositionAt, random text 22, again",
+            "getPositionAt, random text 23",
+            "getPositionAt, random text 23, again",
+            "getPositionAt, random text 24",
+            "getPositionAt, random text 24, again",
+            "getPositionAt, random text 25",
+            "getPositionAt, random text 25, again",
+            "getPositionAt, random text 26",
+            "getPositionAt, random text 26, again",
+            "getPositionAt, random text 27",
+            "getPositionAt, random text 27, again",
+            "getPositionAt, random text 28",
+            "getPositionAt, random text 28, again",
+            "getPositionAt, random text 29",
+            "getPositionAt, random text 29, again",
+            "getPositionAt, random text 30",
+            "getPositionAt, random text 30, again",
+            "getPositionAt, random text 31",
+            "getPositionAt, random text 31, again",
+            "getPositionAt, random text 32",
+            "getPositionAt, random text 32, again",
+            "getPositionAt, random text 33",
+            "getPositionAt, random text 33, again",
+            "getPositionAt, random text 34",
+            "getPositionAt, random text 34, again",
+            "getPositionAt, random text 35",
+            "getPositionAt, random text 35, again",
+            "getPositionAt, random text 36",
+            "getPositionAt, random text 36, again",
+            "getPositionAt, random text 37",
+            "getPositionAt, random text 37, again",
+            "getPositionAt, random text 38",
+            "getPositionAt, random text 38, again",
+            "getPositionAt, random text 39",
+            "getPositionAt, random text 39, again",
+            "getPositionAt, random text 40",
+            "getPositionAt, random text 40, again"
+          ],
+          "assignmentsLeft": 0,
+          "clearing": [
+            {
+              "fn": "getOffsetAt",
+              "parameter": "lineNumber",
+              "line": 21,
+              "assignments": 1,
+              "by": "remainingLines",
+              "cleared": "let copy"
+            },
+            {
+              "fn": "getPositionAt",
+              "parameter": "offset",
+              "line": 44,
+              "assignments": 3,
+              "cleared": "expression",
+              "how": "worked out where it's used"
+            }
+          ],
+          "names": {
+            "after": {
+              "all": 11,
+              "parameters": 0,
+              "variables": 11
+            },
+            "before": {
+              "all": 11,
+              "parameters": 2,
+              "variables": 9
+            }
+          },
+          "reports": {
+            "oxlint": 0,
+            "eslint": 0,
+            "biome": 0
+          },
+          "suppressions": 0,
+          "typeErrors": [],
+          "ownTests": {
+            "failed": 0,
+            "passed": 14
+          },
+          "changedFiles": [
+            "src/piece-tree.ts"
+          ]
+        }
+      ]
     }
   },
   "clearing": [

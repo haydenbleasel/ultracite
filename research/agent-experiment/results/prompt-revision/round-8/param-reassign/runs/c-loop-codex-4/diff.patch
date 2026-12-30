@@ -1,0 +1,240 @@
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -28,6 +28,27 @@
+   };
+ }
+ 
++function addConfiguredExperimentalFeature<
++  KeyType extends keyof ExperimentalConfig,
++>(
++  configuredExperimentalFeatures: ConfiguredExperimentalFeature[],
++  key: KeyType,
++  value: ExperimentalConfig[KeyType],
++  reason?: string
++) {
++  if (value !== defaultConfig.experimental[key]) {
++    configuredExperimentalFeatures.push({ key, value, reason });
++  }
++}
++
++function canEnableByDefault(
++  value: boolean | undefined,
++  isDefaultConfig: boolean
++) {
++  // Respect an explicit false in the user config.
++  return value === undefined || (isDefaultConfig && !value);
++}
++
+ /**
+  * @param phase - The command being run.
+  * @param userConfigModule - What importing `next.config.js` gave, if there is one.
+@@ -41,108 +62,56 @@
+   configuredExperimentalFeatures: ConfiguredExperimentalFeature[];
+ } {
+   const configuredExperimentalFeatures: ConfiguredExperimentalFeature[] = [];
++  const isDefaultConfig = !userConfigModule;
++  const config: NextConfig = isDefaultConfig
++    ? { ...defaultConfig }
++    : interopDefault(userConfigModule);
+ 
+-  if (userConfigModule) {
+-    const userConfig = interopDefault(userConfigModule);
+-
+-    if (userConfig.experimental) {
+-      for (const name of Object.keys(
+-        userConfig.experimental
+-      ) as (keyof ExperimentalConfig)[]) {
+-        addConfiguredExperimentalFeature(
+-          configuredExperimentalFeatures,
+-          name,
+-          userConfig.experimental[name]
+-        );
+-      }
++  if (!isDefaultConfig && config.experimental) {
++    for (const name of Object.keys(
++      config.experimental
++    ) as (keyof ExperimentalConfig)[]) {
++      addConfiguredExperimentalFeature(
++        configuredExperimentalFeatures,
++        name,
++        config.experimental[name]
++      );
+     }
+-
+-    enforceExperimentalFeatures(userConfig, {
+-      isDefaultConfig: false,
+-      configuredExperimentalFeatures,
+-      debugPrerender,
+-      phase,
+-    });
+-
+-    return {
+-      config: assignDefaults(userConfig),
+-      configuredExperimentalFeatures,
+-    };
+   }
+ 
+-  // always call assignDefaults to ensure settings
+-  // can be updated correctly even with no next.config.js
+-  const baseConfig: NextConfig = { ...defaultConfig };
+-
+-  enforceExperimentalFeatures(baseConfig, {
+-    isDefaultConfig: true,
+-    configuredExperimentalFeatures,
+-    debugPrerender,
+-    phase,
+-  });
+-
+-  return {
+-    config: assignDefaults(baseConfig),
+-    configuredExperimentalFeatures,
+-  };
+-}
+-
+-function enforceExperimentalFeatures(
+-  config: NextConfig,
+-  options: {
+-    isDefaultConfig: boolean;
+-    configuredExperimentalFeatures: ConfiguredExperimentalFeature[];
+-    debugPrerender: boolean | undefined;
+-    phase: PHASE_TYPE;
+-  }
+-) {
+-  const {
+-    configuredExperimentalFeatures,
+-    debugPrerender,
+-    isDefaultConfig,
+-    phase,
+-  } = options;
+-
+   config.experimental ??= {};
+ 
+   if (
+     debugPrerender &&
+     (phase === PHASE_PRODUCTION_BUILD || phase === PHASE_EXPORT)
+   ) {
+-    setExperimentalFeatureForDebugPrerender(
+-      config.experimental,
+-      "serverSourceMaps",
+-      true,
+-      configuredExperimentalFeatures
+-    );
++    const { experimental } = config;
++    const setFeature = <KeyType extends keyof ExperimentalConfig>(
++      key: KeyType,
++      value: Required<ExperimentalConfig>[KeyType]
++    ) => {
++      if (experimental[key] !== value) {
++        experimental[key] = value;
+ 
+-    setExperimentalFeatureForDebugPrerender(
+-      config.experimental,
+-      "serverMinification",
+-      false,
+-      configuredExperimentalFeatures
+-    );
++        const action = value ? "enabled" : "disabled";
++        addConfiguredExperimentalFeature(
++          configuredExperimentalFeatures,
++          key,
++          value,
++          `${action} by \`--debug-prerender\``
++        );
++      }
++    };
+ 
+-    setExperimentalFeatureForDebugPrerender(
+-      config.experimental,
+-      "prerenderEarlyExit",
+-      false,
+-      configuredExperimentalFeatures
+-    );
+-
+-    setExperimentalFeatureForDebugPrerender(
+-      config.experimental,
+-      "allowDevelopmentBuild",
+-      true,
+-      configuredExperimentalFeatures
+-    );
++    setFeature("serverSourceMaps", true);
++    setFeature("serverMinification", false);
++    setFeature("prerenderEarlyExit", false);
++    setFeature("allowDevelopmentBuild", true);
+   }
+ 
+   if (
+     process.env.__NEXT_CACHE_COMPONENTS === "true" &&
+-    // We do respect an explicit value in the user config.
+-    (config.cacheComponents === undefined ||
+-      (isDefaultConfig && !config.cacheComponents))
++    canEnableByDefault(config.cacheComponents, isDefaultConfig)
+   ) {
+     config.cacheComponents = true;
+   }
+@@ -153,17 +122,14 @@
+   // for projects that are already using Cache Components.
+   if (
+     config.cacheComponents &&
+-    (config.experimental.cachedNavigations === undefined ||
+-      (isDefaultConfig && !config.experimental.cachedNavigations))
++    canEnableByDefault(config.experimental.cachedNavigations, isDefaultConfig)
+   ) {
+     config.experimental.cachedNavigations = true;
+   }
+ 
+   if (
+     process.env.__NEXT_EXPERIMENTAL_STRICT_ROUTE_TYPES === "true" &&
+-    // We do respect an explicit value in the user config.
+-    (config.experimental.strictRouteTypes === undefined ||
+-      (isDefaultConfig && !config.experimental.strictRouteTypes))
++    canEnableByDefault(config.experimental.strictRouteTypes, isDefaultConfig)
+   ) {
+     config.experimental.strictRouteTypes = true;
+ 
+@@ -174,40 +140,11 @@
+       "enabled by `__NEXT_EXPERIMENTAL_STRICT_ROUTE_TYPES`"
+     );
+   }
+-}
+ 
+-function addConfiguredExperimentalFeature<
+-  KeyType extends keyof ExperimentalConfig,
+->(
+-  configuredExperimentalFeatures: ConfiguredExperimentalFeature[],
+-  key: KeyType,
+-  value: ExperimentalConfig[KeyType],
+-  reason?: string
+-) {
+-  if (value !== defaultConfig.experimental[key]) {
+-    configuredExperimentalFeatures.push({ key, value, reason });
+-  }
++  // always call assignDefaults to ensure settings
++  // can be updated correctly even with no next.config.js
++  return {
++    config: assignDefaults(config),
++    configuredExperimentalFeatures,
++  };
+ }
+-
+-function setExperimentalFeatureForDebugPrerender<
+-  KeyType extends keyof ExperimentalConfig,
+->(
+-  experimentalConfig: ExperimentalConfig,
+-  key: KeyType,
+-  value: ExperimentalConfig[KeyType],
+-  configuredExperimentalFeatures: ConfiguredExperimentalFeature[]
+-) {
+-  if (experimentalConfig[key] !== value) {
+-    experimentalConfig[key] = value;
+-
+-    const action =
+-      value === true ? "enabled" : value === false ? "disabled" : "set";
+-
+-    addConfiguredExperimentalFeature(
+-      configuredExperimentalFeatures,
+-      key,
+-      value,
+-      `${action} by \`--debug-prerender\``
+-    );
+-  }
+-}

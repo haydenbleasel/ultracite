@@ -1,0 +1,19 @@
+From microsoft/vscode at commit 959031245ebb1fe077e0d512e1397c0ae82006e4 (MIT; LICENSE.txt in this folder).
+src/ stands for the repository's src/vs/editor/common.
+
+Cut out of a larger class, the methods whole:
+  src/piece-tree.ts
+    https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts#L395
+    getOffsetAt, getPositionAt, getIndexOf, getAccumulatedValue, getLineFeedCnt and offsetInBuffer as they are.
+    positionInBuffer without its second form, which fills a cursor it's given.
+Cut to what the first file uses:
+  src/tree-node.ts
+    https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts#L105
+    https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/pieceTreeTextBuffer/rbTreeBase.ts#L8
+  src/line-starts.ts
+    https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/model/pieceTreeTextBuffer/pieceTreeBase.ts#L16
+  src/position.ts
+    https://github.com/microsoft/vscode/blob/959031245ebb1fe077e0d512e1397c0ae82006e4/src/vs/editor/common/core/position.ts#L24
+
+Written for this project: src/build-tree.ts, src/piece-tree.test.ts, package.json, tsconfig.json.
+Stub: stubs/bun-test.d.ts.

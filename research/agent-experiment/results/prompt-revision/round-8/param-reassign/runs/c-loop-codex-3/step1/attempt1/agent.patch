@@ -1,0 +1,178 @@
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -42,100 +42,53 @@
+ } {
+   const configuredExperimentalFeatures: ConfiguredExperimentalFeature[] = [];
+ 
+-  if (userConfigModule) {
+-    const userConfig = interopDefault(userConfigModule);
++  const isDefaultConfig = !userConfigModule;
++  const config: NextConfig = userConfigModule
++    ? interopDefault(userConfigModule)
++    : { ...defaultConfig };
+ 
+-    if (userConfig.experimental) {
+-      for (const name of Object.keys(
+-        userConfig.experimental
+-      ) as (keyof ExperimentalConfig)[]) {
+-        addConfiguredExperimentalFeature(
+-          configuredExperimentalFeatures,
+-          name,
+-          userConfig.experimental[name]
+-        );
+-      }
++  if (!isDefaultConfig && config.experimental) {
++    for (const name of Object.keys(
++      config.experimental
++    ) as (keyof ExperimentalConfig)[]) {
++      addConfiguredExperimentalFeature(
++        configuredExperimentalFeatures,
++        name,
++        config.experimental[name]
++      );
+     }
+-
+-    enforceExperimentalFeatures(userConfig, {
+-      isDefaultConfig: false,
+-      configuredExperimentalFeatures,
+-      debugPrerender,
+-      phase,
+-    });
+-
+-    return {
+-      config: assignDefaults(userConfig),
+-      configuredExperimentalFeatures,
+-    };
+   }
+ 
+-  // always call assignDefaults to ensure settings
+-  // can be updated correctly even with no next.config.js
+-  const baseConfig: NextConfig = { ...defaultConfig };
+-
+-  enforceExperimentalFeatures(baseConfig, {
+-    isDefaultConfig: true,
+-    configuredExperimentalFeatures,
+-    debugPrerender,
+-    phase,
+-  });
+-
+-  return {
+-    config: assignDefaults(baseConfig),
+-    configuredExperimentalFeatures,
+-  };
+-}
+-
+-function enforceExperimentalFeatures(
+-  config: NextConfig,
+-  options: {
+-    isDefaultConfig: boolean;
+-    configuredExperimentalFeatures: ConfiguredExperimentalFeature[];
+-    debugPrerender: boolean | undefined;
+-    phase: PHASE_TYPE;
+-  }
+-) {
+-  const {
+-    configuredExperimentalFeatures,
+-    debugPrerender,
+-    isDefaultConfig,
+-    phase,
+-  } = options;
+-
+   config.experimental ??= {};
+ 
+   if (
+     debugPrerender &&
+     (phase === PHASE_PRODUCTION_BUILD || phase === PHASE_EXPORT)
+   ) {
+-    setExperimentalFeatureForDebugPrerender(
+-      config.experimental,
+-      "serverSourceMaps",
+-      true,
+-      configuredExperimentalFeatures
+-    );
++    const { experimental } = config;
++    const setFeature = <KeyType extends keyof ExperimentalConfig>(
++      key: KeyType,
++      value: ExperimentalConfig[KeyType]
++    ) => {
++      if (experimental[key] !== value) {
++        experimental[key] = value;
+ 
+-    setExperimentalFeatureForDebugPrerender(
+-      config.experimental,
+-      "serverMinification",
+-      false,
+-      configuredExperimentalFeatures
+-    );
++        const action =
++          value === true ? "enabled" : value === false ? "disabled" : "set";
+ 
+-    setExperimentalFeatureForDebugPrerender(
+-      config.experimental,
+-      "prerenderEarlyExit",
+-      false,
+-      configuredExperimentalFeatures
+-    );
++        addConfiguredExperimentalFeature(
++          configuredExperimentalFeatures,
++          key,
++          value,
++          `${action} by \`--debug-prerender\``
++        );
++      }
++    };
+ 
+-    setExperimentalFeatureForDebugPrerender(
+-      config.experimental,
+-      "allowDevelopmentBuild",
+-      true,
+-      configuredExperimentalFeatures
+-    );
++    setFeature("serverSourceMaps", true);
++    setFeature("serverMinification", false);
++    setFeature("prerenderEarlyExit", false);
++    setFeature("allowDevelopmentBuild", true);
+   }
+ 
+   if (
+@@ -174,6 +127,13 @@
+       "enabled by `__NEXT_EXPERIMENTAL_STRICT_ROUTE_TYPES`"
+     );
+   }
++
++  // always call assignDefaults to ensure settings
++  // can be updated correctly even with no next.config.js
++  return {
++    config: assignDefaults(config),
++    configuredExperimentalFeatures,
++  };
+ }
+ 
+ function addConfiguredExperimentalFeature<
+@@ -188,26 +148,3 @@
+     configuredExperimentalFeatures.push({ key, value, reason });
+   }
+ }
+-
+-function setExperimentalFeatureForDebugPrerender<
+-  KeyType extends keyof ExperimentalConfig,
+->(
+-  experimentalConfig: ExperimentalConfig,
+-  key: KeyType,
+-  value: ExperimentalConfig[KeyType],
+-  configuredExperimentalFeatures: ConfiguredExperimentalFeature[]
+-) {
+-  if (experimentalConfig[key] !== value) {
+-    experimentalConfig[key] = value;
+-
+-    const action =
+-      value === true ? "enabled" : value === false ? "disabled" : "set";
+-
+-    addConfiguredExperimentalFeature(
+-      configuredExperimentalFeatures,
+-      key,
+-      value,
+-      `${action} by \`--debug-prerender\``
+-    );
+-  }
+-}

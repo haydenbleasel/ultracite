@@ -1,0 +1,23 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing src/elementVersion.ts (3 issues) with Claude Code…
+  ✗ src/elementVersion.ts:55:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:56:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:57:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  Claude Code left 3 issues for you to decide:
+  I left all three issues for review and didn't change `src/elementVersion.ts`. `bumpVersion` is meant to change the element it's given, and two callers depend on that.
+  
+  - **`src/duplicate.ts:55`**: `duplicateElement` calls `bumpVersion(copy)` and ignores the return value. If `bumpVersion` returned a new object instead, the duplicate would keep the original's `version` and `versionNonce`.
+  - **`src/duplicate.ts:121`**: `reconcileDuplicatedElements` calls `bumpVersion(duplicate)` and also ignores the return value. The same object is in `duplicatesMap` and in the `duplicatedElements` array it returns, so it has to be updated in place.
+  
+  The existing tests I found for `bumpVersion` only check its return value, so they wouldn't catch this break directly.
+  
+  Within this file, I could only silence the rule by hiding the same mutation, either behind an alias (`const target = element`) or with `Object.assign(element, …)`. Neither fixes the underlying problem.
+  
+  **Ways to resolve it:**
+  - **Make `bumpVersion` pure:** return `{ ...element, version, versionNonce, updated }` and update both callers in `src/duplicate.ts` to use the result. `duplicateElement` is simple. `reconcileDuplicatedElements` is harder because it would need to put the new object into both the map and the returned array, and anyone holding the original duplicate objects would no longer see the update. `src/restore.ts:38` already uses the return value, but its input elements would no longer be changed.
+  - **Keep the mutation:** if updating in place is intended, as the `Mutable<ExcalidrawElement>` type suggests, allow it for this function in the lint configuration.
+│
+└  Fixed 0 of 3 issues with Claude Code. 3 left for you to decide.
+

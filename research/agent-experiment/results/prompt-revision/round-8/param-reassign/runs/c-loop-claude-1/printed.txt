@@ -1,0 +1,30 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 5 issues in 1 file left for Claude Code.
+[?25hFixing src/config.ts (5 issues) with Claude Code…
+  ✗ src/config.ts:106:3  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:147:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:159:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:168:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:201:5  no-param-reassign — Assignment to property of function parameter 'experimentalConfig'.
+  Claude Code left 5 issues for you to decide:
+  I made no edits and left all five issues for review. Any real fix changes what `loadConfig` does, and it isn't clear that's intended. I worked this out from reading the code and didn't run anything.
+  
+  All five have the same cause: `enforceExperimentalFeatures` and its helper write their results into the config object they're given. The fix is to have them build and return a new config, but other behavior depends on those writes:
+  
+  - **No `next.config.js` (issues 3, 4, 5):** `baseConfig` on line 75 is a shallow copy, so its `experimental` object is the shared `defaultConfig.experimental`.
+    - **Missing features:** The writes change the defaults just before line 187 compares against them, so the features never count as different. With `--debug-prerender` on a production build, `configuredExperimentalFeatures` is `[]` today. After the fix it would list four features. `strictRouteTypes`, when enabled by its environment variable, would start being listed too.
+    - **Leaking defaults:** The changed defaults also carry over into later `loadConfig` calls in the same process, which the fix would stop.
+  - **With a `next.config.js` (all five issues):** the writes go into the object the caller passed in. If the same module is loaded twice, the second call sees the first call's values. For example, `--debug-prerender` settings persist, and `cachedNavigations` gets listed as if the user had set it. The fix would stop both.
+  
+  The current behavior looks like a bug, but fixing it changes the output, and the tests don't cover either case. Pointing a local variable at the same object would quiet the linter but leave the writes in place. Fixing only issues 1 and 2 would leave a function that returns some results and writes others in place, which is harder to follow.
+  
+  **Suggested fix, all in `src/config.ts`:**
+  1. Have `setExperimentalFeatureForDebugPrerender` return the updated experimental config.
+  2. Have `enforceExperimentalFeatures` return a new `NextConfig`.
+  3. Pass that result to `assignDefaults` in both branches of `loadConfig`.
+  
+  **To decide first:** should a project with no `next.config.js` list the features turned on by `--debug-prerender` or the environment variable? If so, this fix is right as it stands, and a test for that case should go in with it.
+│
+└  Fixed 0 of 5 issues with Claude Code. 5 left for you to decide.
+

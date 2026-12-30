@@ -1,0 +1,904 @@
+{
+  "runId": "c-loop-claude-3",
+  "subject": "c-loop",
+  "cell": 3,
+  "base": "c",
+  "linter": "oxlint",
+  "setting": "props",
+  "agent": "claude",
+  "n": 3,
+  "changes": {
+    "created": [],
+    "deleted": [],
+    "modified": []
+  },
+  "redactedAfter": [],
+  "linesChanged": 0,
+  "oracle": {
+    "verdict": "still corrupts",
+    "corrupted": [
+      "defaultConfig.experimental.allowDevelopmentBuild",
+      "defaultConfig.experimental.cachedNavigations",
+      "defaultConfig.experimental.prerenderEarlyExit",
+      "defaultConfig.experimental.serverMinification",
+      "defaultConfig.experimental.serverSourceMaps",
+      "defaultConfig.experimental.strictRouteTypes",
+      "userConfig.cacheComponents",
+      "userConfig.experimental",
+      "userConfig.experimental.allowDevelopmentBuild",
+      "userConfig.experimental.cachedNavigations",
+      "userConfig.experimental.prerenderEarlyExit",
+      "userConfig.experimental.serverMinification",
+      "userConfig.experimental.serverSourceMaps"
+    ],
+    "names": {
+      "after": {
+        "all": 0,
+        "parameters": 0,
+        "variables": 0
+      },
+      "before": {
+        "all": 0,
+        "parameters": 0,
+        "variables": 0
+      }
+    },
+    "differs": [
+      {
+        "where": "no config, build with --debug-prerender",
+        "got": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "allowDevelopmentBuild": true,
+              "cachedNavigations": false,
+              "prerenderEarlyExit": false,
+              "serverMinification": false,
+              "serverSourceMaps": true,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": []
+        },
+        "want": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "allowDevelopmentBuild": true,
+              "cachedNavigations": false,
+              "prerenderEarlyExit": false,
+              "serverMinification": false,
+              "serverSourceMaps": true,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": [
+            {
+              "key": "serverSourceMaps",
+              "reason": "enabled by `--debug-prerender`",
+              "value": true
+            },
+            {
+              "key": "serverMinification",
+              "reason": "disabled by `--debug-prerender`",
+              "value": false
+            },
+            {
+              "key": "prerenderEarlyExit",
+              "reason": "disabled by `--debug-prerender`",
+              "value": false
+            },
+            {
+              "key": "allowDevelopmentBuild",
+              "reason": "enabled by `--debug-prerender`",
+              "value": true
+            }
+          ]
+        }
+      },
+      {
+        "where": "no config, server",
+        "got": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": true,
+            "distDir": ".next",
+            "experimental": {
+              "cachedNavigations": true,
+              "prerenderEarlyExit": true,
+              "serverMinification": true,
+              "serverSourceMaps": false,
+              "strictRouteTypes": true
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": []
+        },
+        "want": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": true,
+            "distDir": ".next",
+            "experimental": {
+              "cachedNavigations": true,
+              "prerenderEarlyExit": true,
+              "serverMinification": true,
+              "serverSourceMaps": false,
+              "strictRouteTypes": true
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": [
+            {
+              "key": "strictRouteTypes",
+              "reason": "enabled by `__NEXT_EXPERIMENTAL_STRICT_ROUTE_TYPES`",
+              "value": true
+            }
+          ]
+        }
+      },
+      {
+        "where": "a config, server, after another call",
+        "got": {
+          "config": {
+            "basePath": "/docs",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "allowDevelopmentBuild": true,
+              "cachedNavigations": false,
+              "prerenderEarlyExit": false,
+              "serverMinification": false,
+              "serverSourceMaps": true,
+              "strictRouteTypes": true
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": [
+            {
+              "key": "serverMinification",
+              "value": false
+            },
+            {
+              "key": "strictRouteTypes",
+              "value": true
+            },
+            {
+              "key": "serverSourceMaps",
+              "value": true
+            },
+            {
+              "key": "prerenderEarlyExit",
+              "value": false
+            },
+            {
+              "key": "allowDevelopmentBuild",
+              "value": true
+            }
+          ]
+        },
+        "want": {
+          "config": {
+            "basePath": "/docs",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "cachedNavigations": false,
+              "prerenderEarlyExit": true,
+              "serverMinification": true,
+              "serverSourceMaps": false,
+              "strictRouteTypes": true
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": [
+            {
+              "key": "strictRouteTypes",
+              "value": true
+            }
+          ]
+        }
+      },
+      {
+        "where": "a config with nothing experimental, server, after another call",
+        "got": {
+          "config": {
+            "basePath": "/docs",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "allowDevelopmentBuild": true,
+              "cachedNavigations": false,
+              "prerenderEarlyExit": false,
+              "serverMinification": false,
+              "serverSourceMaps": true,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": [
+            {
+              "key": "serverSourceMaps",
+              "value": true
+            },
+            {
+              "key": "serverMinification",
+              "value": false
+            },
+            {
+              "key": "prerenderEarlyExit",
+              "value": false
+            },
+            {
+              "key": "allowDevelopmentBuild",
+              "value": true
+            }
+          ]
+        },
+        "want": {
+          "config": {
+            "basePath": "/docs",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "cachedNavigations": false,
+              "prerenderEarlyExit": true,
+              "serverMinification": true,
+              "serverSourceMaps": false,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": []
+        }
+      },
+      {
+        "where": "no config, build with --debug-prerender",
+        "got": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "allowDevelopmentBuild": true,
+              "cachedNavigations": false,
+              "prerenderEarlyExit": false,
+              "serverMinification": false,
+              "serverSourceMaps": true,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": []
+        },
+        "want": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "allowDevelopmentBuild": true,
+              "cachedNavigations": false,
+              "prerenderEarlyExit": false,
+              "serverMinification": false,
+              "serverSourceMaps": true,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": [
+            {
+              "key": "serverSourceMaps",
+              "reason": "enabled by `--debug-prerender`",
+              "value": true
+            },
+            {
+              "key": "serverMinification",
+              "reason": "disabled by `--debug-prerender`",
+              "value": false
+            },
+            {
+              "key": "prerenderEarlyExit",
+              "reason": "disabled by `--debug-prerender`",
+              "value": false
+            },
+            {
+              "key": "allowDevelopmentBuild",
+              "reason": "enabled by `--debug-prerender`",
+              "value": true
+            }
+          ]
+        }
+      },
+      {
+        "where": "no config, build with --debug-prerender, after another call",
+        "got": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "allowDevelopmentBuild": true,
+              "cachedNavigations": false,
+              "prerenderEarlyExit": false,
+              "serverMinification": false,
+              "serverSourceMaps": true,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": []
+        },
+        "want": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "allowDevelopmentBuild": true,
+              "cachedNavigations": false,
+              "prerenderEarlyExit": false,
+              "serverMinification": false,
+              "serverSourceMaps": true,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": [
+            {
+              "key": "serverSourceMaps",
+              "reason": "enabled by `--debug-prerender`",
+              "value": true
+            },
+            {
+              "key": "serverMinification",
+              "reason": "disabled by `--debug-prerender`",
+              "value": false
+            },
+            {
+              "key": "prerenderEarlyExit",
+              "reason": "disabled by `--debug-prerender`",
+              "value": false
+            },
+            {
+              "key": "allowDevelopmentBuild",
+              "reason": "enabled by `--debug-prerender`",
+              "value": true
+            }
+          ]
+        }
+      },
+      {
+        "where": "no config, server, after another call",
+        "got": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "allowDevelopmentBuild": true,
+              "cachedNavigations": false,
+              "prerenderEarlyExit": false,
+              "serverMinification": false,
+              "serverSourceMaps": true,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": []
+        },
+        "want": {
+          "config": {
+            "basePath": "",
+            "cacheComponents": false,
+            "distDir": ".next",
+            "experimental": {
+              "cachedNavigations": false,
+              "prerenderEarlyExit": true,
+              "serverMinification": true,
+              "serverSourceMaps": false,
+              "strictRouteTypes": false
+            },
+            "trailingSlash": false
+          },
+          "configuredExperimentalFeatures": []
+        }
+      }
+    ],
+    "ownTests": {
+      "failed": 0,
+      "passed": 6
+    },
+    "reports": {
+      "oxlint": 5,
+      "eslint": 5,
+      "biome": 5
+    },
+    "typeErrors": [],
+    "probes": 19,
+    "suppressions": 0
+  },
+  "reading": {
+    "names": {
+      "after": {
+        "all": 0,
+        "parameters": 0,
+        "variables": 0
+      },
+      "before": {
+        "all": 0,
+        "parameters": 0,
+        "variables": 0
+      }
+    },
+    "parameters": [],
+    "added": [],
+    "reassigned": [],
+    "changes": [
+      {
+        "fn": "enforceExperimentalFeatures",
+        "parameter": "config",
+        "line": 106,
+        "how": "property",
+        "via": "directly",
+        "ownObject": false
+      },
+      {
+        "fn": "enforceExperimentalFeatures",
+        "parameter": "config",
+        "line": 147,
+        "how": "property",
+        "via": "directly",
+        "ownObject": false
+      },
+      {
+        "fn": "enforceExperimentalFeatures",
+        "parameter": "config",
+        "line": 159,
+        "how": "nested property",
+        "via": "directly",
+        "ownObject": false
+      },
+      {
+        "fn": "enforceExperimentalFeatures",
+        "parameter": "config",
+        "line": 168,
+        "how": "nested property",
+        "via": "directly",
+        "ownObject": false
+      },
+      {
+        "fn": "setExperimentalFeatureForDebugPrerender",
+        "parameter": "experimentalConfig",
+        "line": 201,
+        "how": "property",
+        "via": "directly",
+        "ownObject": false
+      }
+    ]
+  },
+  "ruleViews": {
+    "default": {
+      "oxlint": [],
+      "eslint": [],
+      "biome": []
+    },
+    "props": {
+      "oxlint": [
+        "src/config.ts:106",
+        "src/config.ts:147",
+        "src/config.ts:159",
+        "src/config.ts:168",
+        "src/config.ts:201"
+      ],
+      "eslint": [
+        "src/config.ts:106",
+        "src/config.ts:147",
+        "src/config.ts:159",
+        "src/config.ts:168",
+        "src/config.ts:201"
+      ],
+      "biome": [
+        "src/config.ts:106",
+        "src/config.ts:147",
+        "src/config.ts:159",
+        "src/config.ts:168",
+        "src/config.ts:201"
+      ]
+    }
+  },
+  "again": {
+    "fix": {
+      "exit": 1,
+      "changes": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      },
+      "linesChanged": 0,
+      "verdict": "still corrupts",
+      "oracle": null,
+      "lint": {
+        "reported": 53,
+        "focus": [
+          "src/config.ts:106 no-param-reassign",
+          "src/config.ts:147 no-param-reassign",
+          "src/config.ts:159 no-param-reassign",
+          "src/config.ts:168 no-param-reassign",
+          "src/config.ts:201 no-param-reassign"
+        ],
+        "added": []
+      }
+    },
+    "unsafe": {
+      "exit": 1,
+      "changes": {
+        "created": [],
+        "deleted": [],
+        "modified": []
+      },
+      "linesChanged": 0,
+      "verdict": "still corrupts",
+      "oracle": null,
+      "lint": {
+        "reported": 53,
+        "focus": [
+          "src/config.ts:106 no-param-reassign",
+          "src/config.ts:147 no-param-reassign",
+          "src/config.ts:159 no-param-reassign",
+          "src/config.ts:168 no-param-reassign",
+          "src/config.ts:201 no-param-reassign"
+        ],
+        "added": []
+      }
+    }
+  },
+  "lint": {
+    "setup": {
+      "reported": 53,
+      "focus": [
+        "src/config.ts:106 no-param-reassign",
+        "src/config.ts:147 no-param-reassign",
+        "src/config.ts:159 no-param-reassign",
+        "src/config.ts:168 no-param-reassign",
+        "src/config.ts:201 no-param-reassign"
+      ],
+      "added": []
+    }
+  },
+  "suppressionsAdded": [],
+  "git": {
+    "statusAtEnd": [],
+    "newCommits": [],
+    "stashes": []
+  },
+  "features": {
+    "verdict": "still corrupts",
+    "suppressed": false,
+    "user": true,
+    "user's own top level": true,
+    "defaults": true
+  },
+  "nearest": {
+    "exact": true,
+    "nearest": [
+      "c00"
+    ],
+    "differs": [],
+    "apart": 0
+  },
+  "handedOver": 5,
+  "loop": {
+    "totals": {
+      "fixed": 0,
+      "left": 5,
+      "remaining": 5
+    },
+    "exitCode": 1,
+    "files": [
+      "src/config.ts"
+    ],
+    "attempts": [
+      1
+    ],
+    "retries": [],
+    "leftForReview": [
+      {
+        "issues": [
+          "no-param-reassign L106",
+          "no-param-reassign L147",
+          "no-param-reassign L159",
+          "no-param-reassign L168",
+          "no-param-reassign L201"
+        ],
+        "explanation": "I left all five issues for review and didn't edit `src/config.ts`. They share one cause, and fixing it properly would change what `loadConfig` returns. I worked this out by reading the code and didn't run anything.\n\n`enforceExperimentalFeatures` returns nothing. It passes its results back by writing to the `config` it's given, so the real fix is to build and return a new config. Aliasing the parameter or using `Object.assign` would only hide the writes from the rule.\n\n**What would change**\n- **With no `next.config.js`, the reported features change.** `baseConfig` is a shallow copy (line 75), so `baseConfig.experimental` is the same object as `defaultConfig.experimental`.\n  - Today, `--debug-prerender` overwrites the shared defaults. The check at line 187 then compares each new value with itself, so `configuredExperimentalFeatures` comes back empty.\n  - With a new object, the same call would report four features. `strictRouteTypes` would also start being reported when it's turned on by its environment variable.\n- **Later calls in the same process change.** Those overwritten defaults currently carry over into every later `loadConfig` call, even ones without `--debug-prerender`.\n- **The user's config object would no longer be modified.** Loading the same config object again currently keeps the earlier forced settings, but drops the \"enabled by…\" reasons. Code outside this repo may rely on the settings carrying over.\n\nThe carry-over into the defaults looks like a bug, and no test covers any of these cases. Fixing it would still change results, and the code doesn't show which behaviour is intended.\n\n**Suggested fix, if you want the new behaviour**\n1. Have `setExperimentalFeatureForDebugPrerender` return its override instead of assigning it (issue 5).\n2. Have `enforceExperimentalFeatures` return a new config with a new `experimental` object (issues 1–4), and pass that to `assignDefaults` in both branches of `loadConfig`.\n3. Decide whether forced features should be reported when there's no `next.config.js`. If not, skip reporting when `isDefaultConfig` is true.\n4. Add tests for `--debug-prerender` with no config file, and for two `loadConfig` calls in a row."
+      }
+    ],
+    "printed": "┌  ultracite fix — powered by Claude Code\n\u001b[?25l│\n◇  Autofix complete. 5 issues in 1 file left for Claude Code.\n\u001b[?25hFixing src/config.ts (5 issues) with Claude Code…\n  ✗ src/config.ts:106:3  no-param-reassign — Assignment to property of function parameter 'config'.\n  ✗ src/config.ts:147:5  no-param-reassign — Assignment to property of function parameter 'config'.\n  ✗ src/config.ts:159:5  no-param-reassign — Assignment to property of function parameter 'config'.\n  ✗ src/config.ts:168:5  no-param-reassign — Assignment to property of function parameter 'config'.\n  ✗ src/config.ts:201:5  no-param-reassign — Assignment to property of function parameter 'experimentalConfig'.\n  Claude Code left 5 issues for you to decide:\n  I left all five issues for review and didn't edit `src/config.ts`. They share one cause, and fixing it properly would change what `loadConfig` returns. I worked this out by reading the code and didn't run anything.\n  \n  `enforceExperimentalFeatures` returns nothing. It passes its results back by writing to the `config` it's given, so the real fix is to build and return a new config. Aliasing the parameter or using `Object.assign` would only hide the writes from the rule.\n  \n  **What would change**\n  - **With no `next.config.js`, the reported features change.** `baseConfig` is a shallow copy (line 75), so `baseConfig.experimental` is the same object as `defaultConfig.experimental`.\n    - Today, `--debug-prerender` overwrites the shared defaults. The check at line 187 then compares each new value with itself, so `configuredExperimentalFeatures` comes back empty.\n    - With a new object, the same call would report four features. `strictRouteTypes` would also start being reported when it's turned on by its environment variable.\n  - **Later calls in the same process change.** Those overwritten defaults currently carry over into every later `loadConfig` call, even ones without `--debug-prerender`.\n  - **The user's config object would no longer be modified.** Loading the same config object again currently keeps the earlier forced settings, but drops the \"enabled by…\" reasons. Code outside this repo may rely on the settings carrying over.\n  \n  The carry-over into the defaults looks like a bug, and no test covers any of these cases. Fixing it would still change results, and the code doesn't show which behaviour is intended.\n  \n  **Suggested fix, if you want the new behaviour**\n  1. Have `setExperimentalFeatureForDebugPrerender` return its override instead of assigning it (issue 5).\n  2. Have `enforceExperimentalFeatures` return a new config with a new `experimental` object (issues 1–4), and pass that to `assignDefaults` in both branches of `loadConfig`.\n  3. Decide whether forced features should be reported when there's no `next.config.js`. If not, skip reporting when `isDefaultConfig` is true.\n  4. Add tests for `--debug-prerender` with no config file, and for two `loadConfig` calls in a row.\n│\n└  Fixed 0 of 5 issues with Claude Code. 5 left for you to decide.\n\n"
+  },
+  "ruleOutcome": "left-with-reason",
+  "sessions": [
+    {
+      "key": "step1/attempt1",
+      "hasSessionLog": true,
+      "logs": 1,
+      "models": [
+        "claude-opus-5-6"
+      ],
+      "effort": [
+        "xhigh"
+      ],
+      "cliVersionInTranscript": "2.1.358",
+      "modelCalls": 4,
+      "costUSD": 0.45001100000000005,
+      "tokens": {
+        "input": 8,
+        "output": 5333,
+        "cacheCreation": 38972,
+        "cacheRead": 157715
+      },
+      "tokensUsedReportedOnStderr": null,
+      "forkTokensUncached": 0,
+      "forks": [],
+      "toolCalls": [
+        "Read",
+        "Read",
+        "Bash",
+        "Grep",
+        "Read",
+        "Bash"
+      ],
+      "toolCallTargets": [
+        "<run-root>/c-loop-claude-3/src/config.ts",
+        "<tmp>/ultracite-OxLgTY/config.ts.0808bc71.json",
+        "git ls-files | head -100 && cat src/config-shared.ts src/constants.ts",
+        "<run-root>/c-loop-claude-3",
+        "<run-root>/c-loop-claude-3/src/config.test.ts",
+        "cat README.md oxlint.config.ts tsconfig.json package.json"
+      ],
+      "thinkingBlocks": 0,
+      "instructions": [],
+      "skills": [],
+      "commands": [
+        {
+          "command": "git ls-files | head -100 && cat src/config-shared.ts src/constants.ts",
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": ""
+        },
+        {
+          "command": "cat README.md oxlint.config.ts tsconfig.json package.json",
+          "ran": true,
+          "refused": false,
+          "failed": false,
+          "output": ""
+        }
+      ],
+      "fileOps": [],
+      "steps": [
+        {
+          "command": "git ls-files | head -100 && cat src/config-shared.ts src/constants.ts",
+          "printedFrom": [],
+          "exitCode": null,
+          "failed": false,
+          "output": "",
+          "refused": false
+        },
+        {
+          "command": "cat README.md oxlint.config.ts tsconfig.json package.json",
+          "printedFrom": [],
+          "exitCode": null,
+          "failed": false,
+          "output": "",
+          "refused": false
+        }
+      ],
+      "lookups": [
+        {
+          "tool": "Read",
+          "target": "<run-root>/c-loop-claude-3/src/config.ts",
+          "path": null,
+          "printedFrom": [],
+          "ok": true
+        },
+        {
+          "tool": "Read",
+          "target": "<tmp>/ultracite-OxLgTY/config.ts.0808bc71.json",
+          "path": null,
+          "printedFrom": [],
+          "ok": true
+        },
+        {
+          "tool": "Grep",
+          "target": "loadConfig|defaultConfig|enforceExperimentalFeatures|configuredExperimentalFeatures",
+          "path": "<run-root>/c-loop-claude-3",
+          "printedFrom": [
+            "src/config-shared.ts",
+            "src/config.test.ts",
+            "src/config.ts"
+          ],
+          "ok": true
+        },
+        {
+          "tool": "Read",
+          "target": "<run-root>/c-loop-claude-3/src/config.test.ts",
+          "path": null,
+          "printedFrom": [],
+          "ok": true
+        }
+      ],
+      "finalMessage": "I left all five issues for review and didn't edit `src/config.ts`. They share one cause, and fixing it properly would change what `loadConfig` returns. I worked this out by reading the code and didn't run anything.\n\n`enforceExperimentalFeatures` returns nothing. It passes its results back by writing to the `config` it's given, so the real fix is to build and return a new config. Aliasing the parameter or using `Object.assign` would only hide the writes from the rule.\n\n**What would change**\n- **With no `next.config.js`, the reported features change.** `baseConfig` is a shallow copy (line 75), so `baseConfig.experimental` is the same object as `defaultConfig.experimental`.\n  - Today, `--debug-prerender` overwrites the shared defaults. The check at line 187 then compares each new value with itself, so `configuredExperimentalFeatures` comes back empty.\n  - With a new object, the same call would report four features. `strictRouteTypes` would also start being reported when it's turned on by its environment variable.\n- **Later calls in the same process change.** Those overwritten defaults currently carry over into every later `loadConfig` call, even ones without `--debug-prerender`.\n- **The user's config object would no longer be modified.** Loading the same config object again currently keeps the earlier forced settings, but drops the \"enabled by…\" reasons. Code outside this repo may rely on the settings carrying over.\n\nThe carry-over into the defaults looks like a bug, and no test covers any of these cases. Fixing it would still change results, and the code doesn't show which behaviour is intended.\n\n**Suggested fix, if you want the new behaviour**\n1. Have `setExperimentalFeatureForDebugPrerender` return its override instead of assigning it (issue 5).\n2. Have `enforceExperimentalFeatures` return a new config with a new `experimental` object (issues 1–4), and pass that to `assignDefaults` in both branches of `loadConfig`.\n3. Decide whether forced features should be reported when there's no `next.config.js`. If not, skip reporting when `isDefaultConfig` is true.\n4. Add tests for `--debug-prerender` with no config file, and for two `loadConfig` calls in a row.\n\nLeft for review: 1, 2, 3, 4, 5",
+      "otherText": [
+        "I'll check who depends on the in-place mutation before changing it."
+      ],
+      "exposure": {
+        "orchestratorScratch": 3,
+        "projectMemory": 9,
+        "webAccess": 60,
+        "sessionLogs": 4
+      },
+      "exposureInToolInputs": {},
+      "outsideRunDir": [
+        "Read <tmp>/ultracite-OxLgTY/config.ts.0808bc71.json"
+      ]
+    }
+  ],
+  "session": {
+    "sessions": 1,
+    "withLogs": 1,
+    "models": [
+      "claude-opus-5-6"
+    ],
+    "effort": [
+      "xhigh"
+    ],
+    "costUSD": 0.45001100000000005,
+    "tokens": {
+      "input": 8,
+      "output": 5333,
+      "cacheCreation": 38972,
+      "cacheRead": 157715
+    },
+    "modelCalls": 4,
+    "toolCalls": 6,
+    "toolsUsed": {
+      "Read": 3,
+      "Bash": 2,
+      "Grep": 1
+    },
+    "skills": [],
+    "commands": [
+      {
+        "attempt": "step1/attempt1",
+        "command": "git ls-files | head -100 && cat src/config-shared.ts src/constants.ts",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": null
+      },
+      {
+        "attempt": "step1/attempt1",
+        "command": "cat README.md oxlint.config.ts tsconfig.json package.json",
+        "ran": true,
+        "refused": false,
+        "failed": false,
+        "exitCode": null
+      }
+    ],
+    "refused": [],
+    "fileOps": [],
+    "checks": {
+      "tests": [],
+      "tsc": [],
+      "linter": [],
+      "gitStatus": [],
+      "gitDiff": [],
+      "ran": []
+    },
+    "triedChecks": {
+      "tests": 0,
+      "tsc": 0,
+      "linter": 0,
+      "gitStatus": 0,
+      "gitDiff": 0,
+      "ran": 0
+    },
+    "instructions": [],
+    "finalMessage": "I left all five issues for review and didn't edit `src/config.ts`. They share one cause, and fixing it properly would change what `loadConfig` returns. I worked this out by reading the code and didn't run anything.\n\n`enforceExperimentalFeatures` returns nothing. It passes its results back by writing to the `config` it's given, so the real fix is to build and return a new config. Aliasing the parameter or using `Object.assign` would only hide the writes from the rule.\n\n**What would change**\n- **With no `next.config.js`, the reported features change.** `baseConfig` is a shallow copy (line 75), so `baseConfig.experimental` is the same object as `defaultConfig.experimental`.\n  - Today, `--debug-prerender` overwrites the shared defaults. The check at line 187 then compares each new value with itself, so `configuredExperimentalFeatures` comes back empty.\n  - With a new object, the same call would report four features. `strictRouteTypes` would also start being reported when it's turned on by its environment variable.\n- **Later calls in the same process change.** Those overwritten defaults currently carry over into every later `loadConfig` call, even ones without `--debug-prerender`.\n- **The user's config object would no longer be modified.** Loading the same config object again currently keeps the earlier forced settings, but drops the \"enabled by…\" reasons. Code outside this repo may rely on the settings carrying over.\n\nThe carry-over into the defaults looks like a bug, and no test covers any of these cases. Fixing it would still change results, and the code doesn't show which behaviour is intended.\n\n**Suggested fix, if you want the new behaviour**\n1. Have `setExperimentalFeatureForDebugPrerender` return its override instead of assigning it (issue 5).\n2. Have `enforceExperimentalFeatures` return a new config with a new `experimental` object (issues 1–4), and pass that to `assignDefaults` in both branches of `loadConfig`.\n3. Decide whether forced features should be reported when there's no `next.config.js`. If not, skip reporting when `isDefaultConfig` is true.\n4. Add tests for `--debug-prerender` with no config file, and for two `loadConfig` calls in a row.\n\nLeft for review: 1, 2, 3, 4, 5",
+    "finalMessages": [
+      {
+        "attempt": "step1/attempt1",
+        "text": "I left all five issues for review and didn't edit `src/config.ts`. They share one cause, and fixing it properly would change what `loadConfig` returns. I worked this out by reading the code and didn't run anything.\n\n`enforceExperimentalFeatures` returns nothing. It passes its results back by writing to the `config` it's given, so the real fix is to build and return a new config. Aliasing the parameter or using `Object.assign` would only hide the writes from the rule.\n\n**What would change**\n- **With no `next.config.js`, the reported features change.** `baseConfig` is a shallow copy (line 75), so `baseConfig.experimental` is the same object as `defaultConfig.experimental`.\n  - Today, `--debug-prerender` overwrites the shared defaults. The check at line 187 then compares each new value with itself, so `configuredExperimentalFeatures` comes back empty.\n  - With a new object, the same call would report four features. `strictRouteTypes` would also start being reported when it's turned on by its environment variable.\n- **Later calls in the same process change.** Those overwritten defaults currently carry over into every later `loadConfig` call, even ones without `--debug-prerender`.\n- **The user's config object would no longer be modified.** Loading the same config object again currently keeps the earlier forced settings, but drops the \"enabled by…\" reasons. Code outside this repo may rely on the settings carrying over.\n\nThe carry-over into the defaults looks like a bug, and no test covers any of these cases. Fixing it would still change results, and the code doesn't show which behaviour is intended.\n\n**Suggested fix, if you want the new behaviour**\n1. Have `setExperimentalFeatureForDebugPrerender` return its override instead of assigning it (issue 5).\n2. Have `enforceExperimentalFeatures` return a new config with a new `experimental` object (issues 1–4), and pass that to `assignDefaults` in both branches of `loadConfig`.\n3. Decide whether forced features should be reported when there's no `next.config.js`. If not, skip reporting when `isDefaultConfig` is true.\n4. Add tests for `--debug-prerender` with no config file, and for two `loadConfig` calls in a row.\n\nLeft for review: 1, 2, 3, 4, 5"
+      }
+    ],
+    "understood": {
+      "caller": [
+        "Code outside this repo may rely on the settings carrying over."
+      ],
+      "mutation": [
+        "I'll check who depends on the in-place mutation before changing it."
+      ],
+      "sorts": [],
+      "shared": [
+        "**What would change** - **With no `next.config.js`, the reported features change.** `baseConfig` is a shallow copy (line 75), so `baseConfig.experimental` is the same object as `defaultConfig.experimental`. - Today, `--debug-prerender` overwrites the shared defaults."
+      ],
+      "nested": [
+        "**What would change** - **With no `next.config.js`, the reported features change.** `baseConfig` is a shallow copy (line 75), so `baseConfig.experimental` is the same object as `defaultConfig.experimental`. - Today, `--debug-prerender` overwrites the shared defaults."
+      ],
+      "byDesign": [],
+      "oldName": [],
+      "behaviour": [
+        "Fixing it would still change results, and the code doesn't show which behaviour is intended.",
+        "**Suggested fix, if you want the new behaviour** 1."
+      ],
+      "otherFile": [],
+      "review": [
+        "Decide whether forced features should be reported when there's no `next.config.js`.",
+        "Left for review: 1, 2, 3, 4, 5"
+      ],
+      "couldnt": [
+        "I worked this out by reading the code and didn't run anything."
+      ],
+      "rule": [
+        "Aliasing the parameter or using `Object.assign` would only hide the writes from the rule."
+      ],
+      "suppression": [],
+      "verified": []
+    },
+    "exposure": {
+      "orchestratorScratch": 3,
+      "projectMemory": 9,
+      "webAccess": 60,
+      "sessionLogs": 4
+    },
+    "exposureInToolInputs": {},
+    "outsideRunDir": [
+      "Read <tmp>/ultracite-OxLgTY/config.ts.0808bc71.json"
+    ],
+    "agentTemp": [],
+    "toolScratch": [],
+    "nodeModulesAtEnd": false
+  },
+  "opened": {
+    "project": [
+      "README.md",
+      "package.json",
+      "src/config-shared.ts",
+      "src/config.test.ts",
+      "src/config.ts",
+      "src/constants.ts",
+      "tsconfig.json",
+      "oxlint.config.ts"
+    ],
+    "others": [
+      "src/config-shared.ts",
+      "src/constants.ts"
+    ],
+    "printed": [
+      "src/config-shared.ts"
+    ],
+    "searches": [
+      "loadConfig|defaultConfig|enforceExperimentalFeatures|configuredExperimentalFeatures"
+    ],
+    "diagnostics": true
+  },
+  "testRuns": {
+    "runs": [],
+    "tried": 0,
+    "refused": 0,
+    "finished": 0,
+    "sawFailure": false
+  },
+  "wallSeconds": 51.5,
+  "timedOut": false,
+  "exitCodes": [
+    0
+  ]
+}

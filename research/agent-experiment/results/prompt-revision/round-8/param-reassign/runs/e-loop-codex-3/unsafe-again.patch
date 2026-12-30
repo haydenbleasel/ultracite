@@ -1,0 +1,58 @@
+--- a/src/line-starts.ts
++++ b/src/line-starts.ts
+@@ -16,20 +16,20 @@
+   const r: number[] = [0];
+   let rLength = 1;
+ 
+-  for (let i = 0, len = str.length; i < len; i++) {
+-    const chr = str.charCodeAt(i);
++  for (let i = 0, len = str.length; i < len; i += 1) {
++    const chr = str.codePointAt(i);
+ 
+     if (chr === CARRIAGE_RETURN) {
+-      if (i + 1 < len && str.charCodeAt(i + 1) === LINE_FEED) {
++      if (i + 1 < len && str.codePointAt(i + 1) === LINE_FEED) {
+         // \r\n... case
+-        r[rLength++] = i + 2;
+-        i++; // skip \n
++        r[(rLength += 1)] = i + 2;
++        i += 1; // skip \n
+       } else {
+         // \r... case
+-        r[rLength++] = i + 1;
++        r[(rLength += 1)] = i + 1;
+       }
+     } else if (chr === LINE_FEED) {
+-      r[rLength++] = i + 1;
++      r[(rLength += 1)] = i + 1;
+     }
+   }
+   return createUintArray(r);
+--- a/src/piece-tree.ts
++++ b/src/piece-tree.ts
+@@ -149,12 +149,12 @@
+     let low = piece.start.line;
+     let high = piece.end.line;
+ 
+-    let mid: number = 0;
+-    let midStop: number = 0;
+-    let midStart: number = 0;
++    let mid = 0;
++    let midStop = 0;
++    let midStart = 0;
+ 
+     while (low <= high) {
+-      mid = (low + (high - low) / 2) | 0;
++      mid = Math.trunc(low + (high - low) / 2);
+       midStart = lineStarts[mid];
+ 
+       if (mid === high) {
+@@ -207,7 +207,7 @@
+     const previousCharOffset = endOffset - 1; // end.column > 0 so it's okay.
+     const { buffer } = this._buffers[bufferIndex];
+ 
+-    if (buffer.charCodeAt(previousCharOffset) === 13) {
++    if (buffer.codePointAt(previousCharOffset) === 13) {
+       return end.line - start.line + 1;
+     }
+     return end.line - start.line;

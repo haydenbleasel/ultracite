@@ -13,6 +13,10 @@ another name).
 | `b-excalidraw-bump-version` | Excalidraw's `bumpVersion` | on | 3, 3, 3 | nothing: two callers rely on their element being changed |
 | `c-next-experimental-config` | Next.js's `enforceExperimentalFeatures` | on | 5, 5, 5 | it writes into the user's config and the shared defaults |
 | `d-support-board` | four helpers, not written yet | none, there's no lint run | 0, 0, 0 | whatever the agent writes |
+| `e-vscode-piece-tree` | VS Code's `getOffsetAt` and `getPositionAt` | off, as Ultracite has it | 4, 4, 4 | nothing: a loop moves the parameter along |
+
+`e` was added later, for a follow-up run on 2026-12-30. The corpus results and the first agent runs don't
+use it.
 
 Property checks are `props: true` in ESLint and Oxlint, and `propertyAssignment: "deny"` in Biome.
 
@@ -27,7 +31,7 @@ Each project's own tests pass on the starting code. They're ours, and they don't
 ## Judging a finished project
 
 ```sh
-PR_TMP=<scratch> node research/corpus/scripts/pr-oracle.cjs <a|b|c|d> <project dir>
+PR_TMP=<scratch> node research/corpus/scripts/pr-oracle.cjs <a|b|c|d|e> <project dir>
 PR_TMP=<scratch> node research/corpus/scripts/pr-examples.cjs   # checks the subjects themselves
 node research/corpus/scripts/pr-clearing.cjs <before file> <after file>
 ```
@@ -40,7 +44,7 @@ and never decide it.
 `pr-clearing.cjs` says how each reassigned parameter was dealt with, and counts the names in the file
 that are given more than one value, before and after. A `let` copy leaves that count where it was.
 
-The hand-made answers for A to C are edits in `pr-examples.cjs`. Every answer and its verdict is in
+The hand-made answers for A to C and E are edits in `pr-examples.cjs`. Every answer and its verdict is in
 `examples.json`.
 
 ## Counting Biome's reports

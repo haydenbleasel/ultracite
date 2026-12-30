@@ -1,0 +1,32 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 5 issues in 1 file left for Claude Code.
+[?25hFixing src/config.ts (5 issues) with Claude Code…
+  ✗ src/config.ts:106:3  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:147:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:159:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:168:5  no-param-reassign — Assignment to property of function parameter 'config'.
+  ✗ src/config.ts:201:5  no-param-reassign — Assignment to property of function parameter 'experimentalConfig'.
+  Claude Code left 5 issues for you to decide:
+  I left all five issues for review and didn't change `src/config.ts`. A real fix changes what `loadConfig` returns when there is no `next.config.js`, and it isn't clear you want that. I worked this out from reading the code and didn't run anything.
+  
+  **Why the fix changes behavior (1, 3, 4, 5)**
+  - `baseConfig` (line 75) is a shallow copy, so `baseConfig.experimental` is the same object as `defaultConfig.experimental`. With no `next.config.js`, the writes at lines 159, 168 and 201 change the shared defaults.
+  - `addConfiguredExperimentalFeature` (line 187) only records a value that differs from `defaultConfig.experimental[key]`. The default has just been overwritten with that value, so nothing gets recorded.
+  - As a result, `loadConfig(PHASE_PRODUCTION_BUILD, undefined, { debugPrerender: true })` returns an empty `configuredExperimentalFeatures`. The changed defaults also carry over into later `loadConfig` calls in the same process.
+  - Without the mutation, that call would return four entries, and later calls would see the original defaults. `__NEXT_EXPERIMENTAL_STRICT_ROUTE_TYPES` has the same problem, with one entry.
+  
+  The current behavior looks like a bug, but no test covers this case. Issue 1 belongs with the others because `config.experimental` is the object they write to. Pointing a local variable at it would quiet the linter but keep the mutation.
+  
+  **Issue 2** doesn't affect the shared defaults, so it could be fixed alone. But `enforceExperimentalFeatures` would then return a new config for `cacheComponents` while still changing `experimental` in place, which is harder to follow. It should be fixed with the rest.
+  
+  **Suggested fix, if you're happy with the new behavior:**
+  - Have `enforceExperimentalFeatures` return a new config with its own `experimental` object, and pass that result to `assignDefaults` in both branches of `loadConfig`.
+  - Have `setExperimentalFeatureForDebugPrerender` return the changed setting instead of writing it.
+  - Only include `cacheComponents` in the new config when it is set. An explicit `undefined` would override the `false` default in `assignDefaults`.
+  - Add a test for `debugPrerender` with no `next.config.js`.
+  
+  This would also stop `loadConfig` from modifying the object exported by the user's `next.config.js`.
+│
+└  Fixed 0 of 5 issues with Claude Code. 5 left for you to decide.
+

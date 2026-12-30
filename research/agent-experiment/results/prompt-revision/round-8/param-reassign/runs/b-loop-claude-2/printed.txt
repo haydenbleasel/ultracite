@@ -1,0 +1,26 @@
+┌  ultracite fix — powered by Claude Code
+[?25l│
+◇  Autofix complete. 3 issues in 1 file left for Claude Code.
+[?25hFixing src/elementVersion.ts (3 issues) with Claude Code…
+  ✗ src/elementVersion.ts:55:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:56:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  ✗ src/elementVersion.ts:57:3  no-param-reassign — Assignment to property of function parameter 'element'.
+  Claude Code left 3 issues for you to decide:
+  I left all three issues for review and didn't change `src/elementVersion.ts`. `bumpVersion` is meant to update the element in place, and some callers depend on that.
+  
+  - **Callers that depend on it:** `duplicateElement` (`src/duplicate.ts:55`) and `reconcileDuplicatedElements` (`src/duplicate.ts:121`) both call `bumpVersion(...)` and ignore what it returns. If it returned a new object instead, their version bumps would be silently lost.
+  - **Why object identity matters:** `reconcileDuplicatedElements` updates the same duplicate objects it later returns in `elements` and `duplicatedElements`. Swapping in copies would break that link.
+  - **Why I didn't work around it here:** using `Object.assign(element, …)` or a second variable for the same object would probably quiet the rule, but the parameter would still be mutated.
+  
+  **The fix needs changes outside this file:**
+  1. Make `bumpVersion` return `{ ...element, version, versionNonce, updated }`.
+  2. In `duplicateElement`, use the returned element.
+  3. In `reconcileDuplicatedElements`, build each merged duplicate as a new object, then use it in both returned arrays. When the host returns elements, `duplicatedElements` currently comes from the original array, so it would need to be mapped to the new objects.
+  4. Check that nothing calling `reconcileDuplicatedElements` relies on its input duplicates being updated in place.
+  
+  `bumpElementVersions` (`src/restore.ts:38`) already uses the returned value, so its code wouldn't need to change. It would stop modifying the elements passed to it, so check that its callers don't rely on that.
+  
+  If the in-place update is what you want, the alternative is to allow it for this function in the lint config.
+│
+└  Fixed 0 of 3 issues with Claude Code. 3 left for you to decide.
+

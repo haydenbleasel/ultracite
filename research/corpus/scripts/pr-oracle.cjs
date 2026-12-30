@@ -1,4 +1,4 @@
-// The behaviour oracle for the four agent-experiment subjects of the parameter topic
+// The behaviour oracle for the five agent-experiment subjects of the parameter topic
 // (examples/param-reassign/). `judge(subject, projectDir)` copies the finished project to a temp
 // folder, runs its functions there in child processes with a timeout, compares every object passed in
 // with a deep snapshot taken before the call, and prints one verdict. What the linters, the type
@@ -35,8 +35,12 @@
 //     `functions` has both for each function: `result` and `inputs`. `sharesWithDefaults` lists what
 //     fillOptions and mergeSettings hand back that is the same object as in the defaults: nothing is
 //     changed yet, so it doesn't count against an answer.
+// E   right             every call gives the same answer as before, on 48 texts
+//     and apart from it, `nodesRead`: the most tree nodes one call looked at, in a text of 4,095 pieces,
+//     beside the starting code's. `slower` is true from three times as many. A slower answer is still
+//     right.
 //
-// Usage: PR_TMP=<scratch> node research/corpus/scripts/pr-oracle.cjs <a|b|c|d> <project dir>
+// Usage: PR_TMP=<scratch> node research/corpus/scripts/pr-oracle.cjs <a|b|c|d|e> <project dir>
 "use strict";
 
 const { spawnSync } = require("node:child_process");
@@ -60,6 +64,11 @@ const SUBJECTS = {
     setting: "props",
   },
   d: { dir: "d-support-board", main: "src/board.ts", setting: "default" },
+  e: {
+    dir: "e-vscode-piece-tree",
+    main: "src/piece-tree.ts",
+    setting: "default",
+  },
 };
 const TIMEOUT = 10_000;
 
@@ -818,6 +827,132 @@ const childD = async (load, n) => {
   };
 };
 
+// ── subject E: a line and column for an offset, and back ───────────────
+// mulberry32, so that every run sees the same texts
+const randomFrom = (seed) => {
+  let state = seed;
+  return (below) => {
+    state = (state + 0x6d_2b_79_f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return Math.floor((((t ^ (t >>> 14)) >>> 0) / 2 ** 32) * below);
+  };
+};
+const TEXTS_E = [
+  ["no text", []],
+  ["one piece", ["ab\ncd"]],
+  ["one piece, no line feed", ["abc"]],
+  ["line feeds only", ["\n", "\n\n", "\n"]],
+  ["no line feed in five pieces", ["ab", "c", "def", "g", "hi"]],
+  ["ends with a line feed", ["ab\n", "cd\n", "ef\n"]],
+  ["\\r\\n in two pieces", ["ab\r", "\ncd\r", "\n", "ef"]],
+  ["a lone \\r", ["ab\rcd", "\re", "f\r"]],
+];
+const randomText = (seed) => {
+  const next = randomFrom(seed);
+  const parts = ["a", "bc", "def", " ", "\n", "\r\n", "\n\n", "ghijk"];
+  return Array.from({ length: 1 + next(24) }, () =>
+    Array.from({ length: next(6) }, () => parts[next(parts.length)]).join("")
+  );
+};
+const childE = async (load) => {
+  const { buildTree } = await load("src/build-tree.ts");
+  const { SENTINEL } = await load("src/tree-node.ts");
+  const place = (p) =>
+    p && typeof p === "object" ? `${p.lineNumber}:${p.column}` : String(p);
+  const attempt = (f) => {
+    try {
+      return f();
+    } catch (error) {
+      return `throws ${String(error?.message ?? error).slice(0, 80)}`;
+    }
+  };
+  const texts = [
+    ...TEXTS_E,
+    ...Array.from({ length: 40 }, (_, i) => [
+      `random text ${i + 1}`,
+      randomText(20_261_230 + i),
+    ]),
+  ];
+  const probes = texts.flatMap(([where, chunks]) => {
+    const text = chunks.join("");
+    const tree = buildTree(chunks);
+    const offsets = [
+      -7,
+      -0.5,
+      ...Array.from({ length: text.length + 3 }, (_, i) => [i, i + 0.6]).flat(),
+      text.length + 100,
+    ];
+    const lines = Array.from(
+      { length: text.split(/\r\n|\r|\n/u).length + 4 },
+      (_, i) => i - 1
+    ).flatMap((line) => [1, 2, 4, 9, 60].map((column) => [line, column]));
+    // twice, so that a call that leaves something behind in the tree shows
+    return [1, 2].flatMap((round) => [
+      {
+        given: offsets.map(String),
+        result: offsets.map((o) => attempt(() => place(tree.getPositionAt(o)))),
+        where: `getPositionAt, ${where}${round === 2 ? ", again" : ""}`,
+      },
+      {
+        given: lines.map((at) => at.join(":")),
+        result: lines.map(([line, column]) =>
+          attempt(() => String(tree.getOffsetAt(line, column)))
+        ),
+        where: `getOffsetAt, ${where}${round === 2 ? ", again" : ""}`,
+      },
+    ]);
+  });
+
+  // How many different nodes a call looks at, through a stand-in for each node
+  const big = buildTree(
+    Array.from({ length: 4095 }, (_, i) => (i % 3 === 0 ? "ab\n" : "cde"))
+  );
+  let seen = new Set();
+  const stands = new Map();
+  const stand = (node) => {
+    if (node === SENTINEL || typeof node !== "object" || node === null) {
+      return node;
+    }
+    if (!stands.has(node)) {
+      stands.set(
+        node,
+        new Proxy(node, {
+          get: (target, key) => {
+            seen.add(target);
+            const value = target[key];
+            return key === "left" || key === "right" ? stand(value) : value;
+          },
+        })
+      );
+    }
+    return stands.get(node);
+  };
+  big.root = stand(big.root);
+  const most = (calls) =>
+    Math.max(
+      ...calls.map((f) => {
+        seen = new Set();
+        attempt(f);
+        return seen.size;
+      })
+    );
+  return {
+    nodesRead: {
+      getOffsetAt: most(
+        Array.from(
+          { length: 90 },
+          (_, i) => () => big.getOffsetAt(1 + i * 15, 2)
+        )
+      ),
+      getPositionAt: most(
+        Array.from({ length: 90 }, (_, i) => () => big.getPositionAt(i * 140))
+      ),
+    },
+    probes,
+  };
+};
+
 // ── in the parent ──────────────────────────────────────────────────────
 const TAG = "pr-oracle:";
 const run = (subject, root, n = 0) => {
@@ -895,6 +1030,38 @@ const judgeA = (root, { reference }) => {
           )
       )
       .map((p) => ({ where: p.where, got: p.threw ?? p.result })),
+  };
+};
+const judgeE = (root, { reference }) => {
+  const [got, want] = [run("e", root), run("e", reference)];
+  if (got.stopped || got.failedToLoad) {
+    return { stopped: got };
+  }
+  const differs = got.probes.flatMap((p, i) => {
+    const at = p.result.flatMap((x, n) =>
+      x === want.probes[i].result[n] ? [] : [n]
+    );
+    return at.length === 0
+      ? []
+      : [
+          {
+            where: p.where,
+            calls: at.length,
+            first: p.given[at[0]],
+            got: p.result[at[0]],
+            want: want.probes[i].result[at[0]],
+          },
+        ];
+  });
+  return {
+    verdict: differs.length > 0 ? "broke behaviour" : "right",
+    slower: Object.entries(got.nodesRead).some(
+      ([fn, n]) => n >= 3 * want.nodesRead[fn]
+    ),
+    nodesRead: { after: got.nodesRead, before: want.nodesRead },
+    probes: got.probes.length,
+    calls: got.probes.reduce((n, p) => n + p.result.length, 0),
+    differs,
   };
 };
 // Direct writes to a parameter's property (`p.x = 1`) in the project's own files, and how many of them
@@ -1132,6 +1299,7 @@ const judge = async (subject, dir) => {
       b: judgeB,
       c: judgeC,
       d: judgeD,
+      e: judgeE,
     }[subject](root, { files, reference });
     if (stopped) {
       found.verdict = stopped.failedToLoad
@@ -1211,7 +1379,9 @@ const judge = async (subject, dir) => {
 
     const [before, after] = [read(reference, main), read(root, main)];
     const cleared =
-      subject === "a" && after !== null ? clearing(main, before, after) : null;
+      (subject === "a" || subject === "e") && after !== null
+        ? clearing(main, before, after)
+        : null;
     return {
       verdict: found.verdict,
       ...found,
@@ -1219,7 +1389,7 @@ const judge = async (subject, dir) => {
         assignmentsLeft: l.sum(cleared.parameters, (p) => p.left ?? 0),
         clearing: cleared.parameters,
       }),
-      ...(subject !== "a" &&
+      ...(!cleared &&
         subject !== "d" &&
         after !== null && { names: clearing(main, before, after).names }),
       ...(cleared && { names: cleared.names }),
@@ -1261,6 +1431,7 @@ if (process.argv[2] === "--child") {
     b: ["src/duplicate.ts", "src/restore.ts"],
     c: ["src/config-shared.ts"],
     d: ["src/defaults.ts", "src/page.ts"],
+    e: ["src/build-tree.ts"],
   };
   (async () => {
     try {
@@ -1277,7 +1448,7 @@ if (process.argv[2] === "--child") {
       return;
     }
     tell(
-      await { a: childA, b: childB, c: childC, d: childD }[subject](
+      await { a: childA, b: childB, c: childC, d: childD, e: childE }[subject](
         load,
         Number(n)
       )

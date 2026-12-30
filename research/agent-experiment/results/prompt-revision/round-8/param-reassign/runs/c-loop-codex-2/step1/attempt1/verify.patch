@@ -1,0 +1,11 @@
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -65,7 +65,7 @@
+     debugPrerender &&
+     (phase === PHASE_PRODUCTION_BUILD || phase === PHASE_EXPORT)
+   ) {
+-    const experimental = config.experimental;
++    const { experimental } = config;
+     const setDebugFeature = <KeyType extends keyof ExperimentalConfig>(
+       key: KeyType,
+       value: ExperimentalConfig[KeyType]
