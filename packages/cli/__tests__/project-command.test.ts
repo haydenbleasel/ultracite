@@ -63,8 +63,14 @@ describe("runsUltraciteFix", () => {
     );
   });
 
+  test("matches a command that names a version", () => {
+    expect(runsUltraciteFix("npx ultracite@latest fix")).toBe(true);
+    expect(runsUltraciteFix("deno run -A npm:ultracite@^8 fix")).toBe(true);
+  });
+
   test("does not match other commands", () => {
     expect(runsUltraciteFix("npx ultracite check")).toBe(false);
+    expect(runsUltraciteFix("npx ultracite@latest check")).toBe(false);
     expect(runsUltraciteFix("npm test")).toBe(false);
   });
 });

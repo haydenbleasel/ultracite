@@ -74,8 +74,9 @@ const generatedUltraciteFixCommands = (): ReadonlySet<string> =>
 export const isGeneratedUltraciteFixCommand = (command: string): boolean =>
   generatedUltraciteFixCommands().has(command.trim());
 
-// Matches any command that runs `ultracite fix`, however it is invoked.
-const ULTRACITE_FIX_RE = /(?:^|[\s:/])ultracite\s+fix\b/u;
+// Matches any command that runs `ultracite fix`, however it is invoked, with
+// or without a version (`npx ultracite@latest fix`).
+const ULTRACITE_FIX_RE = /(?:^|[\s:/])ultracite(?:@\S+)?\s+fix\b/u;
 
 /** Whether a hook command already runs `ultracite fix` in some form. */
 export const runsUltraciteFix = (command: string): boolean =>
