@@ -10,6 +10,7 @@ import {
 } from "./data/editors";
 import type { ProviderId } from "./data/providers";
 import type { JsonObject, JsonValue } from "./data/types";
+import { eslint } from "./linters/eslint";
 import {
   detectJsonFormatting,
   jsonObjectSchema,
@@ -17,14 +18,7 @@ import {
 } from "./schemas";
 import { spawnSync } from "./spawn-sync";
 import type { SpawnSyncResult } from "./spawn-sync";
-import {
-  eslintConfigNames,
-  exists,
-  findRootConfig,
-  isJsonObject,
-  legacyEslintConfigNames,
-  writeProjectFile,
-} from "./utils";
+import { exists, isJsonObject, writeProjectFile } from "./utils";
 
 const CODE_ACTIONS = "editor.codeActionsOnSave";
 const DEFAULT_FORMATTER = "editor.defaultFormatter";
@@ -59,12 +53,8 @@ const collectSettings = (
       : [[[...parentPath, key], value] satisfies [string[], JsonValue]];
   });
 
-const hasEslintConfig = (): boolean =>
-  findRootConfig([...eslintConfigNames, ...legacyEslintConfigNames]) !== null;
-
 // The actions on save in `current` that init wrote for another linter, as JSON
-// paths to remove: that linter's fixes would still run on save. An ESLint setup
-// the user chose to keep keeps its actions.
+// paths to remove: that linter's fixes would still run on save.
 const findStaleActions = (
   current: JsonValue | undefined,
   wanted: JsonValue | undefined,
@@ -72,12 +62,7 @@ const findStaleActions = (
 ): string[][] =>
   isJsonObject(current) && isJsonObject(wanted)
     ? providerActions
-        .filter(
-          (action) =>
-            action in current &&
-            !(action in wanted) &&
-            !(action.endsWith(".eslint") && hasEslintConfig())
-        )
+        .filter((action) => action in current && !(action in wanted))
         .map((action) => [...settingPath, action])
     : [];
 
@@ -133,6 +118,18 @@ const findStaleVscodeSettings = (
     ]),
   ];
 };
+
+const isEslintAction = (settingPath: string[]): boolean =>
+  settingPath.at(-1)?.endsWith(".eslint") ?? false;
+
+// ESLint's actions stay while anything in the project still has an ESLint
+// config: a setup the user chose to keep, or a workspace that runs ESLint.
+const keepUsedEslintActions = async (
+  staleSettings: string[][]
+): Promise<string[][]> =>
+  staleSettings.some(isEslintAction) && (await eslint.hasConfigInProject())
+    ? staleSettings.filter((settingPath) => !isEslintAction(settingPath))
+    : staleSettings;
 
 // What an editor with no launcher on PATH reports, so the caller asks the user
 // to install the extension by hand, as it does for a failed install.
@@ -234,9 +231,11 @@ export const createEditorConfig = (
       const formattingOptions = detectJsonFormatting(existingContents);
       let contents = existingContents;
 
-      const staleSettings = isJsonObject(content[CODE_ACTIONS])
-        ? findStaleVscodeSettings(existingConfig, content)
-        : findStaleZedActions(existingConfig, content);
+      const staleSettings = await keepUsedEslintActions(
+        isJsonObject(content[CODE_ACTIONS])
+          ? findStaleVscodeSettings(existingConfig, content)
+          : findStaleZedActions(existingConfig, content)
+      );
 
       for (const settingPath of staleSettings) {
         contents = applyEdits(
