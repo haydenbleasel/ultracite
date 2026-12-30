@@ -477,8 +477,9 @@ const prunePackageJsonForLinter = async (linter: Linter): Promise<boolean> => {
 };
 
 // Runs `installPackages` with the other linters' packages already out of
-// package.json, putting it back as it was if the install fails. Returns
-// whether there was anything to take out.
+// package.json. If the install fails, package.json is put back as it was: with
+// those packages, and without the peer overrides npm needed for the new ones.
+// Returns whether there was anything to take out.
 const installWithoutStalePackages = async (
   linter: Linter,
   prune: boolean,
@@ -486,16 +487,16 @@ const installWithoutStalePackages = async (
 ): Promise<boolean> => {
   // Without a package.json there is nothing to put back, and the package
   // manager writes one.
-  const before = prune
-    ? await readFile("package.json", "utf-8").catch(() => null)
-    : null;
+  const before = await readFile("package.json", "utf-8").catch(() => null);
 
   const pruned = prune && (await prunePackageJsonForLinter(linter));
 
   try {
     await installPackages();
   } catch (error) {
-    if (pruned && before !== null) {
+    const after = await readFile("package.json", "utf-8").catch(() => null);
+
+    if (before !== null && after !== before) {
       await writeProjectFile("package.json", before);
     }
 

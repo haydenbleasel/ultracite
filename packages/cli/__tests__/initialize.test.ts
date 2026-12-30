@@ -5717,6 +5717,61 @@ const restoreProject = () => {
   }));
 };
 
+test("puts package.json back when the install fails", async () => {
+  recordingPrompts();
+
+  const packageJson = '{"name": "app"}\n';
+
+  const files = mockLiveProject({
+    "./package.json": packageJson,
+    "package.json": packageJson,
+  });
+
+  // What package.json holds while the packages are being installed.
+  let during = "";
+
+  mock.module("nypm", () => ({
+    addDevDependency: mock(() => {
+      during = files["package.json"] ?? "";
+
+      return Promise.reject(new Error("Install failed"));
+    }),
+    detectPackageManager: mock(() =>
+      Promise.resolve({ name: "npm", warnings: [] })
+    ),
+    dlxCommand: mock(() => "npx ultracite fix"),
+    removeDependency: mock(() => Promise.resolve()),
+  }));
+
+  try {
+    await expect(
+      initialize({
+        agents: [],
+        editors: [],
+        frameworks: ["react"],
+        hooks: [],
+        integrations: [],
+        linter: "eslint",
+        pm: "npm",
+        quiet: true,
+      })
+    ).rejects.toThrow("Install failed");
+  } finally {
+    mock.module("nypm", () => ({
+      addDevDependency: mock(() => Promise.resolve()),
+      detectPackageManager: mock(() =>
+        Promise.resolve({ name: "npm", warnings: [] })
+      ),
+      dlxCommand: mock(() => "npx ultracite fix"),
+      removeDependency: mock(() => Promise.resolve()),
+    }));
+    restoreProject();
+  }
+
+  expect(during).toContain('"overrides"');
+  expect(files["package.json"]).toBe(packageJson);
+});
+
 describe("init questions", () => {
   test("--quiet alone still asks the questions", async () => {
     const prompts = recordingPrompts();
