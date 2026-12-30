@@ -6093,53 +6093,62 @@ describe("init questions", () => {
 
   // Written at once, each editor saw no file and the last write won, so
   // Trae lost the pre-1.111 TypeScript settings it reads.
-  test("keeps every editor's settings when editors share a settings file", async () => {
-    recordingPrompts();
+  test.each([
+    { editors: ["trae", "vscode"], launchers: ["trae", "code"] },
+    { editors: ["universal", "trae"], launchers: ["code", "trae"] },
+  ] as const)(
+    "keeps every editor's settings when $editors share a settings file",
+    async ({ editors, launchers }) => {
+      recordingPrompts();
 
-    const files = mockLiveProject({
-      "./package.json": '{"name": "app"}',
-      "package.json": '{"name": "app"}',
-    });
-
-    const spawn = mock((_command: string, _args: string[]) => ({
-      status: 0,
-      stdout: "[]",
-    }));
-
-    mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
-
-    try {
-      await initialize({
-        agents: [],
-        editors: ["trae", "vscode"],
-        frameworks: [],
-        hooks: [],
-        integrations: [],
-        linter: "oxlint",
-        pm: "npm",
-        quiet: true,
-        skipInstall: true,
+      const files = mockLiveProject({
+        "./package.json": '{"name": "app"}',
+        "package.json": '{"name": "app"}',
       });
-    } finally {
-      restoreProject();
-    }
 
-    const settings: unknown = JSON.parse(files[".vscode/settings.json"] ?? "");
-    expect(settings).toHaveProperty(
-      ["typescript.tsdk"],
-      "node_modules/typescript/lib"
-    );
-    expect(settings).toHaveProperty(
-      ["js/ts.tsdk.path"],
-      "node_modules/typescript/lib"
-    );
-    // Each editor still gets the extension, with its own launcher.
-    expect(
-      spawn.mock.calls
-        .filter(([, args]) => args[0] === "--install-extension")
-        .map(([command]) => command)
-    ).toEqual(["trae", "code"]);
-  });
+      const spawn = mock((_command: string, _args: string[]) => ({
+        status: 0,
+        stdout: "[]",
+      }));
+
+      mock.module("../src/spawn-sync", () => ({ spawnSync: spawn }));
+
+      try {
+        await initialize({
+          agents: [],
+          editors: [...editors],
+          frameworks: [],
+          hooks: [],
+          integrations: [],
+          linter: "oxlint",
+          pm: "npm",
+          quiet: true,
+          skipInstall: true,
+        });
+      } finally {
+        restoreProject();
+      }
+
+      const settings: unknown = JSON.parse(
+        files[".vscode/settings.json"] ?? ""
+      );
+
+      expect(settings).toHaveProperty(
+        ["typescript.tsdk"],
+        "node_modules/typescript/lib"
+      );
+      expect(settings).toHaveProperty(
+        ["js/ts.tsdk.path"],
+        "node_modules/typescript/lib"
+      );
+      // Each editor still gets the extension, with its own launcher.
+      expect(
+        spawn.mock.calls
+          .filter(([, args]) => args[0] === "--install-extension")
+          .map(([command]) => command)
+      ).toEqual([...launchers]);
+    }
+  );
 });
 
 const runInit = async (

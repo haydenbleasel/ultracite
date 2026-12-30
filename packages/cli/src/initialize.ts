@@ -1805,32 +1805,6 @@ const selectTypeAware = async (
   return typeAware;
 };
 
-// The universal target writes one file that several editors or agents read,
-// so choosing it also covers each of those on its own.
-const resolveUniversalTarget = <
-  Id extends string,
-  Target extends { id: string },
->(
-  selection: readonly (Id | typeof UNIVERSAL)[],
-  targets: readonly Target[],
-  getCoveredIds: (target: Target) => readonly string[]
-) => {
-  const universalTarget = selection.includes(UNIVERSAL)
-    ? targets.find((target) => target.id === UNIVERSAL)
-    : undefined;
-
-  const coveredIds = new Set(
-    universalTarget ? getCoveredIds(universalTarget) : []
-  );
-
-  return {
-    ids: selection.filter(
-      (id): id is Id => id !== UNIVERSAL && !coveredIds.has(id)
-    ),
-    targets: universalTarget ? [universalTarget] : [],
-  };
-};
-
 const promptForTargets = async <
   Target extends { id: string; promptLabel: string },
 >(
@@ -1860,15 +1834,18 @@ const selectEditors = async (
   const targets = getEditorFileTargets();
 
   if (opts.editors !== undefined) {
-    const universal = resolveUniversalTarget(
-      opts.editors,
-      targets,
-      (target) => target.editorIds
-    );
+    // The universal target writes the settings file several editors share, as
+    // one of those editors. Another one named beside it is still set up on
+    // its own, since it may need settings of its own and its extensions.
+    const universal = opts.editors.includes(UNIVERSAL)
+      ? targets.find((target) => target.id === UNIVERSAL)
+      : undefined;
 
     return {
-      editorConfig: universal.ids,
-      selectedEditorFiles: universal.targets,
+      editorConfig: opts.editors.filter(
+        (id) => id !== UNIVERSAL && id !== universal?.representativeEditorId
+      ),
+      selectedEditorFiles: universal ? [universal] : [],
     };
   }
 
