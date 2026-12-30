@@ -8,6 +8,7 @@ import type { PackageManager, PackageManagerName } from "nypm";
 import YAML from "yaml";
 
 import type { JsonObject, JsonValue } from "../data/types";
+import { withLineEndingsOf } from "../line-endings";
 import { parseProgram } from "../linters/config-module";
 import { getRootInstallOptions } from "../package-manager";
 import {
@@ -19,6 +20,7 @@ import {
   editPackageJson,
   exists,
   isJsonObject,
+  renderJsonLike,
   writeProjectFile,
 } from "../utils";
 import {
@@ -204,10 +206,6 @@ const isProjectEsm = async (): Promise<boolean> => {
   return packageJson?.type === "module";
 };
 
-const writeJson = async (filename: string, value: JsonValue): Promise<void> => {
-  await writeProjectFile(filename, `${JSON.stringify(value, null, 2)}\n`);
-};
-
 // Update package.json lint-staged config
 const updatePackageJson = async (
   packageManager: PackageManagerName
@@ -235,7 +233,6 @@ const updatePackageJson = async (
   }
 
   if (JSON.stringify(merged) !== JSON.stringify(existingConfig)) {
-    // Not writeJson: package.json keeps its own indentation and line endings.
     await editPackageJson((document) => {
       document[LINT_STAGED_KEY] = merged;
 
@@ -270,7 +267,7 @@ const updateJsonConfig = async (
   }
 
   if (JSON.stringify(merged) !== JSON.stringify(existingConfig)) {
-    await writeJson(filename, merged);
+    await writeProjectFile(filename, renderJsonLike(merged, content));
   }
 };
 
@@ -470,7 +467,11 @@ const updateEsmConfig = async (
     }
 
     const { code } = generateCode(mod);
-    await writeProjectFile(filename, code.endsWith("\n") ? code : `${code}\n`);
+
+    await writeProjectFile(
+      filename,
+      withLineEndingsOf(code.endsWith("\n") ? code : `${code}\n`, content)
+    );
   } catch {
     // Unparseable, or a node kind magicast can't proxy (some template
     // literals, etc.). Never fall back to a second config file: lint-staged
@@ -583,14 +584,19 @@ const updateCjsConfig = async (
     return;
   }
 
-  await writeProjectFile(filename, updated);
+  await writeProjectFile(filename, withLineEndingsOf(updated, content));
 };
 
 // Create fallback config file
 const createFallbackConfig = async (
   packageManager: PackageManagerName
 ): Promise<void> => {
-  await writeJson(".lintstagedrc.json", createLintStagedConfig(packageManager));
+  const config = createLintStagedConfig(packageManager);
+
+  await writeProjectFile(
+    ".lintstagedrc.json",
+    `${JSON.stringify(config, null, 2)}\n`
+  );
 };
 
 const isYamlFile = (filename: string): boolean =>

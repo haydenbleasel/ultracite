@@ -1497,6 +1497,33 @@ lint-staged:
       expect(content).toEndWith('\t"name": "app"\r\n}\r\n');
     });
 
+    test("keeps a JSON config's indentation and line endings", async () => {
+      const written = mockProject({
+        "./.lintstagedrc.json": '{\r\n\t"*.py": "ruff check"\r\n}\r\n',
+      });
+
+      await lintStaged.update("npm");
+      restoreFileSystemMock();
+
+      expect(written.get("./.lintstagedrc.json")).toBe(
+        `{\r\n\t"*.py": "ruff check",\r\n\t"${PATTERN}": [\r\n\t\t"npx ultracite fix"\r\n\t]\r\n}\r\n`
+      );
+    });
+
+    test("keeps an ES module config's line endings", async () => {
+      const written = mockProject({
+        "./lint-staged.config.mjs":
+          'export default {\r\n  "*.py": "ruff check",\r\n};\r\n',
+      });
+
+      await lintStaged.update("npm");
+      restoreFileSystemMock();
+
+      expect(written.get("./lint-staged.config.mjs")).toBe(
+        `export default {\r\n  "*.py": "ruff check",\r\n  "${PATTERN}": ["npx ultracite fix"],\r\n};\r\n`
+      );
+    });
+
     test("keeps the legacy glob when its task runs more than ultracite", async () => {
       const written = mockProject({
         "./.lintstagedrc.json": JSON.stringify({
@@ -1618,10 +1645,9 @@ module.exports = {
       await lintStaged.update("npm");
       restoreFileSystemMock();
 
-      // The line it adds ends as update writes it; the rest is as it was.
-      expect(
-        windows.get("./lint-staged.config.cjs")?.replaceAll("\r", "")
-      ).toBe(expected);
+      expect(windows.get("./lint-staged.config.cjs")).toBe(
+        expected.replaceAll("\n", "\r\n")
+      );
 
       const tabs = mockProject({
         "./lint-staged.config.cjs": config.replaceAll("\n  ", "\n\t"),
