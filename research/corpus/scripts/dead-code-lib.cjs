@@ -403,22 +403,20 @@ const eslintBlocks = async ({ presets = ["core"], typed = false, keep }) => {
       ))
     );
   }
-  return (
-    blocks
-      // The shared ignores include `build` and `out`, which would drop packages/next/src/build and
-      // the mirror itself.
-      .filter((block) => !(block.ignores && Object.keys(block).length === 1))
-      .map((block) =>
-        block.rules && keep
-          ? {
-              ...block,
-              rules: Object.fromEntries(
-                Object.entries(block.rules).filter(([name]) => keep(name))
-              ),
-            }
-          : block
-      )
-  );
+  return blocks
+    // The shared ignores include `build` and `out`, which would drop packages/next/src/build and
+    // the mirror itself.
+    .filter((block) => !(block.ignores && Object.keys(block).length === 1))
+    .map((block) =>
+      block.rules && keep
+        ? {
+            ...block,
+            rules: Object.fromEntries(
+              Object.entries(block.rules).filter(([name]) => keep(name))
+            ),
+          }
+        : block
+    );
 };
 
 const eslintInstance = async ({
