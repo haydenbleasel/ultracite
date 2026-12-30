@@ -27,7 +27,7 @@ interface Props {
 
 const { coverage, data, jsPlugins, presets, tabbed } = Astro.props;
 const { engine, id, name, optIn, rules } = coverage;
-const { config, optIn: optInPresets } = data[engine.id];
+const { config, off, optIn: optInPresets } = data[engine.id];
 
 const copy = withCounts(Astro.props.copy, {
   core: engine.core,
@@ -56,7 +56,7 @@ const installNote = (): string => {
   }
 
   if (rules === 0) {
-    return `Nothing for ${name}. The preset only changes core’s rules.`;
+    return `Nothing for ${name}. The preset only turns core rules off.`;
   }
 
   return optInPlugin
@@ -106,7 +106,9 @@ const notes = [
         />
         <span class="font-medium">{engine.name}</span>
         <span class="text-muted-foreground">
-          {plural(rules, optIn ? "opt-in rule" : "rule")} for {name}
+          {rules > 0
+            ? `${plural(rules, optIn ? "opt-in rule" : "rule")} for ${name}`
+            : `${plural(off.length, "core rule")} turned off for ${name}`}
         </span>
       </p>
       <h2

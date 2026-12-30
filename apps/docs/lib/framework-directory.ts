@@ -151,7 +151,7 @@ export const frameworkDirectory = {
     group: "app",
     name: "Vessel",
     tagline:
-      "Exported `load`, `action` and `generateStaticParams` functions that pass, on top of the React preset.",
+      "Lets a page export `load` and `action` the way Vessel’s docs write them, on top of the React preset.",
   },
   vitest: {
     detectedBy: ["vitest"],

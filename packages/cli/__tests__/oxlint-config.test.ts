@@ -1144,14 +1144,32 @@ describe("oxlint vitest config", () => {
 });
 
 describe("oxlint vessel config", () => {
-  // Vessel's docs export `load`, `action` and `generateStaticParams` as
-  // function declarations from a page. Only a page's named exports are let
-  // through: its local helpers and the app's other files still report.
-  test("allows a page's named function exports", () => {
-    const { flaggedBy, output } = lintFixture("vessel-pages", "app");
+  // Vessel's docs export function declarations from pages and route handlers,
+  // and often an async `load` with nothing to await. A route handler is still
+  // held to the second rule, and the app's other files to both.
+  test("allows the functions Vessel's docs export", () => {
+    const { flaggedBy } = lintFixture("vessel-pages", "app");
 
-    expect(flaggedBy("eslint(func-style)")).toEqual(["card.tsx", "page.tsx"]);
-    expect(output).toMatch(/app[\\/]page\.tsx:5:1: .*eslint\(func-style\)/u);
+    expect(flaggedBy("eslint(func-style)")).toEqual(["card.tsx"]);
+    expect(flaggedBy("eslint(require-await)")).toEqual([
+      "route.ts",
+      "title.ts",
+    ]);
+  });
+
+  // Oxlint applies a preset's overrides after a config's own `rules`, so a
+  // rule set to "error" here would report in the pages of a project that has
+  // it off.
+  test("only turns rules off", async () => {
+    const config = await readOxlintConfig("vessel");
+
+    const settings = (config.overrides ?? []).flatMap(
+      ({ rules = {} }: { rules?: Record<string, OxlintRuleSetting> }) =>
+        Object.values(rules)
+    );
+
+    expect(config.rules).toBeUndefined();
+    expect(new Set(settings)).toEqual(new Set(["off"]));
   });
 });
 

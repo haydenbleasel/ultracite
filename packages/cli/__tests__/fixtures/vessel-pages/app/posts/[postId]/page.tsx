@@ -4,7 +4,7 @@ export function generateStaticParams() {
   return [{ postId: "hello" }];
 }
 
-export function load({ params }: LoadContext<"postId">) {
+export async function load({ params }: LoadContext<"postId">) {
   return { postId: params.postId };
 }
 

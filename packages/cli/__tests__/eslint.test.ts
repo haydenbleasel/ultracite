@@ -374,6 +374,22 @@ export default [...core, ...typeAware, ...turborepo];
 `);
   });
 
+  // The preset turns off a rule the type-aware preset turns on, so it has to
+  // come after it.
+  test("adds the vessel preset after the type-aware preset", async () => {
+    const project = mockConfigProject({});
+
+    await eslint.create({ frameworks: ["vessel"], typeAware: true });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(`import core from "ultracite/eslint/core";
+import typeAware from "ultracite/eslint/type-aware";
+import vessel from "ultracite/eslint/vessel";
+
+export default [...core, ...typeAware, ...vessel];
+`);
+  });
+
   test("leaves type-aware presets out by default", async () => {
     const project = mockConfigProject({});
 

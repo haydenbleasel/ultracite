@@ -32,7 +32,7 @@ export const vessel: FrameworkPageContent = {
   ],
   checked: {
     date: "2026-12-29",
-    version: "Vessel 0.2.0-alpha.27",
+    version: "Vessel 0.2.0-alpha.31",
   },
   example: {
     code: `import type { LoadContext, PageProps } from "vessel-react";
@@ -75,12 +75,12 @@ export const getPost = (slug: string): Promise<Post> => fetch(slug).then((respon
   faqs: [
     {
       answer:
-        "On Oxlint and ESLint, it lets a page export functions written as declarations, which is how Vessel’s docs write `load`, `action` and `generateStaticParams`. On Biome, it lets a page’s `load` be `async` with nothing to await. Everything else comes from core and the React preset.",
+        "Two things. Pages and `route.ts` handlers can export functions written as declarations, which is how Vessel’s docs write `load`, `action` and `GET`. And a page’s `load` can be `async` with nothing to await. Biome’s core rules already allow the first. Everything else comes from core and the React preset.",
       question: "What does the Vessel preset change?",
     },
     {
       answer:
-        "Yes. The rule still applies to functions a page doesn’t export, and to every other file, `route.ts` handlers included. Write those as `const` arrow functions, or change `func-style` in your own config.",
+        "On Oxlint and ESLint, yes, everywhere but your `page.tsx` and `route.ts` files. Components and the rest of the app still get reported for function declarations. Write those as `const` arrow functions, or change `func-style` in your own config.",
       question: "Is func-style still on in a Vessel app?",
     },
     {
@@ -117,27 +117,35 @@ export const getPost = (slug: string): Promise<Post> => fetch(slug).then((respon
       headline: "ESLint for Vessel",
       highlights: [
         {
-          body: "`func-style` asks for `const load = () => …`. In a page file, the preset lets named exports be declarations, so the ones in Vessel’s docs pass it. An `async` `load` that never awaits is still reported, by `require-await`.",
-          title: "Named exports pass",
+          body: "`func-style` asks for `const load = () => …`. The preset turns it off in pages and `route.ts` handlers, so the declarations in Vessel’s docs pass. So does a helper declared beside them.",
+          title: "Declarations pass",
         },
         {
-          body: "The exception covers what a page exports. A helper declared beside it is still reported, and so is a declaration in a component file.",
-          title: "Helpers don’t",
+          body: "`require-await` reports an `async` function that never awaits. It’s off in pages, so `load` can be `async` before it reads anything.",
+          title: "An async load passes",
+        },
+        {
+          body: "Components and everything else in the app are still held to both rules.",
+          title: "Only where Vessel needs it",
         },
       ],
       intro:
-        "ESLint’s full React preset, with hooks, accessibility and React Doctor, adjusted for the functions a Vessel page exports.",
+        "ESLint’s full React preset, with hooks, accessibility and React Doctor, adjusted for the functions Vessel’s pages and routes export.",
     },
     oxlint: {
       headline: "Oxlint for Vessel",
       highlights: [
         {
-          body: "`func-style` asks for `const load = () => …`. In a page file, the preset lets named exports be declarations, so the ones in Vessel’s docs pass it. An `async` `load` that never awaits is still reported, by `require-await`.",
-          title: "Named exports pass",
+          body: "`func-style` asks for `const load = () => …`. The preset turns it off in pages and `route.ts` handlers, so the declarations in Vessel’s docs pass. So does a helper declared beside them.",
+          title: "Declarations pass",
         },
         {
-          body: "The exception covers what a page exports. A helper declared beside it is still reported, and so is a declaration in a component file.",
-          title: "Helpers don’t",
+          body: "`require-await` reports an `async` function that never awaits. It’s off in pages, so `load` can be `async` before it reads anything.",
+          title: "An async load passes",
+        },
+        {
+          body: "Components and everything else in the app are still held to both rules.",
+          title: "Only where Vessel needs it",
         },
         {
           body: "Both use this preset, and treat a page’s exports the same way.",
@@ -145,7 +153,7 @@ export const getPost = (slug: string): Promise<Post> => fetch(slug).then((respon
         },
       ],
       intro:
-        "Core and the React preset, all built into Oxlint, adjusted for the functions a Vessel page exports.",
+        "Core and the React preset, all built into Oxlint, adjusted for the functions Vessel’s pages and routes export.",
     },
   },
   metaDescription:

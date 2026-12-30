@@ -48,8 +48,8 @@ export default defineConfig({
     // Deliberately uses Astro's bracketed page-route filenames and an invalid
     // component filename for the JS-plugin override test.
     "packages/cli/__tests__/fixtures/astro-route-filenames",
-    // Deliberately declares functions the Vessel preset doesn't let through, so
-    // the test can assert what still reports.
+    // Deliberately breaks two core rules where the Vessel preset leaves them on,
+    // so its test can assert they still report there.
     "packages/cli/__tests__/fixtures/vessel-pages",
     // Deliberately uses CommonJS in Astro frontmatter so the astro override
     // test can assert the backfilled rules still fire.

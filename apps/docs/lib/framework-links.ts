@@ -82,7 +82,7 @@ export const frameworksOf = (engineId: EngineId): Coverage[] =>
 
 /**
  * Every linter with rules for a framework, in the order the site lists them.
- * A preset that only changes core's rules has none to compare, so its page
+ * A preset that only turns core rules off has none to compare, so its page
  * covers all of them.
  */
 export const lintersOf = (id: Framework): Coverage[] => {
