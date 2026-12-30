@@ -259,7 +259,7 @@ export default {
     const [[, content]] = project.writeFile.mock.calls;
     expect(content).not.toContain("semi");
     expect(project.warn.mock.calls[0]?.[0]).toContain(
-      "Replaced prettier.config.mjs"
+      "Replaced prettier.config.mjs with one that builds on Ultracite's Prettier config."
     );
   });
 

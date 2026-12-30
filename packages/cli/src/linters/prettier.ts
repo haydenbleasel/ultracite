@@ -22,6 +22,7 @@ import {
   restoreComments,
 } from "./config-module";
 import type { ConfigModule, RenderedEntry } from "./config-module";
+import { warnReplacedConfig } from "./replaced-config";
 
 const packageJsonPath = "./package.json";
 
@@ -185,12 +186,6 @@ const SCRIPT_CONFIG_RE = /\.[cm]?[jt]s$/u;
 const TYPESCRIPT_CONFIG_RE = /\.[cm]?ts$/u;
 const BARE_PRESET_RE = /^\s*(?<quote>["']?)ultracite\/prettier\k<quote>\s*$/u;
 
-const warnReplaced = (source: string, target = defaultConfigFile): void => {
-  log.warn(
-    `Replaced ${source} with ${target}, which builds on Ultracite's Prettier config. Its previous options were not carried over; recover anything you need from version control.`
-  );
-};
-
 export const prettier = {
   create: async (opts?: PrettierOptions) => {
     const config = generatePrettierConfig(opts);
@@ -217,7 +212,11 @@ export const prettier = {
       });
 
       if (existing !== ULTRACITE_PRETTIER) {
-        warnReplaced('the "prettier" key in package.json');
+        warnReplacedConfig(
+          "Prettier",
+          'the "prettier" key in package.json',
+          defaultConfigFile
+        );
       }
 
       return true;
@@ -262,7 +261,7 @@ export const prettier = {
 
     // A config that only names the preset had no options to lose.
     if (!existing && !BARE_PRESET_RE.test(contents)) {
-      warnReplaced(fileName, targetPath.slice(2));
+      warnReplacedConfig("Prettier", fileName, targetPath.slice(2));
     }
 
     const config = generatePrettierConfig(opts, existing ?? undefined);

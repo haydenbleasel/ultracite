@@ -1,7 +1,5 @@
 import { readFile, rm } from "node:fs/promises";
 
-import { log } from "@clack/prompts";
-
 import { readPackageJsonSync } from "../schemas";
 import {
   canHoldEsmConfig,
@@ -10,6 +8,7 @@ import {
   stylelintConfigNames,
   writeProjectFile,
 } from "../utils";
+import { warnReplacedConfig } from "./replaced-config";
 
 const packageJsonPath = "./package.json";
 
@@ -40,12 +39,6 @@ export default { ...config };
 // Ultracite's is left as it is.
 const LEGACY_GENERATED_CONFIG =
   'export { default } from "ultracite/stylelint";';
-
-const warnReplaced = (source: string, target: string): void => {
-  log.warn(
-    `Replaced ${source} with ${target}, which uses Ultracite's Stylelint config. Its previous settings were not carried over; recover anything you need from version control.`
-  );
-};
 
 export const stylelint = {
   create: async () => {
@@ -80,7 +73,8 @@ export const stylelint = {
 
         return true;
       });
-      warnReplaced(
+      warnReplacedConfig(
+        "Stylelint",
         'the "stylelint" key in package.json',
         defaultConfigPath.slice(2)
       );
@@ -114,7 +108,7 @@ export const stylelint = {
       await rm(existingPath, { force: true });
     }
 
-    warnReplaced(existingPath.slice(2), targetPath.slice(2));
+    warnReplacedConfig("Stylelint", existingPath.slice(2), targetPath.slice(2));
 
     return true;
   },
