@@ -455,6 +455,43 @@ describe("doctor", () => {
     expect(biomeCheck?.message).toContain("Could not parse biome.jsonc");
   });
 
+  // Biome reads a biome.json as strict JSON and a biome.jsonc with comments
+  // and trailing commas, and skips a byte order mark in either.
+  test.each([
+    [
+      "biome.jsonc",
+      '{ // core\n"extends": ["ultracite/biome/core"], }',
+      "pass",
+    ],
+    ["biome.jsonc", '\uFEFF{ "extends": ["ultracite/biome/core"] }', "pass"],
+    ["biome.json", '\uFEFF{ "extends": ["ultracite/biome/core"] }', "pass"],
+    ["biome.json", '{ "extends": ["ultracite/biome/core"], }', "fail"],
+    ["biome.json", '{ // core\n"extends": ["ultracite/biome/core"] }', "fail"],
+  ])("reads %s as Biome does: %j", (name, content, status) => {
+    const config = nodePath.join(process.cwd(), name);
+
+    mock.module("node:fs", () => ({
+      ...filesAt((filePath) => filePath === config),
+      readFileSync: mock((filePath: string) => {
+        if (filePath === config) {
+          return content;
+        }
+
+        if (isNodeModulesPath(String(filePath))) {
+          return ULTRACITE_PACKAGE_JSON;
+        }
+
+        return '{"devDependencies": {"ultracite": "1.0.0"}}';
+      }),
+    }));
+
+    const biomeCheck = runDiagnostics("biome").find(
+      (check) => check.name === "Biome configuration"
+    );
+
+    expect<string | undefined>(biomeCheck?.status).toBe(status);
+  });
+
   test("warns when biome config does not extend ultracite", () => {
     const consoleLogSpy = spyOn(console, "log").mockImplementation(() => {});
 

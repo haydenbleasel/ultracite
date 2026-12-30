@@ -85,7 +85,7 @@ export const tsConfigSchema = z.looseObject({
   extends: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
-const BYTE_ORDER_MARK_RE = /^\uFEFF/u;
+export const BYTE_ORDER_MARK_RE = /^\uFEFF/u;
 
 /**
  * Parse a JSONC document that is about to be edited and written back. Unlike

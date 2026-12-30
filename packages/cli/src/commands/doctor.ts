@@ -30,7 +30,11 @@ import type { CoreEnv, EnvBlocker } from "../linters/oxlint";
 import { vitePlusCompatibilityError } from "../linters/vite-plus";
 import { vitePlusLintConfig } from "../linters/vite-plus-config";
 import type { VitePlusSetup } from "../linters/vite-plus-config";
-import { biomeConfigSchema, readPackageJsonSync } from "../schemas";
+import {
+  biomeConfigSchema,
+  BYTE_ORDER_MARK_RE,
+  readPackageJsonSync,
+} from "../schemas";
 import { spawnSync } from "../spawn-sync";
 import { usesClassicJsxRuntime } from "../tsconfig";
 import { installedTypescriptProblem } from "../typescript-version";
@@ -331,12 +335,16 @@ const checkBiomeConfig = (): DiagnosticCheck => {
   try {
     const configContent = readFileSync(configPath, "utf-8");
     // jsonc-parser recovers from syntax errors instead of throwing, and
-    // Biome doesn't: it refuses a config that has any.
+    // Biome doesn't: it refuses a config that has any. It takes comments and
+    // trailing commas in a .jsonc file only, and reads past a byte order mark.
     const errors: ParseError[] = [];
+    const isJsonc = biomeConfigFile.endsWith(".jsonc");
 
-    const config = parse(configContent, errors, {
-      allowTrailingComma: true,
-    });
+    const config = parse(
+      configContent.replace(BYTE_ORDER_MARK_RE, ""),
+      errors,
+      { allowTrailingComma: isJsonc, disallowComments: !isJsonc }
+    );
 
     if (errors.length > 0) {
       return {
