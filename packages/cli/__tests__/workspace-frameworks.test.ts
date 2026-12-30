@@ -948,13 +948,8 @@ import tanstack from "ultracite/eslint/tanstack";
 
 import root from "../../eslint.config.mjs";
 
-// ESLint lints each file with its nearest config alone, so this spreads the
-// root config before the workspace's presets.
-export default [
-  ...root,
-  ...react,
-  ...tanstack,
-];
+// ESLint lints each file with its nearest config alone, so this spreads the root config before the workspace's presets.
+export default [...root, ...react, ...tanstack];
 `);
   });
 

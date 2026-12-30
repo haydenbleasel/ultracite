@@ -516,9 +516,12 @@ export default [
     expect(content).toContain(
       'import nestjsTypeAware from "ultracite/eslint/nestjs/type-aware";'
     );
-    expect(content).toContain(
-      "  ...nestjs,\n  ...nestjsTypeAware,\n  ...react,"
-    );
+    // On one line when it fits, under a comment that isn't wrapped, so
+    // `ultracite check` passes on the file.
+    expect(content).toEndWith(`
+// ESLint lints each file with its nearest config alone, so this spreads the root config before the workspace's presets.
+export default [...root, ...nestjs, ...nestjsTypeAware, ...react];
+`);
     expect(content).not.toContain("react/type-aware");
   });
 

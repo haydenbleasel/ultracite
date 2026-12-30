@@ -186,9 +186,8 @@ interface EslintExtras {
 // Prettier puts a list of spreads on one line when it fits, so `ultracite
 // check` passes on the file init wrote. Null when the list holds anything else
 // or needs more lines.
-const inlinePresets = (
-  presets: string[],
-  playwrightFiles: string[] | null,
+const inlineSpreads = (
+  spreads: string[],
   extras?: EslintExtras
 ): string | null => {
   if (
@@ -202,9 +201,7 @@ const inlinePresets = (
 
   const callee = extras?.callee;
 
-  const list = `[${presets
-    .map((preset) => presetEntry(preset, playwrightFiles))
-    .join(", ")}]${extras?.valueSuffix ?? ""}`;
+  const list = `[${spreads.join(", ")}]${extras?.valueSuffix ?? ""}`;
 
   const line = `export default ${callee ? `${callee}(${list})${extras.callSuffix}` : list};`;
 
@@ -298,7 +295,10 @@ const generateEslintConfig = (
   );
 
   const config = renderExport(
-    inlinePresets(presets, playwrightFiles, extras),
+    inlineSpreads(
+      presets.map((preset) => presetEntry(preset, playwrightFiles)),
+      extras
+    ),
     entries,
     extras
   );
@@ -548,23 +548,21 @@ const generateWorkspaceConfig = (
     .map((preset) => presetImport(preset, playwrightFiles))
     .join("\n");
 
-  const entries = renderEntries([
-    { comment: null, text: `...${rootConfigIdentifier}` },
-    ...presets.map((preset) => ({
-      comment: null,
-      text: presetEntry(preset, playwrightFiles),
-    })),
-  ]);
+  const spreads = [
+    `...${rootConfigIdentifier}`,
+    ...presets.map((preset) => presetEntry(preset, playwrightFiles)),
+  ];
+
+  const entries = renderEntries(
+    spreads.map((text) => ({ comment: null, text }))
+  );
 
   return `${getWorkspaceDirective(workspacePackage)}${imports}
 
 import ${rootConfigIdentifier} from "${rootConfigImport}";
 
-// ESLint lints each file with its nearest config alone, so this spreads the
-// root config before the workspace's presets.
-export default [
-${entries}
-];
+// ESLint lints each file with its nearest config alone, so this spreads the root config before the workspace's presets.
+export default ${inlineSpreads(spreads) ?? `[\n${entries}\n]`};
 `;
 };
 
