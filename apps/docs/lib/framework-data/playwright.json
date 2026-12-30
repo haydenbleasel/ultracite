@@ -314,7 +314,7 @@
         ]
       }
     ],
-    "version": "1.99.0",
+    "version": "1.100.0",
     "config": {
       "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport playwright from \"ultracite/oxlint/playwright\";\nimport { scopePlaywright } from \"ultracite/oxlint/playwright/js-plugins\";\n\nconst playwrightJsPlugins = scopePlaywright({\n  files: [\"e2e/**/*.{test,spec}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}\"],\n});\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, playwright, playwrightJsPlugins],\n  ignorePatterns: core.ignorePatterns,\n  jsPlugins: playwrightJsPlugins.jsPlugins,\n});",
       "path": "oxlint.config.ts"

@@ -49,6 +49,7 @@
           "@tanstack/query/infinite-query-property-order",
           "@tanstack/query/mutation-property-order",
           "@tanstack/query/no-rest-destructuring",
+          "@tanstack/query/no-unfiltered-cache-subscribe",
           "@tanstack/query/no-unstable-deps",
           "@tanstack/query/no-void-query-fn",
           "@tanstack/query/prefer-query-options",
@@ -183,7 +184,7 @@
         ]
       }
     ],
-    "version": "1.99.0",
+    "version": "1.100.0",
     "config": {
       "code": "import { defineConfig } from \"oxlint\";\nimport core from \"ultracite/oxlint/core\";\nimport { jsPluginSettings, selectJsPlugins } from \"ultracite/oxlint/js-plugins\";\nimport react from \"ultracite/oxlint/react\";\nimport tanstack from \"ultracite/oxlint/tanstack\";\nimport tanstackJsPlugins from \"ultracite/oxlint/tanstack/js-plugins\";\n\nconst jsPlugins = selectJsPlugins([\"react-doctor\"]);\n\nexport default defineConfig({\n  env: core.env,\n  extends: [core, react, tanstack, jsPlugins, tanstackJsPlugins],\n  ignorePatterns: core.ignorePatterns,\n  jsPlugins: jsPlugins.jsPlugins,\n  settings: jsPluginSettings,\n});",
       "path": "oxlint.config.ts"
