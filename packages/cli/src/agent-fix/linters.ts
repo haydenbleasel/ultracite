@@ -45,6 +45,7 @@ const STDERR_TAIL_LENGTH = 500;
 const PIPED_MAX_BUFFER = 512 * 1024 * 1024;
 
 interface PipedRun {
+  command: string;
   /** The exit code: non-zero when the linter reported something. */
   status: number;
   stderr: string;
@@ -58,7 +59,7 @@ const readPiped = (
 ): PipedRun => {
   // An optional tool that isn't installed is skipped, as in the plain fix flow.
   if (optional && result.errorCode === "ENOENT") {
-    return { status: 0, stderr: "", stdout: "" };
+    return { command, status: 0, stderr: "", stdout: "" };
   }
 
   if (result.errorCode === "ENOENT") {
@@ -76,6 +77,7 @@ const readPiped = (
   }
 
   return {
+    command,
     status: result.status,
     stderr: String(result.stderr ?? ""),
     stdout: String(result.stdout ?? ""),
@@ -93,11 +95,14 @@ const runPipedCommand = (
     options
   );
 
-const runPiped = (
-  command: string,
-  args: string[],
-  options?: { optional?: boolean }
-): string => runPipedCommand(command, args, options).stdout;
+const couldNotRun = (
+  { command }: PipedRun,
+  output: string,
+  cause?: unknown
+): UltraciteSetupError =>
+  new UltraciteSetupError(`${command} couldn't run:\n\n${output}`, { cause });
+
+const REPORT_START_RE = /^\s*[{[]/u;
 
 /**
  * Parse a linter's JSON report. The type argument names the reporter's
@@ -105,22 +110,21 @@ const runPiped = (
  * caller, so a payload that doesn't match degrades to empty diagnostics
  * instead of crashing.
  */
-const parseJsonOutput = <T>(
-  command: string,
-  { stderr, stdout }: Pick<PipedRun, "stderr" | "stdout">
-): T => {
+const parseJsonOutput = <T>(run: PipedRun): T => {
+  const { command, stderr, stdout } = run;
+
   try {
     // SAFETY: T is a reporter schema whose fields are all optional and
     // defaulted downstream, so an unexpected payload can't be misused.
     return JSON.parse(stdout) as T;
   } catch (error) {
-    // A linter that rejects its config or a flag explains it on stderr and
-    // reports nothing.
-    if (stderr.trim()) {
-      throw new UltraciteSetupError(
-        `${command} couldn't run:\n\n${stderr.trim()}`,
-        { cause: error }
-      );
+    // A linter that rejects its config or a flag explains it on stderr, or on
+    // stdout where the report would be (Oxlint, Bun), and reports nothing.
+    const reason =
+      stderr.trim() || (REPORT_START_RE.test(stdout) ? "" : stdout.trim());
+
+    if (reason) {
+      throw couldNotRun(run, reason, error);
     }
 
     throw new Error(
@@ -297,23 +301,27 @@ const UNUSED_DIRECTIVE_RE = /^Unused (?:oxlint|eslint)-(?:disable|enable)/u;
 const isOxlintFatal = (diagnostic: OxlintDiagnostic): boolean =>
   !diagnostic.code && !UNUSED_DIRECTIVE_RE.test(diagnostic.message ?? "");
 
-// With nothing to lint (a Markdown file, or one the config ignores), Oxlint
-// prints "No files found to lint…" on stdout ahead of its JSON report.
-const stripOxlintNotice = (stdout: string): string => {
-  const start = stdout.indexOf("{");
+// With nothing to lint, Oxlint prints "No files found to lint…" on stdout
+// ahead of its JSON report. A config it can't load is explained there too,
+// quoting the config's own braces, so the report has to start a line.
+const OXLINT_REPORT_RE = /^\{/mu;
 
-  return start > 0 ? stdout.slice(start) : stdout;
+const splitOxlintNotice = (
+  stdout: string
+): { notice: string; report: string } => {
+  const start = stdout.search(OXLINT_REPORT_RE);
+
+  return start > 0
+    ? { notice: stdout.slice(0, start), report: stdout.slice(start) }
+    : { notice: "", report: stdout };
 };
 
 const parseOxlintDiagnostics = (
   run: PipedRun,
   passthrough: string[]
 ): Diagnostic[] => {
-  const parsed = parseJsonOutput<OxlintReport>("oxlint", {
-    stderr: run.stderr,
-    stdout: stripOxlintNotice(run.stdout),
-  });
-
+  const { notice, report } = splitOxlintNotice(run.stdout);
+  const parsed = parseJsonOutput<OxlintReport>({ ...run, stdout: report });
   const diagnostics: Diagnostic[] = [];
 
   for (const diagnostic of parsed.diagnostics ?? []) {
@@ -341,6 +349,14 @@ const parseOxlintDiagnostics = (
       severity: diagnostic.severity ?? "error",
       url: diagnostic.url ?? docs.url,
     });
+  }
+
+  // Failing with nothing to report: a path that isn't there, or a rule in the
+  // config that Bun doesn't have.
+  if (diagnostics.length === 0 && run.status !== 0) {
+    const output = `${run.stderr}\n${notice}`.trim();
+
+    throw couldNotRun(run, output || `It exited with code ${run.status}.`);
   }
 
   return diagnostics;
@@ -704,17 +720,31 @@ const explainBiomeRule = (category: string): string | undefined => {
   return help;
 };
 
+// Categories of what Biome couldn't process rather than code to fix: a file
+// it can't read or write (`internalError/io`, `fs/cantRead`), or one over
+// `files.maxSize` (`check`).
+const isBiomeFileError = (category: string): boolean =>
+  category === "check" ||
+  category.startsWith("fs/") ||
+  category.startsWith("internalError/");
+
 const parseBiomeDiagnostics = (run: PipedRun): Diagnostic[] => {
-  const parsed = parseJsonOutput<BiomeReport>("biome", run);
+  const parsed = parseJsonOutput<BiomeReport>(run);
   const diagnostics: Diagnostic[] = [];
+  const fileErrors: string[] = [];
 
   for (const diagnostic of parsed.diagnostics ?? []) {
     const file = biomeDiagnosticFile(diagnostic);
     const category = diagnostic.category ?? "biome";
 
-    // An internal error, such as `internalError/io` for a file Biome can't
-    // write, names a file but isn't a lint issue an agent could fix.
-    if (!file || category.startsWith("internalError/")) {
+    if (isBiomeFileError(category)) {
+      fileErrors.push(
+        [file, diagnostic.message].filter(Boolean).join(": ") || category
+      );
+      continue;
+    }
+
+    if (!file) {
       continue;
     }
 
@@ -730,6 +760,12 @@ const parseBiomeDiagnostics = (run: PipedRun): Diagnostic[] => {
       severity: diagnostic.severity ?? "error",
       url: biomeRuleUrl(category),
     });
+  }
+
+  // Biome fails on a path that isn't there, and only warns about a file it
+  // skipped in a folder.
+  if (diagnostics.length === 0 && run.status !== 0 && fileErrors.length > 0) {
+    throw couldNotRun(run, fileErrors.join("\n"));
   }
 
   return diagnostics;
@@ -788,7 +824,7 @@ interface EslintReport {
 }
 
 const parseEslintDiagnostics = (run: PipedRun): Diagnostic[] => {
-  const parsed = parseJsonOutput<EslintReport>("eslint", run);
+  const parsed = parseJsonOutput<EslintReport>(run);
   const rulesMeta = parsed.metadata?.rulesMeta ?? {};
   const diagnostics: Diagnostic[] = [];
 
@@ -857,12 +893,17 @@ const runEslintPass = (
   const targets = toTargets(files, ".");
   const ignoredFileArgs = eslintIgnoredFileArgs(files, passthrough);
 
-  runPiped("eslint", ["--fix", ...ignoredFileArgs, ...passthrough, ...targets]);
+  runPipedCommand("eslint", [
+    "--fix",
+    ...ignoredFileArgs,
+    ...passthrough,
+    ...targets,
+  ]);
 
   const stylelintTargets = toStylelintTargets(files);
 
   if (stylelintTargets.length > 0) {
-    runPiped(
+    runPipedCommand(
       "stylelint",
       ["--fix", "--allow-empty-input", ...stylelintTargets],
       { optional: true }

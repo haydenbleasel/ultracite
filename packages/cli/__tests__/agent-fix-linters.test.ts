@@ -600,7 +600,7 @@ describe("agent-fix linter adapters", () => {
   test("oxlint adapter throws on malformed JSON output", () => {
     const mockSpawn = mock((cmd: string) => ({
       status: 0,
-      stdout: cmd === "oxlint" ? "not json" : "",
+      stdout: cmd === "oxlint" ? '{ "diagnostics": [' : "",
     }));
 
     mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
@@ -624,14 +624,60 @@ describe("agent-fix linter adapters", () => {
     );
   });
 
-  test("oxlint adapter reports no issues for a path it has no files to lint", () => {
-    // A Markdown file, or one the config ignores, gets a notice ahead of the JSON.
-    const mockSpawn = mock((cmd: string) => ({
-      status: cmd === "oxlint" ? 1 : 0,
-      stdout:
+  test("shows the error Oxlint prints for a config it can't load", () => {
+    // Oxlint quotes the config, braces and all, where the report would be.
+    const stdout =
+      "Failed to parse oxlint configuration file.\n\n  x Failed to load config\n  | export default { rules:\n";
+
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock((cmd: string) =>
+        cmd === "oxlint" ? { status: 1, stdout } : { status: 0, stdout: "" }
+      ),
+    }));
+
+    expect(() => getLinterAdapter("oxlint").fixAndCollect([], [])).toThrow(
+      `oxlint couldn't run:\n\n${stdout.trim()}`
+    );
+  });
+
+  test("oxlint adapter fails when Oxlint fails with nothing to report", () => {
+    const report = '{ "diagnostics": [],\n  "number_of_files": 0 }\n';
+    const notice = "No files found to lint. Please check your paths.";
+
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock((cmd: string) =>
         cmd === "oxlint"
-          ? 'No files found to lint. Please check your paths and ignore patterns.\n{ "diagnostics": [],\n  "number_of_files": 0 }\n'
-          : "",
+          ? { status: 1, stdout: `${notice}\n${report}` }
+          : { status: 0, stdout: "" }
+      ),
+    }));
+
+    expect(() =>
+      getLinterAdapter("oxlint").fixAndCollect(["nope.ts"], [])
+    ).toThrow(`oxlint couldn't run:\n\n${notice}`);
+
+    const stderr = "error: 1 rule in oxlint.config.ts is not supported";
+
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock((cmd: string) =>
+        cmd === "oxlint"
+          ? { status: 2, stderr, stdout: report }
+          : { status: 0, stdout: "" }
+      ),
+    }));
+
+    expect(() => getLinterAdapter("oxlint").fixAndCollect([], [])).toThrow(
+      `oxlint couldn't run:\n\n${stderr}`
+    );
+  });
+
+  test("oxlint adapter reports no issues for a path it has no files to lint", () => {
+    // A Markdown file, or one the config ignores, can get a notice ahead of
+    // the JSON.
+    const mockSpawn = mock(() => ({
+      status: 0,
+      stdout:
+        'No files found to lint. Please check your paths and ignore patterns.\n{ "diagnostics": [],\n  "number_of_files": 0 }\n',
     }));
 
     mock.module("../src/spawn-sync", () => ({ spawnSync: mockSpawn }));
@@ -1016,7 +1062,7 @@ describe("agent-fix linter adapters", () => {
     });
   });
 
-  test("biome adapter leaves internal errors out of the handoff", () => {
+  test("biome adapter leaves files Biome couldn't process out of the handoff", () => {
     const stdout = JSON.stringify({
       diagnostics: [
         {
@@ -1024,6 +1070,18 @@ describe("agent-fix linter adapters", () => {
           location: { path: "src/read-only.ts" },
           message: "Permission denied (os error 13)",
           severity: "error",
+        },
+        {
+          category: "fs/io",
+          location: { path: "src/latin1.ts" },
+          message: "stream did not contain valid UTF-8",
+          severity: "error",
+        },
+        {
+          category: "check",
+          location: { path: "src/data.json" },
+          message: "The size of the file is 3.5 MiB, which exceeds the limit",
+          severity: "warning",
         },
         {
           category: "lint/suspicious/noDebugger",
@@ -1045,6 +1103,27 @@ describe("agent-fix linter adapters", () => {
     expect(diagnostics.map(({ file, rule }) => ({ file, rule }))).toEqual([
       { file: "src/a.ts", rule: "lint/suspicious/noDebugger" },
     ]);
+  });
+
+  test("biome adapter fails on a path that isn't there", () => {
+    const stdout = JSON.stringify({
+      diagnostics: [
+        {
+          category: "fs/cantRead",
+          location: { path: "src/nope.ts" },
+          message: "Cannot read file.",
+          severity: "error",
+        },
+      ],
+    });
+
+    mock.module("../src/spawn-sync", () => ({
+      spawnSync: mock(() => ({ status: 1, stdout })),
+    }));
+
+    expect(() =>
+      getLinterAdapter("biome").fixAndCollect(["src/nope.ts"], [])
+    ).toThrow("biome couldn't run:\n\nsrc/nope.ts: Cannot read file.");
   });
 
   test("biome adapter reads path from an object location shape", () => {
