@@ -6,6 +6,7 @@ import {
   eslintOptInDevDependencies,
   OXLINT_JS_PLUGIN_DEV_DEPENDENCIES,
 } from "./dependencies";
+import { readInheritedConfigs } from "./inherited-configs";
 import { findLoadedJsPlugins } from "./linters/oxlint";
 import { vitePlusLintConfig } from "./linters/vite-plus-config";
 import type { VitePlusSetup } from "./linters/vite-plus-config";
@@ -18,18 +19,14 @@ import type { Linter } from "./utils";
  * whatever doctor flags, upgrade can fix.
  */
 
-const readNearestConfig = (names: readonly string[]): string | null => {
+// The nearest config's source, and that of the root config a workspace's
+// imports, whose plugins it loads too.
+const readNearestConfigs = (names: readonly string[]): string[] => {
   const found = findNearestFile(names);
 
-  if (!found) {
-    return null;
-  }
-
-  try {
-    return readFileSync(found.path, "utf-8");
-  } catch {
-    return null;
-  }
+  return found
+    ? readInheritedConfigs(found.path, names).map(({ source }) => source)
+    : [];
 };
 
 const ESLINT_PRESET_RE = /ultracite\/eslint\/(?<preset>[a-z-]+)/gu;
@@ -42,11 +39,12 @@ const ESLINT_PRESET_RE = /ultracite\/eslint\/(?<preset>[a-z-]+)/gu;
  */
 export const getConfiguredEslintFrameworks = (): Set<string> =>
   new Set(
-    [
-      ...(readNearestConfig(eslintConfigNames) ?? "").matchAll(
-        ESLINT_PRESET_RE
-      ),
-    ].map((match) => match.groups?.preset ?? "")
+    readNearestConfigs(eslintConfigNames).flatMap((source) =>
+      Array.from(
+        source.matchAll(ESLINT_PRESET_RE),
+        (match) => match.groups?.preset ?? ""
+      )
+    )
   );
 
 /** The npm JS plugins the project's Oxlint config loads. */
@@ -60,9 +58,11 @@ export const getConfiguredOxlintJsPlugins = (
     return new Set(lint ? findLoadedJsPlugins(source, lint) : []);
   }
 
-  const contents = readNearestConfig(oxlintConfigNames);
-
-  return new Set(contents ? findLoadedJsPlugins(contents) : []);
+  return new Set(
+    readNearestConfigs(oxlintConfigNames).flatMap((source) =>
+      findLoadedJsPlugins(source)
+    )
+  );
 };
 
 // eslint-plugin-*, @scope/eslint-plugin and @scope/eslint-plugin-*. The

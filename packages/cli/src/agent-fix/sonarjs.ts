@@ -3,9 +3,9 @@ import path from "node:path";
 import process from "node:process";
 
 import { UltraciteSetupError } from "../config-resolution";
+import { importedConfigs } from "../inherited-configs";
 import { isDirectory, namedLinterConfig } from "../linter-args";
 import {
-  readModuleImports,
   readModuleStrings,
   withoutModuleComments,
 } from "../linters/config-module";
@@ -145,14 +145,8 @@ export const findSonarNames = (
 
     // Workspace configs written by init import the root config. The Set
     // visits it once, even across many workspaces or a cycle of imports.
-    for (const entry of readModuleImports(source) ?? []) {
-      if (
-        !entry.typeOnly &&
-        entry.source.startsWith(".") &&
-        names.includes(path.basename(entry.source))
-      ) {
-        configs.add(path.resolve(path.dirname(config), entry.source));
-      }
+    for (const imported of importedConfigs(config, source, names)) {
+      configs.add(imported);
     }
   }
 

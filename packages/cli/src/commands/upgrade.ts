@@ -9,6 +9,7 @@ import { gtr, lt, valid, validRange } from "semver";
 import packageJson from "../../package.json" with { type: "json" };
 import { agentAdapters, assertAgentAvailable } from "../agent-fix/agents";
 import {
+  findEffectiveBiomeConfig,
   findInstalledPackage,
   UltraciteSetupError,
   detectToolchain,
@@ -29,6 +30,7 @@ import {
   oxlintJsPluginDevDependencies,
   oxlintJsPlugins,
 } from "../dependencies";
+import { readInheritedConfigs } from "../inherited-configs";
 import type { FixAgent } from "../linter-args";
 import { addMissingBiomeJsxRuntime } from "../linters/biome";
 import { addMissingOxlintEnv } from "../linters/oxlint";
@@ -44,7 +46,13 @@ import { spawnSync } from "../spawn-sync";
 import { migrateWithAgent } from "../upgrade-agent";
 import { findPendingGuides } from "../upgrade-guides";
 import type { UpgradeGuide } from "../upgrade-guides";
-import { exists, findStandaloneLinterConfig } from "../utils";
+import {
+  eslintConfigNames,
+  exists,
+  findStandaloneLinterConfig,
+  isInsidePath,
+  oxlintConfigNames,
+} from "../utils";
 import type { Linter } from "../utils";
 import { DOCTOR_FAILED, reportDiagnostics, runDiagnostics } from "./doctor";
 
@@ -523,12 +531,40 @@ const syncStandaloneConfig = async (linter: Linter): Promise<void> => {
   }
 };
 
+// The folder of the config the rest come from: the nearest one, or the root's
+// when a workspace has a config of its own that inherits it.
+const findConfigFolder = (): string | undefined => {
+  const { vitePlus } = detectToolchain();
+
+  if (vitePlus) {
+    return vitePlus.dir;
+  }
+
+  const found = findStandaloneLinterConfig();
+
+  if (!found) {
+    return undefined;
+  }
+
+  if (found.linter === "biome") {
+    return path.dirname(findEffectiveBiomeConfig() ?? found.path);
+  }
+
+  const names =
+    found.linter === "eslint" ? eslintConfigNames : oxlintConfigNames;
+
+  // Only ones above it: a root config can import one from a folder of its own
+  // (`./tooling/eslint.config.mjs`).
+  return readInheritedConfigs(found.path, names)
+    .map((config) => path.dirname(config.path))
+    .findLast((dir) => isInsidePath(found.dir, dir));
+};
+
 // A workspace package linted by a config above it takes its linter from there
 // too, so the upgrade runs in the folder that has the config. Installed from
 // the package, the new versions would land beside the ones that config uses.
 const moveToConfigFolder = (): void => {
-  const dir =
-    detectToolchain().vitePlus?.dir ?? findStandaloneLinterConfig()?.dir;
+  const dir = findConfigFolder();
 
   if (!dir || path.relative(process.cwd(), dir) === "") {
     return;

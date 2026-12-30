@@ -1013,6 +1013,73 @@ describe("upgrade in a workspace package", () => {
     }
   });
 
+  // What `init --workspace-framework` writes: the package's own config, which
+  // imports the root's.
+  test.each([
+    [
+      "oxlint",
+      "oxlint.config.ts",
+      'import root from "../oxlint.config.ts";\nexport default { extends: [root] };',
+    ],
+    [
+      "eslint",
+      "eslint.config.mjs",
+      'import root from "../eslint.config.mjs";\nexport default [...root];',
+    ],
+    ["biome", "biome.jsonc", '{ "root": false, "extends": "//" }'],
+  ] as const)(
+    "moves past a workspace's own %s config to the root's",
+    async (linter, name, workspaceConfig) => {
+      const root = path.dirname(process.cwd());
+      const chdir = spyOn(process, "chdir").mockImplementation(() => {});
+
+      setup({
+        linter,
+        versions: [installed(runningVersion), installed(runningVersion)],
+      });
+      mockFileSystem({
+        [path.join(process.cwd(), name)]: workspaceConfig,
+        [path.join(root, name)]:
+          linter === "biome" ? "{}" : "export default [];",
+      });
+
+      try {
+        const { upgrade } = await loadUpgrade();
+
+        await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
+        expect(chdir.mock.calls).toEqual([[root]]);
+      } finally {
+        restoreFileSystemMock();
+        chdir.mockRestore();
+      }
+    }
+  );
+
+  test("stays in the root when its config imports one from a folder below", async () => {
+    const chdir = spyOn(process, "chdir").mockImplementation(() => {});
+
+    setup({
+      linter: "eslint",
+      versions: [installed(runningVersion), installed(runningVersion)],
+    });
+    mockFileSystem({
+      [path.join(process.cwd(), "eslint.config.mjs")]:
+        'import base from "./tooling/eslint.config.mjs";\nexport default base;',
+      [path.join(process.cwd(), "tooling", "eslint.config.mjs")]:
+        "export default [];",
+    });
+
+    try {
+      const { upgrade } = await loadUpgrade();
+
+      await expect(upgrade({ pm: "npm" })).resolves.toBe(0);
+      expect(chdir).not.toHaveBeenCalled();
+    } finally {
+      restoreFileSystemMock();
+      chdir.mockRestore();
+    }
+  });
+
   test("moves to the folder that has the Vite+ config", async () => {
     const dir = path.dirname(process.cwd());
     const chdir = spyOn(process, "chdir").mockImplementation(() => {});

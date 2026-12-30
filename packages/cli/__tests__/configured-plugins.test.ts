@@ -67,6 +67,44 @@ const loadedIndirectly = new Map([
   ["astro", ["eslint-plugin-jsx-a11y"]],
 ]);
 
+describe("a workspace's config", () => {
+  const root = path.dirname(process.cwd());
+
+  test("counts the presets of the root ESLint config it imports", () => {
+    mockFileSystem({
+      [path.join(process.cwd(), "eslint.config.mjs")]:
+        `import root from "../eslint.config.mjs";\n${eslintImports("react")}\nexport default [...root, ...react];`,
+      [path.join(root, "eslint.config.mjs")]:
+        `${eslintImports("core")}\nexport default core;`,
+    });
+
+    try {
+      expect(getConfiguredEslintFrameworks()).toEqual(
+        new Set(["core", "react"])
+      );
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+
+  test("counts the JS plugins of the root Oxlint config it extends", () => {
+    mockFileSystem({
+      [path.join(process.cwd(), "oxlint.config.ts")]:
+        'import root from "../oxlint.config.ts";\nexport default { extends: [root] };',
+      [path.join(root, "oxlint.config.ts")]:
+        'import { selectJsPlugins } from "ultracite/oxlint/js-plugins";\nexport default { extends: [selectJsPlugins(["github"])] };',
+    });
+
+    try {
+      expect([...getConfiguredPlugins("oxlint").keys()]).toEqual([
+        "eslint-plugin-github",
+      ]);
+    } finally {
+      restoreFileSystemMock();
+    }
+  });
+});
+
 describe("getConfiguredEslintFrameworks", () => {
   test("reads the presets the ESLint config imports", () => {
     expect([
