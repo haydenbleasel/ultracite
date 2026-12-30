@@ -71,6 +71,8 @@ const config = {
       customSyntax: resolveSyntax("postcss-scss"),
       files: ["**/*.scss"],
       rules: {
+        // `!default` and `!global` are Sass flags.
+        "annotation-no-unknown": null,
         // Prettier keeps `@else` on the closing-brace line of its `@if`.
         "at-rule-empty-line-before": [
           "always",
@@ -87,6 +89,7 @@ const config = {
           {
             ignoreAtRules: [
               ...tailwindAtRules,
+              "at-root",
               "content",
               "debug",
               "each",
@@ -114,8 +117,15 @@ const config = {
         "declaration-property-value-no-unknown": null,
         // Sass built-ins and user @functions (darken(), math.div()).
         "function-no-unknown": null,
+        // Sass variables and interpolation in a media query
+        // (`(min-width: $breakpoint)`, `#{$query}`) don't parse as CSS.
+        "media-query-no-invalid": null,
+        // `&` in a mixin stands for the selector that includes it.
+        "nesting-selector-no-missing-scoping-root": null,
         // `//` line comments are valid Sass.
         "no-invalid-double-slash-comments": null,
+        // Sass has `@import` follow `@use`, which has to come first.
+        "no-invalid-position-at-import-rule": null,
         // The same unresolved Sass values don't parse as CSS values.
         "value-no-invalid": null,
       },

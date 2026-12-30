@@ -78,8 +78,12 @@ const files = {
 
 @forward "./mixins";
 
+@import "legacy";
+
 // line comment
 $primary: #3b82f6;
+$breakpoint: 640px !default;
+$query: "(min-width: 640px)";
 $sizes: (
   small: 4px,
   large: 16px,
@@ -87,6 +91,12 @@ $sizes: (
 
 @mixin rounded($radius: 4px) {
   border-radius: $radius;
+}
+
+@mixin hover {
+  &:hover {
+    @content;
+  }
 }
 
 @function double($n) {
@@ -108,6 +118,22 @@ $sizes: (
 
   &:hover {
     color: lighten($primary, 10%);
+  }
+
+  @include hover {
+    color: red;
+  }
+
+  @at-root .theme-dark & {
+    color: white;
+  }
+
+  @media (min-width: $breakpoint) {
+    padding: 8px;
+  }
+
+  @media #{$query} {
+    margin: 8px;
   }
 
   @each $name, $size in $sizes {
