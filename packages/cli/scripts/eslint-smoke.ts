@@ -507,8 +507,9 @@ if (title === "") {
         expect: ["no-var"],
       },
       "src/legacy.js": {
-        content: `${legacyVar}export default legacy;\n`,
+        content: `${legacyVar}setTimeout(legacy, 3000);\n`,
         expect: ["no-var"],
+        forbid: ["no-magic-numbers"],
       },
       "src/lost-cause.ts": {
         content: `export const parseBody = (text: string): unknown => {
