@@ -455,6 +455,22 @@ export default defineConfig({
     expect(settings).toContain("source.fixAll.eslint");
   });
 
+  test("takes ESLint's actions out when moving off ESLint", () => {
+    init("--linter", "eslint", "--editors", "vscode", "zed");
+    init("--linter", "oxlint", "--editors", "vscode", "zed");
+
+    const vscode = JSON.parse(read(".vscode/settings.json"));
+    expect(vscode["editor.codeActionsOnSave"]).toEqual({
+      "source.fixAll.oxc": "explicit",
+      "source.organizeImports": "explicit",
+    });
+
+    const { languages } = JSON.parse(read(".zed/settings.json"));
+    expect(languages.TypeScript.code_actions_on_format).toEqual({
+      "source.fixAll.oxc": true,
+    });
+  });
+
   test("takes the previous linter's actions on save out of Zed's settings", () => {
     init("--linter", "biome", "--editors", "zed");
 

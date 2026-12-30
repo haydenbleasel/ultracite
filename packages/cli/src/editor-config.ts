@@ -17,7 +17,14 @@ import {
 } from "./schemas";
 import { spawnSync } from "./spawn-sync";
 import type { SpawnSyncResult } from "./spawn-sync";
-import { exists, isJsonObject, writeProjectFile } from "./utils";
+import {
+  eslintConfigNames,
+  exists,
+  findRootConfig,
+  isJsonObject,
+  legacyEslintConfigNames,
+  writeProjectFile,
+} from "./utils";
 
 const CODE_ACTIONS = "editor.codeActionsOnSave";
 const DEFAULT_FORMATTER = "editor.defaultFormatter";
@@ -52,8 +59,12 @@ const collectSettings = (
       : [[[...parentPath, key], value] satisfies [string[], JsonValue]];
   });
 
+const hasEslintConfig = (): boolean =>
+  findRootConfig([...eslintConfigNames, ...legacyEslintConfigNames]) !== null;
+
 // The actions on save in `current` that init wrote for another linter, as JSON
-// paths to remove: that linter's fixes would still run on save.
+// paths to remove: that linter's fixes would still run on save. An ESLint setup
+// the user chose to keep keeps its actions.
 const findStaleActions = (
   current: JsonValue | undefined,
   wanted: JsonValue | undefined,
@@ -61,7 +72,12 @@ const findStaleActions = (
 ): string[][] =>
   isJsonObject(current) && isJsonObject(wanted)
     ? providerActions
-        .filter((action) => action in current && !(action in wanted))
+        .filter(
+          (action) =>
+            action in current &&
+            !(action in wanted) &&
+            !(action.endsWith(".eslint") && hasEslintConfig())
+        )
         .map((action) => [...settingPath, action])
     : [];
 

@@ -52,8 +52,10 @@ export const vscodeProviderFormatters: readonly string[] = [
 
 export const providerActions: readonly string[] = [
   "source.fixAll.biome",
+  "source.fixAll.eslint",
   "source.fixAll.oxc",
   "source.organizeImports.biome",
+  "source.organizeImports.eslint",
 ];
 
 const VSCODE_SETTINGS_PATH = ".vscode/settings.json";
