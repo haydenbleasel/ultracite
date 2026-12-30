@@ -93,7 +93,7 @@ const faqs: FaqItem[] = [
   },
   {
     answer:
-      'Add negated globs to `files.includes` in your `biome.jsonc`, after `"**"`: `["**", "!components/ui/**", "!public"]`. Keep `"**"` first. Biome needs a positive glob to start from, so a list of only negated patterns matches no files at all. The core preset already leaves out build output, caches and generated files.',
+      'Add negated globs to `files.includes` in your `biome.jsonc`: `["!components/ui/**", "!public"]`. The core preset already leaves out build output, caches and generated files, and your globs are added to its list. Leave `"**"` out of yours, because a second one brings all of those files back.',
     question: "How do I exclude files?",
   },
 ];

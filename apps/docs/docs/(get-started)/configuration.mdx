@@ -211,12 +211,12 @@ Ultracite's base config uses `files.includes` to match all files while excluding
 {
   "extends": ["ultracite/biome/core"],
   "files": {
-    "includes": ["**", "!components/ui/**", "!prisma/client", "!public"],
+    "includes": ["!components/ui/**", "!prisma/client", "!public"],
   },
 }
 ```
 
-**Important:** Always include `"**"` as the first entry. Using only negated patterns (e.g. `["!public", "!prisma/client"]`) will result in zero files being matched, because Biome needs at least one positive glob to start from.
+**Important:** Don't add `"**"` to your list. Biome adds your patterns to the end of Ultracite's, which already start with it, and a later pattern wins. A second `"**"` brings back everything Ultracite excludes, so `ultracite fix` would rewrite generated files such as `routeTree.gen.ts`, and build output that isn't in your `.gitignore`.
 
 ### Browser Targets (ESLint)
 
