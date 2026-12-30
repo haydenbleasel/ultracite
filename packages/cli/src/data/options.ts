@@ -30,12 +30,14 @@ export const frameworks = [
 export type Framework = (typeof frameworks)[number];
 
 /** Supported integrations for pre-commit hooks */
-const integrations = [
+export const integrations = [
   "husky",
   "lefthook",
   "lint-staged",
   "pre-commit",
 ] as const;
+
+export type Integration = (typeof integrations)[number];
 
 /**
  * The `init --linter` value for Vite+. It isn't one of the linters: Vite+

@@ -125,7 +125,7 @@ const legacyTypeScriptConfig = {
   "typescript.tsdk": "node_modules/typescript/lib",
 };
 
-const getVscodeConfig = (linter: ProviderId = "biome") => {
+export const getVscodeConfig = (linter: ProviderId = "biome") => {
   switch (linter) {
     case "biome": {
       return deepmerge(vscodeBaseConfig, vscodeBiomeConfig);
