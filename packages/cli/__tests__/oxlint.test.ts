@@ -3692,6 +3692,40 @@ export default defineConfig({
     expect(content).toBe(config);
   });
 
+  test.each(["extends: [core, playwrightJsPlugins]", "extends: [core]"])(
+    "keeps a scope below the const it reads, with %s",
+    async (extended) => {
+      const project = mockProject({
+        "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import { scopePlaywright } from "ultracite/oxlint/playwright/js-plugins";
+
+const e2eFiles = ["e2e/**/*.spec.ts"];
+
+const playwrightJsPlugins = scopePlaywright({ files: e2eFiles });
+
+const last = playwrightJsPlugins.overrides;
+
+export default defineConfig({
+  env: core.env,
+  ${extended},
+  ignorePatterns: core.ignorePatterns,
+});
+`,
+      });
+
+      await oxlint.update();
+
+      const [[, content]] = project.writeFile.mock.calls;
+      expect(content).toContain(`const e2eFiles = ["e2e/**/*.spec.ts"];
+
+const playwrightJsPlugins = scopePlaywright({ files: e2eFiles });
+
+const last = playwrightJsPlugins.overrides;
+`);
+    }
+  );
+
   test("scopes a workspace's preset to its own tests", async () => {
     const created = mockProject({
       [PLAYWRIGHT_CONFIG]: E2E_PLAYWRIGHT_CONFIG,

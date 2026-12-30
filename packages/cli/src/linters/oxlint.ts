@@ -361,8 +361,9 @@ interface OxlintExtras {
   reservedIdentifiers: Set<string>;
   // The const a previous run scoped the Playwright JS-plugin preset with
   // (`const playwrightJsPlugins = scopePlaywright({ files })`), kept as
-  // written since its files may be the project's own.
-  scopedPlaywright: { name: string; text: string } | null;
+  // written since its files may be the project's own. `index` is where it sat
+  // among `statements`, some of which it may read.
+  scopedPlaywright: { index: number; name: string; text: string } | null;
   // Presets an older release's generated selection consts spread
   // (`...jsPlugins`), so a regenerated selection replaces them the way it
   // replaces an extend.
@@ -908,10 +909,18 @@ const generateConfigContent = (
     ...extras.imports,
   ].join("\n");
 
-  const statements = [
-    ...generatedStatements.map(({ text }) => text),
-    ...extras.statements,
-  ].join("\n\n");
+  const generated = generatedStatements.map(({ text }) => text);
+  const ownStatements = [...extras.statements];
+  const scope = extras.scopedPlaywright;
+
+  // A Playwright scope kept from a previous run stays where it was among the
+  // project's statements: it can't move ahead of a const it reads.
+  if (scope && generated.includes(scope.text)) {
+    generated.splice(generated.indexOf(scope.text), 1);
+    ownStatements.splice(scope.index, 0, scope.text);
+  }
+
+  const statements = [...generated, ...ownStatements].join("\n\n");
 
   return withHeader(
     extras.header,
@@ -1299,7 +1308,11 @@ const readExistingConfig = (
       extras.scopedPlaywright === null &&
       !extras.presetIdentifiers.has(playwrightJsPluginsPath)
     ) {
-      extras.scopedPlaywright = { name: declaredName, text: statement.text };
+      extras.scopedPlaywright = {
+        index: extras.statements.length,
+        name: declaredName,
+        text: statement.text,
+      };
       extras.presetIdentifiers.set(playwrightJsPluginsPath, declaredName);
       presetsByIdentifier.set(declaredName, playwrightJsPluginsPath);
       presetBindings.set(declaredName, playwrightJsPluginsPath);
@@ -1411,7 +1424,11 @@ const readExistingConfig = (
   // A scoped Playwright preset the config doesn't extend is the project's
   // own const, kept with the other statements.
   if (extras.scopedPlaywright && !presets.includes(playwrightJsPluginsPath)) {
-    extras.statements.unshift(extras.scopedPlaywright.text);
+    extras.statements.splice(
+      extras.scopedPlaywright.index,
+      0,
+      extras.scopedPlaywright.text
+    );
     extras.presetIdentifiers.delete(playwrightJsPluginsPath);
     extras.usedNames.add(SCOPE_PLAYWRIGHT);
     reserve(extras.scopedPlaywright.name);
