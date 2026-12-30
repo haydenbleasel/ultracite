@@ -17,7 +17,13 @@ import {
 } from "../utils";
 import { pathToRoot, readWorkspacePackageJson } from "../workspace-frameworks";
 import type { WorkspaceFrameworks } from "../workspace-frameworks";
-import { parseConfigModule, renderEntries, withHeader } from "./config-module";
+import {
+  parseConfigModule,
+  PRINT_WIDTH,
+  renderEntries,
+  renderStringArray,
+  withHeader,
+} from "./config-module";
 import type {
   ConfigEntry,
   ConfigModule,
@@ -96,8 +102,6 @@ const PLAYWRIGHT_SOURCE = `ultracite/eslint/${PLAYWRIGHT_PRESET}`;
 // The Playwright preset's export that applies it to given files only.
 const SCOPE_PLAYWRIGHT = "scopePlaywright";
 
-const PRINT_WIDTH = 80;
-
 const presetImport = (preset: string, playwrightFiles: string[] | null) =>
   preset === PLAYWRIGHT_PRESET && playwrightFiles
     ? `import { ${SCOPE_PLAYWRIGHT} } from "${PLAYWRIGHT_SOURCE}";`
@@ -107,17 +111,8 @@ const presetImport = (preset: string, playwrightFiles: string[] | null) =>
 // way Prettier and Oxfmt print it inside the exported array. The patterns
 // start from the config's folder, so they still match when a workspace config
 // spreads this one.
-const scopedPlaywrightEntry = (files: string[]): string => {
-  const quoted = files.map((file) => JSON.stringify(file));
-  const inline = `    files: [${quoted.join(", ")}],`;
-
-  const filesProperty =
-    inline.length <= PRINT_WIDTH
-      ? inline
-      : `    files: [\n${quoted.map((file) => `      ${file},`).join("\n")}\n    ],`;
-
-  return `...${SCOPE_PLAYWRIGHT}({\n    basePath: import.meta.dirname,\n${filesProperty}\n  })`;
-};
+const scopedPlaywrightEntry = (files: string[]): string =>
+  `...${SCOPE_PLAYWRIGHT}({\n    basePath: import.meta.dirname,\n    ${renderStringArray("files", files, "    ")},\n  })`;
 
 const presetEntry = (preset: string, playwrightFiles: string[] | null) =>
   preset === PLAYWRIGHT_PRESET && playwrightFiles

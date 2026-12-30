@@ -1194,6 +1194,26 @@ export const renderEntries = (
     ...danglingComments.map((comment) => `${indent}${comment}`),
   ].join("\n");
 
+/** The width Prettier and Oxfmt wrap lines at. */
+export const PRINT_WIDTH = 80;
+
+/**
+ * A `key: ["a", "b"]` property the way Prettier and Oxfmt print it: on one
+ * line when it fits, trailing comma included, and an item per line otherwise.
+ */
+export const renderStringArray = (
+  key: string,
+  values: readonly string[],
+  indent = "  "
+): string => {
+  const items = values.map((value) => JSON.stringify(value));
+  const inline = `${key}: [${items.join(", ")}]`;
+
+  return `${indent}${inline},`.length <= PRINT_WIDTH
+    ? inline
+    : `${key}: [\n${items.map((item) => `${indent}  ${item},`).join("\n")}\n${indent}]`;
+};
+
 export const renderImport = (
   source: string,
   specifiers: string[],

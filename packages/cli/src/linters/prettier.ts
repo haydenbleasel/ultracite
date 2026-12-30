@@ -17,6 +17,7 @@ import {
   buildsOnUltracite,
   parseConfigModule,
   renderEntries,
+  renderStringArray,
   stringArrayValues,
   withHeader,
 } from "./config-module";
@@ -103,7 +104,7 @@ const generatePrettierConfig = (
       extras?.spread ?? { comment: null, text: `...${ultraciteLocal}` },
       extras?.pluginsOverride ?? {
         comment: null,
-        text: `plugins: [${plugins.map((plugin) => `"${plugin}"`).join(", ")}]`,
+        text: renderStringArray("plugins", plugins),
       },
       ...(extras?.entries ?? []),
     ],

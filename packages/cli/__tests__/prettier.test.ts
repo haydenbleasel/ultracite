@@ -238,7 +238,11 @@ export default {
 
 export default {
   ...config,
-  plugins: ["prettier-plugin-svelte", "prettier-plugin-organize-imports", "prettier-plugin-tailwindcss"],
+  plugins: [
+    "prettier-plugin-svelte",
+    "prettier-plugin-organize-imports",
+    "prettier-plugin-tailwindcss",
+  ],
   printWidth: 120, // wide screens
 };
 `);
