@@ -199,12 +199,65 @@ export default config;
 
 // js-plugins also exports the jsPluginSettings object and the
 // selectJsPlugins helper that generated configs use to apply react-doctor's
-// settings and enable a subset of the plugins. They are declared by hand.
-const renderJsPluginsDeclaration = (
-  type: string
-) => `import type { OxlintConfig } from "oxlint";
+// settings and enable a subset of the plugins. They are declared by hand, with
+// a copy of Oxlint's config type instead of an import of it: the Bun provider
+// doesn't install oxlint, and an import that doesn't resolve turns everything
+// typed with it into an error type (#912). The check at the end of this file
+// fails when the copy and Oxlint's own type stop matching.
+const renderJsPluginsDeclaration = (type: string) => `${renderDeclaration(type)}
+type Severity = "allow" | "off" | "warn" | "error" | "deny" | number;
 
-${renderDeclaration(type)}
+type OxlintPlugin =
+  | "eslint"
+  | "import"
+  | "jest"
+  | "jsdoc"
+  | "jsx-a11y"
+  | "nextjs"
+  | "node"
+  | "oxc"
+  | "promise"
+  | "react"
+  | "react-perf"
+  | "typescript"
+  | "unicorn"
+  | "vitest"
+  | "vue";
+
+interface OxlintOverride {
+  env?: Record<string, boolean | undefined>;
+  excludeFiles?: string[];
+  files: string[];
+  globals?: Record<string, "readonly" | "writable" | "off" | undefined>;
+  jsPlugins?: (string | { name: string; specifier: string })[] | null;
+  plugins?: OxlintPlugin[];
+  rules?: Record<string, Severity | [Severity, ...unknown[]] | undefined>;
+}
+
+interface OxlintConfig extends Omit<OxlintOverride, "excludeFiles" | "files"> {
+  categories?: {
+    correctness?: Severity;
+    nursery?: Severity;
+    pedantic?: Severity;
+    perf?: Severity;
+    restriction?: Severity;
+    style?: Severity;
+    suspicious?: Severity;
+  };
+  extends?: OxlintConfig[];
+  ignorePatterns?: string[];
+  options?: {
+    denyWarnings?: boolean;
+    maxWarnings?: number;
+    reportUnusedDisableDirectives?: Severity;
+    respectEslintDisableDirectives?: boolean;
+    typeAware?: boolean;
+    typeCheck?: boolean;
+  };
+  overrides?: OxlintOverride[];
+  settings?: Record<string, unknown>;
+}
+
 /** An Oxlint config whose \`jsPlugins\` is always set. */
 export type OxlintConfigWithJsPlugins = OxlintConfig & {
   jsPlugins: NonNullable<OxlintConfig["jsPlugins"]>;
@@ -298,6 +351,18 @@ const checkSource = [
   ...presets.map(
     (preset, index) => `preset${String(index)} satisfies ${preset.base};`
   ),
+  // js-plugins declares its own copy of OxlintConfig, so check that each fits
+  // where the other is expected, and that the copy has every field.
+  'import type { OxlintOverride } from "oxlint";',
+  'import type { OxlintConfigWithJsPlugins as Copy } from "./oxlint/js-plugins/index.mjs";',
+  'import { jsPluginSettings, selectJsPlugins } from "./oxlint/js-plugins/index.mjs";',
+  'type Original = OxlintConfig & { jsPlugins: NonNullable<OxlintConfig["jsPlugins"]> };',
+  'type CopyOverride = NonNullable<Copy["overrides"]>[number];',
+  "selectJsPlugins([]) satisfies OxlintConfig;",
+  "({ settings: jsPluginSettings }) satisfies OxlintConfig;",
+  "({}) as Original satisfies Copy;",
+  "({}) as Record<keyof Copy, unknown> satisfies Record<keyof Original, unknown>;",
+  "({}) as Record<keyof CopyOverride, unknown> satisfies Record<keyof OxlintOverride, unknown>;",
 ].join("\n");
 
 const checkOptions: ts.CompilerOptions = {

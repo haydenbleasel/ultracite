@@ -538,6 +538,15 @@ describe("oxlint package exports", () => {
     expect(typedConfigs).toEqual(configs);
   });
 
+  test("js-plugins declaration needs no optional oxlint installation", () => {
+    const declaration = readFileSync(
+      path.join(import.meta.dirname, "../config/oxlint/js-plugins/index.d.mts"),
+      "utf-8"
+    );
+
+    expect(declaration).not.toContain('from "oxlint"');
+  });
+
   test("publishes typed oxfmt export", () => {
     expect(packageJson.exports["./oxfmt"]).toEqual({
       default: "./config/oxfmt/index.mjs",
