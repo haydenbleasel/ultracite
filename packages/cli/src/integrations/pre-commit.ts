@@ -146,10 +146,13 @@ const upgradeUltraciteHook = (hook: YAML.YAMLMap, command: string): boolean => {
   return entryChanged || fixedWholeProject || filterChanged;
 };
 
-const warnManualEdit = (command: string): void => {
+/** Returns false, for `update` to say it wrote nothing. */
+const warnManualEdit = (command: string): false => {
   log.warn(
     `Could not add the Ultracite hook to ${path} automatically. Add a local repo entry running \`${command}\`.`
   );
+
+  return false;
 };
 
 export const preCommit = {
@@ -160,7 +163,8 @@ export const preCommit = {
     await writeProjectFile(path, renderYamlDocument(doc, ""));
   },
   exists: () => exists(path),
-  update: async (packageManager: PackageManagerName) => {
+  /** Resolves to whether it wrote the config. */
+  update: async (packageManager: PackageManagerName): Promise<boolean> => {
     const content = await readFile(path, "utf-8");
     const command = ultraciteFixCommand(packageManager);
     const doc = YAML.parseDocument<YAML.Node>(content);
@@ -169,9 +173,7 @@ export const preCommit = {
     // (including `-   repo:` from `pre-commit sample-config`) stays valid and
     // comments survive.
     if (doc.errors.length > 0) {
-      warnManualEdit(command);
-
-      return;
+      return warnManualEdit(command);
     }
 
     if (doc.contents === null) {
@@ -181,9 +183,7 @@ export const preCommit = {
     const root = doc.contents;
 
     if (!YAML.isMap(root)) {
-      warnManualEdit(command);
-
-      return;
+      return warnManualEdit(command);
     }
 
     const repos = root.get("repos", true);
@@ -192,33 +192,33 @@ export const preCommit = {
       const existingHook = findUltraciteHook(repos);
 
       if (existingHook) {
-        if (upgradeUltraciteHook(existingHook, command)) {
-          await writeProjectFile(path, renderYamlDocument(doc, content));
+        if (!upgradeUltraciteHook(existingHook, command)) {
+          return false;
         }
 
-        return;
+        await writeProjectFile(path, renderYamlDocument(doc, content));
+
+        return true;
       }
 
       // A hand-written hook already runs ultracite.
       if (someYamlString(repos, runsUltraciteFix, doc)) {
-        return;
+        return false;
       }
 
       repos.items.unshift(createRepoNode(doc, command));
     } else if (repos === undefined || YAML.isScalar(repos)) {
       if (YAML.isScalar(repos) && repos.value !== null) {
-        warnManualEdit(command);
-
-        return;
+        return warnManualEdit(command);
       }
 
       root.set("repos", doc.createNode([createRepoNode(doc, command)]));
     } else {
-      warnManualEdit(command);
-
-      return;
+      return warnManualEdit(command);
     }
 
     await writeProjectFile(path, renderYamlDocument(doc, content));
+
+    return true;
   },
 };

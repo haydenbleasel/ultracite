@@ -611,7 +611,8 @@ export const eslint = {
   },
   findWorkspaceConfig: (dir: string): string | null =>
     findWorkspaceConfig(eslintConfigNames, dir),
-  update: async (opts?: EslintOptions) => {
+  /** Resolves to whether it wrote the config; warns when it left it alone. */
+  update: async (opts?: EslintOptions): Promise<boolean> => {
     const existingPath = getEslintConfigPath() ?? defaultConfigPath;
     const fileName = existingPath.slice(2);
     const source = await readFile(existingPath, "utf-8");
@@ -624,7 +625,7 @@ export const eslint = {
         `Could not parse ${fileName}, so it was left unchanged. Fix its syntax and re-run \`ultracite init\`.`
       );
 
-      return;
+      return false;
     }
 
     const existing: ExistingConfig =
@@ -644,7 +645,7 @@ export const eslint = {
         `${fileName} uses Ultracite's presets in a form init can't update, so it was left unchanged. Add any new presets to it yourself, or export an array that spreads them (\`export default [...core, ...react]\`) and re-run \`ultracite init\`.`
       );
 
-      return;
+      return false;
     }
 
     const extras = existing.kind === "carried" ? existing.extras : undefined;
@@ -703,5 +704,7 @@ export const eslint = {
     if (existingPath !== targetPath) {
       await rm(existingPath, { force: true });
     }
+
+    return true;
   },
 };

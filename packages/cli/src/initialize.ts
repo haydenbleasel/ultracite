@@ -863,76 +863,82 @@ export const upsertEditorConfig = async (
   }
 };
 
+interface UpsertSteps {
+  create: () => Promise<boolean> | Promise<void>;
+  exists: () => Promise<boolean> | boolean;
+  /**
+   * Resolves to whether it wrote the file. It warns why when it left one the
+   * user has to change.
+   */
+  update: () => Promise<boolean>;
+}
+
+/**
+ * Creates a file, or updates the one that's there, and says which it did.
+ * Resolves to whether anything was written.
+ */
+const upsertFile = async (
+  subject: string,
+  { create, exists: isThere, update }: UpsertSteps,
+  quiet: boolean
+): Promise<boolean> => {
+  const s = quiet ? null : spinner();
+
+  s?.start(`Checking for ${subject}...`);
+
+  if (await isThere()) {
+    s?.message(`${subject} found, updating...`);
+
+    const updated = await update();
+
+    s?.stop(`${subject} ${updated ? "updated" : "left unchanged"}.`);
+
+    return updated;
+  }
+
+  s?.message(`${subject} not found, creating...`);
+
+  await create();
+
+  s?.stop(`${subject} created.`);
+
+  return true;
+};
+
 export const upsertBiomeConfig = async (
   frameworks?: (typeof options.frameworks)[number][],
   quiet = false,
   typeAware = false
-) => {
-  const s = spinner();
+): Promise<void> => {
+  const opts = { frameworks, typeAware };
 
-  if (!quiet) {
-    s.start("Checking for Biome configuration...");
-  }
-
-  if (await biome.exists()) {
-    if (!quiet) {
-      s.message("Biome configuration found, updating...");
-    }
-
-    await biome.update({ frameworks, typeAware });
-
-    if (!quiet) {
-      s.stop("Biome configuration updated.");
-    }
-
-    return;
-  }
-
-  if (!quiet) {
-    s.message("Biome configuration not found, creating...");
-  }
-
-  await biome.create({ frameworks, typeAware });
-
-  if (!quiet) {
-    s.stop("Biome configuration created.");
-  }
+  await upsertFile(
+    "Biome configuration",
+    {
+      create: () => biome.create(opts),
+      exists: biome.exists,
+      update: () => biome.update(opts),
+    },
+    quiet
+  );
 };
 
 export const upsertEslintConfig = async (
   frameworks?: (typeof options.frameworks)[number][],
   quiet = false,
   typeAware = false
-) => {
-  const s = spinner();
+): Promise<void> => {
+  const opts = { frameworks, typeAware };
 
-  if (!quiet) {
-    s.start("Checking for ESLint configuration...");
-  }
-
-  if (await eslint.exists()) {
-    if (!quiet) {
-      s.message("ESLint configuration found, updating...");
-    }
-
-    await eslint.update({ frameworks, typeAware });
-
-    if (!quiet) {
-      s.stop("ESLint configuration updated.");
-    }
-
-    return;
-  }
-
-  if (!quiet) {
-    s.message("ESLint configuration not found, creating...");
-  }
-
-  await eslint.create({ frameworks, typeAware });
-
-  if (!quiet) {
-    s.stop("ESLint configuration created.");
-  }
+  await upsertFile(
+    "ESLint configuration",
+    {
+      create: () => eslint.create(opts),
+      exists: eslint.exists,
+      update: () => eslint.update(opts),
+    },
+    quiet
+  );
 };
 
 // Resolves false when an existing config was left as it was, which update
@@ -944,82 +950,32 @@ export const upsertOxlintConfig = async (
   typeAware = false,
   bun = false
 ): Promise<boolean> => {
-  const s = spinner();
+  const opts = { bun, frameworks, jsPlugins, typeAware };
 
-  if (!quiet) {
-    s.start("Checking for Oxlint configuration...");
-  }
-
-  if (await oxlint.exists()) {
-    if (!quiet) {
-      s.message("Oxlint configuration found, updating...");
-    }
-
-    // update warns why when it leaves the config unchanged.
-    const updated = await oxlint.update({
-      bun,
-      frameworks,
-      jsPlugins,
-      typeAware,
-    });
-
-    if (!quiet) {
-      s.stop(
-        updated
-          ? "Oxlint configuration updated."
-          : "Oxlint configuration left unchanged."
-      );
-    }
-
-    return updated;
-  }
-
-  if (!quiet) {
-    s.message("Oxlint configuration not found, creating...");
-  }
-
-  await oxlint.create({ bun, frameworks, jsPlugins, typeAware });
-
-  if (!quiet) {
-    s.stop("Oxlint configuration created.");
-  }
-
-  return true;
+  return await upsertFile(
+    "Oxlint configuration",
+    {
+      create: () => oxlint.create(opts),
+      exists: oxlint.exists,
+      update: () => oxlint.update(opts),
+    },
+    quiet
+  );
 };
 
 export const upsertPrettierConfig = async (
   frameworks?: (typeof options.frameworks)[number][],
   quiet = false
-) => {
-  const s = spinner();
-
-  if (!quiet) {
-    s.start("Checking for Prettier configuration...");
-  }
-
-  if (await prettier.exists()) {
-    if (!quiet) {
-      s.message("Prettier configuration found, updating...");
-    }
-
-    await prettier.update({ frameworks });
-
-    if (!quiet) {
-      s.stop("Prettier configuration updated.");
-    }
-
-    return;
-  }
-
-  if (!quiet) {
-    s.message("Prettier configuration not found, creating...");
-  }
-
-  await prettier.create({ frameworks });
-
-  if (!quiet) {
-    s.stop("Prettier configuration created.");
-  }
+): Promise<void> => {
+  await upsertFile(
+    "Prettier configuration",
+    {
+      create: () => prettier.create({ frameworks }),
+      exists: prettier.exists,
+      update: () => prettier.update({ frameworks }),
+    },
+    quiet
+  );
 };
 
 const workspaceConfigWriters = {
@@ -1153,78 +1109,26 @@ export const upsertWorkspaceConfigs = async (
   }
 };
 
-export const upsertStylelintConfig = async (quiet = false) => {
-  const s = spinner();
-
-  if (!quiet) {
-    s.start("Checking for Stylelint configuration...");
-  }
-
-  if (await stylelint.exists()) {
-    if (!quiet) {
-      s.message("Stylelint configuration found, updating...");
-    }
-
-    await stylelint.update();
-
-    if (!quiet) {
-      s.stop("Stylelint configuration updated.");
-    }
-
-    return;
-  }
-
-  if (!quiet) {
-    s.message("Stylelint configuration not found, creating...");
-  }
-
-  await stylelint.create();
-
-  if (!quiet) {
-    s.stop("Stylelint configuration created.");
-  }
+export const upsertStylelintConfig = async (quiet = false): Promise<void> => {
+  await upsertFile("Stylelint configuration", stylelint, quiet);
 };
 
 export const upsertOxfmtConfig = async (
   frameworks: Frameworks[] = [],
   quiet = false,
   bun = false
-) => {
-  const s = spinner();
-
-  if (!quiet) {
-    s.start("Checking for oxfmt configuration...");
-  }
-
+): Promise<void> => {
   const opts = { ...(await readOxfmtOptions(frameworks)), bun };
 
-  if (await oxfmt.exists()) {
-    if (!quiet) {
-      s.message("oxfmt configuration found, updating...");
-    }
-
-    const updated = await oxfmt.update(opts);
-
-    if (!quiet) {
-      s.stop(
-        updated
-          ? "oxfmt configuration updated."
-          : "oxfmt configuration left unchanged."
-      );
-    }
-
-    return;
-  }
-
-  if (!quiet) {
-    s.message("oxfmt configuration not found, creating...");
-  }
-
-  await oxfmt.create(opts);
-
-  if (!quiet) {
-    s.stop("oxfmt configuration created.");
-  }
+  await upsertFile(
+    "oxfmt configuration",
+    {
+      create: () => oxfmt.create(opts),
+      exists: oxfmt.exists,
+      update: () => oxfmt.update(opts),
+    },
+    quiet
+  );
 };
 
 // The devDependency --skip-install adds for a Git hook tool: none when the
@@ -1379,10 +1283,10 @@ export const initializeLintStaged = async (
       s.message("lint-staged found, updating...");
     }
 
-    await lintStaged.update(packageManager.name);
+    const updated = await lintStaged.update(packageManager.name);
 
     if (!quiet) {
-      s.stop("lint-staged updated.");
+      s.stop(`lint-staged ${updated ? "updated" : "left unchanged"}.`);
     }
 
     return;
@@ -1402,36 +1306,16 @@ export const initializeLintStaged = async (
 export const initializePreCommit = async (
   packageManager: PackageManagerName,
   quiet = false
-) => {
-  const s = spinner();
-
-  if (!quiet) {
-    s.start("Initializing pre-commit...");
-  }
-
-  if (await preCommit.exists()) {
-    if (!quiet) {
-      s.message(".pre-commit-config.yaml found, updating...");
-    }
-
-    await preCommit.update(packageManager);
-
-    if (!quiet) {
-      s.stop(".pre-commit-config.yaml updated.");
-    }
-
-    return;
-  }
-
-  if (!quiet) {
-    s.message(".pre-commit-config.yaml not found, creating...");
-  }
-
-  await preCommit.create(packageManager);
-
-  if (!quiet) {
-    s.stop(".pre-commit-config.yaml created.");
-  }
+): Promise<void> => {
+  await upsertFile(
+    ".pre-commit-config.yaml",
+    {
+      create: () => preCommit.create(packageManager),
+      exists: preCommit.exists,
+      update: () => preCommit.update(packageManager),
+    },
+    quiet
+  );
 };
 
 export const upsertAgents = async (
@@ -1446,7 +1330,7 @@ export const upsertAgents = async (
     s.start(`Writing ${AGENTS_FILE}...`);
   }
 
-  const { created, files, warnings } = await writeAgentFiles(
+  const { agentsFile, files, warnings } = await writeAgentFiles(
     selection,
     packageManager,
     linter
@@ -1454,7 +1338,7 @@ export const upsertAgents = async (
 
   if (!quiet) {
     const also = files.length > 0 ? `, and updated ${files.join(", ")}` : "";
-    s.stop(`${AGENTS_FILE} ${created ? "created" : "updated"}${also}.`);
+    s.stop(`${AGENTS_FILE} ${agentsFile}${also}.`);
   }
 
   // Printed in quiet runs too: each one names a file init skipped and what
@@ -1469,41 +1353,15 @@ export const upsertHooks = async (
   packageManager: PackageManagerName,
   linter: Linter = "biome",
   quiet = false
-) => {
-  const s = spinner();
-
+): Promise<void> => {
   const displayName =
     hookIntegrations.find((hook) => hook.id === name)?.name ?? name;
 
-  if (!quiet) {
-    s.start(`Checking for ${displayName} hooks...`);
-  }
-
-  const hooks = createHooks(name, packageManager, linter);
-
-  if (await hooks.exists()) {
-    if (!quiet) {
-      s.message(`${displayName} hooks found, updating...`);
-    }
-
-    await hooks.update();
-
-    if (!quiet) {
-      s.stop(`${displayName} hooks updated.`);
-    }
-
-    return;
-  }
-
-  if (!quiet) {
-    s.message(`${displayName} hooks not found, creating...`);
-  }
-
-  await hooks.create();
-
-  if (!quiet) {
-    s.stop(`${displayName} hooks created.`);
-  }
+  await upsertFile(
+    `${displayName} hooks`,
+    createHooks(name, packageManager, linter),
+    quiet
+  );
 };
 
 interface EditorSelections {

@@ -331,14 +331,15 @@ export const createHooks = (
     );
   };
 
-  const updateConfig = async (): Promise<void> => {
+  // Resolves to whether it wrote the hook; warns when it can't add it.
+  const updateConfig = async (): Promise<boolean> => {
     const { path } = hookIntegration.hooks;
 
     if (!exists(path)) {
       await writeProjectFile(path, `${JSON.stringify(content, null, 2)}\n`);
       await pruneRetiredFiles();
 
-      return;
+      return true;
     }
 
     const existing = await readSettings(path);
@@ -348,7 +349,7 @@ export const createHooks = (
         `Could not parse ${path}, so the ${hookIntegration.name} hook was not added. Fix its syntax and re-run \`ultracite init\`.`
       );
 
-      return;
+      return false;
     }
 
     const current = retireLegacyFormat(existing.json);
@@ -361,18 +362,22 @@ export const createHooks = (
     );
 
     if (!isJsonObject(upgraded)) {
-      return;
+      return false;
     }
 
     const next = hasUltraciteHook(upgraded)
       ? upgraded
       : deepmerge(upgraded, content);
 
-    if (JSON.stringify(next) !== JSON.stringify(existing.json)) {
+    const changed = JSON.stringify(next) !== JSON.stringify(existing.json);
+
+    if (changed) {
       await writeProjectFile(path, renderJsonLike(next, existing.contents));
     }
 
     await pruneRetiredFiles();
+
+    return changed;
   };
 
   return {

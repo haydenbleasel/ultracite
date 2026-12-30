@@ -4845,6 +4845,76 @@ export default defineConfig({ extends: [core.default] });
       expect(messages.join("\n")).not.toContain("lefthook.yml");
     });
 
+    // Each file is one init can't edit, so it warns and writes nothing.
+    test.each([
+      [
+        "Biome configuration left unchanged.",
+        "./biome.jsonc",
+        "{ nope",
+        () => upsertBiomeConfig(),
+      ],
+      [
+        ".pre-commit-config.yaml left unchanged.",
+        "./.pre-commit-config.yaml",
+        "- a list",
+        () => initializePreCommit("npm"),
+      ],
+      [
+        "lint-staged left unchanged.",
+        "./.lintstagedrc.json",
+        "[]",
+        () => initializeLintStaged(npmPm, false),
+      ],
+      [
+        "Claude Code hooks left unchanged.",
+        ".claude/settings.json",
+        "{ nope",
+        () => upsertHooks("claude", "npm"),
+      ],
+    ])("says %j after a warning", async (message, file, contents, run) => {
+      const messages: string[] = [];
+      const warn = mock((_message: string) => {});
+
+      const writeFile = mock((_path: string, _content: string) =>
+        Promise.resolve()
+      );
+
+      mock.module("node:fs/promises", () => ({
+        mkdir: mock(() => Promise.resolve()),
+        readFile: mock((filePath: string) =>
+          Promise.resolve(
+            String(filePath).includes("package.json")
+              ? '{"name": "app"}'
+              : contents
+          )
+        ),
+        writeFile,
+      }));
+      mock.module("@clack/prompts", () => ({
+        log: { info: mock(noop), warn },
+        spinner: mock(() => ({
+          message: mock(noop),
+          start: mock(noop),
+          stop: mock((text: string) => {
+            messages.push(text);
+          }),
+        })),
+      }));
+      mockFileSystem({ [file]: contents });
+
+      try {
+        await run();
+      } finally {
+        restoreFileSystemMock();
+      }
+
+      expect(messages).toEqual([message]);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(
+        writeFile.mock.calls.filter(([path]) => !path.includes("package.json"))
+      ).toEqual([]);
+    });
+
     test("says the lefthook config was left unchanged when nothing was written", async () => {
       const messages: string[] = [];
 

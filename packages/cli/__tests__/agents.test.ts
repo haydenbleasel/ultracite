@@ -105,7 +105,11 @@ describe("writeAgentFiles", () => {
   test("writes the rules to AGENTS.md for an agent that needs nothing else", async () => {
     const { result, written } = await setUp({}, ["codex"]);
 
-    expect(result).toEqual({ created: true, files: [], warnings: [] });
+    expect(result).toEqual({
+      agentsFile: "created",
+      files: [],
+      warnings: [],
+    });
     expect([...written.keys()]).toEqual(["AGENTS.md"]);
     expect(written.get("AGENTS.md")).toBe(rules);
   });
@@ -122,7 +126,7 @@ describe("writeAgentFiles", () => {
       ["cline"]
     );
 
-    expect(result.created).toBe(false);
+    expect(result.agentsFile).toBe("updated");
     expect(written.get("AGENTS.md")).toBe(`Existing instructions\n\n${rules}`);
   });
 
@@ -387,7 +391,11 @@ describe("symbolic links", () => {
 
     expect([...written.keys()]).toEqual(["AGENTS.md"]);
     expect(written.get("AGENTS.md")).toBe(`# Ours\n\n${rules}`);
-    expect(result).toEqual({ created: false, files: [], warnings: [] });
+    expect(result).toEqual({
+      agentsFile: "updated",
+      files: [],
+      warnings: [],
+    });
   });
 
   test("follows an AGENTS.md that links to a folder whose name starts with dots", async () => {
@@ -447,7 +455,11 @@ describe("symbolic links", () => {
 
     expect([...written.keys()]).toEqual(["CLAUDE.md"]);
     expect(written.get("CLAUDE.md")).toBe(`# Ours\n\n${rules}`);
-    expect(result).toEqual({ created: false, files: [], warnings: [] });
+    expect(result).toEqual({
+      agentsFile: "updated",
+      files: [],
+      warnings: [],
+    });
   });
 
   test("warns instead of writing through an AGENTS.md that links outside the project", async () => {
@@ -456,7 +468,7 @@ describe("symbolic links", () => {
     });
 
     expect(written.size).toBe(0);
-    expect(result.created).toBe(false);
+    expect(result.agentsFile).toBe("left unchanged");
     expect(result.warnings).toHaveLength(1);
     expect(result.warnings[0]).toContain("AGENTS.md is a symbolic link");
   });

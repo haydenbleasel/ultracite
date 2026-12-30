@@ -330,7 +330,8 @@ export const biome = {
   },
   findWorkspaceConfig: (dir: string): string | null =>
     findWorkspaceConfig(biomeConfigNames, dir),
-  update: async (opts?: BiomeOptions) => {
+  /** Resolves to whether it wrote the config; warns when it left it alone. */
+  update: async (opts?: BiomeOptions): Promise<boolean> => {
     const path = getBiomeConfigPath();
     const fileName = path.slice(2);
     const existingContents = await readFile(path, "utf-8");
@@ -343,7 +344,7 @@ export const biome = {
         `Could not parse ${fileName}, so it was left unchanged. Fix its syntax and re-run \`ultracite init\` to add the Ultracite presets.`
       );
 
-      return;
+      return false;
     }
 
     const existingExtends = [parsed.extends ?? []].flat();
@@ -353,7 +354,7 @@ export const biome = {
         `${fileName} inherits the root Biome config ("${ROOT_CONFIG_EXTENDS}"), so it was left unchanged. Add the Ultracite presets to the root config instead.`
       );
 
-      return;
+      return false;
     }
 
     // Edit the document in place so comments and formatting survive.
@@ -404,6 +405,8 @@ export const biome = {
     if (!setsVcs) {
       await ensureIgnoreFile(vcsRoot);
     }
+
+    return true;
   },
 };
 

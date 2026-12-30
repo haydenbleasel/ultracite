@@ -201,7 +201,8 @@ export const prettier = {
 
     return path !== null;
   },
-  update: async (opts?: PrettierOptions) => {
+  /** Resolves to whether it wrote the config; warns when it left it alone. */
+  update: async (opts?: PrettierOptions): Promise<boolean> => {
     const existingPath = getPrettierConfigPath() ?? defaultConfigPath;
 
     // Prettier reads the package.json key before any config file, so the new
@@ -219,7 +220,7 @@ export const prettier = {
         warnReplaced('the "prettier" key in package.json');
       }
 
-      return;
+      return true;
     }
 
     const fileName = existingPath.slice(2);
@@ -232,7 +233,7 @@ export const prettier = {
         `Could not parse ${fileName}, so it was left unchanged. Fix its syntax and re-run \`ultracite init\`.`
       );
 
-      return;
+      return false;
     }
 
     const existing =
@@ -243,7 +244,7 @@ export const prettier = {
         `${fileName} uses Ultracite's Prettier config in a form init can't update, so it was left unchanged. Export the options as an object that spreads it (\`export default { ...ultracite, semi: false }\`) and re-run \`ultracite init\` to have init update it.`
       );
 
-      return;
+      return false;
     }
 
     // Only a config file that can hold the generated ESM module is updated in
@@ -279,5 +280,7 @@ export const prettier = {
     if (targetPath !== existingPath) {
       await rm(existingPath, { force: true });
     }
+
+    return true;
   },
 };

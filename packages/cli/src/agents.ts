@@ -168,27 +168,31 @@ export const replaceRulesBlock = (
   return output.join(eol);
 };
 
+type FileOutcome = "created" | "left unchanged" | "updated";
+
 // Adds Ultracite's block to `filePath`, or replaces the one it has, below the
-// file's own content. Returns whether the file is new.
+// file's own content.
 const upsertRulesBlock = async (
   filePath: string,
   rules: string
-): Promise<boolean> => {
+): Promise<FileOutcome> => {
   if (!exists(filePath)) {
     await writeProjectFile(filePath, rules);
 
-    return true;
+    return "created";
   }
 
   const existing = await readFile(filePath, "utf-8");
   const replaced = replaceRulesBlock(existing, rules);
 
-  if (replaced !== null) {
-    if (replaced !== existing) {
-      await writeProjectFile(filePath, replaced);
-    }
+  if (replaced === existing) {
+    return "left unchanged";
+  }
 
-    return false;
+  if (replaced !== null) {
+    await writeProjectFile(filePath, replaced);
+
+    return "updated";
   }
 
   const kept = existing.trimEnd();
@@ -197,7 +201,7 @@ const upsertRulesBlock = async (
     withLineEndingsOf(kept === "" ? rules : `${kept}\n\n${rules}`, existing)
   );
 
-  return false;
+  return "updated";
 };
 
 // Symbolic links: writeProjectFile won't write through one, and removing one
@@ -484,8 +488,8 @@ const setUpAgent = async (
 
 /** What `writeAgentFiles` did. */
 export interface AgentFilesResult {
-  /** Whether AGENTS.md is new. */
-  created: boolean;
+  /** What happened to AGENTS.md. */
+  agentsFile: FileOutcome;
   /** Other files it created or changed. */
   files: string[];
   /**
@@ -520,7 +524,10 @@ export const writeAgentFiles = async (
   const ultracite = localBinCommand(packageManager, "ultracite");
   const rules = getRules(ultracite, provider.name);
   const target = agentsFileTarget();
-  const created = target ? await upsertRulesBlock(target, rules) : false;
+
+  const agentsFile = target
+    ? await upsertRulesBlock(target, rules)
+    : "left unchanged";
 
   const warnings = target
     ? []
@@ -548,7 +555,7 @@ export const writeAgentFiles = async (
   );
 
   return {
-    created,
+    agentsFile,
     files: [...new Set(touched.flatMap((setup) => setup.files))],
     warnings: [
       ...new Set([...warnings, ...touched.flatMap((setup) => setup.warnings)]),

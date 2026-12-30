@@ -86,13 +86,16 @@ export const lintStagedConfigFiles = [
 const mentionsUltracite = (config: JsonValue): boolean =>
   JSON.stringify(config).includes("ultracite");
 
+/** Returns false, for `update` to say it wrote nothing. */
 const warnUnmergeableConfig = (
   filename: string,
   packageManager: PackageManagerName
-): void => {
+): false => {
   log.warn(
     `Could not add Ultracite to ${filename} automatically. Add "${ultraciteFixCommand(packageManager)}" for "${ULTRACITE_PATTERN}" to it manually.`
   );
+
+  return false;
 };
 
 // An earlier init may have written a dlx command (`yarn dlx ultracite fix`
@@ -213,7 +216,7 @@ const isProjectEsm = async (): Promise<boolean> => {
 // Update package.json lint-staged config
 const updatePackageJson = async (
   packageManager: PackageManagerName
-): Promise<void> => {
+): Promise<boolean> => {
   const packageJson = parseJsoncStrict(
     await readFile(packageJsonPath, "utf-8"),
     jsonObjectSchema
@@ -222,7 +225,7 @@ const updatePackageJson = async (
   const existingConfig = packageJson?.[LINT_STAGED_KEY];
 
   if (!(packageJson && isJsonObject(existingConfig))) {
-    return;
+    return false;
   }
 
   const merged = mergeUltraciteTask(
@@ -231,18 +234,20 @@ const updatePackageJson = async (
   );
 
   if (!merged) {
-    warnUnmergeableConfig(packageJsonPath, packageManager);
-
-    return;
+    return warnUnmergeableConfig(packageJsonPath, packageManager);
   }
 
-  if (JSON.stringify(merged) !== JSON.stringify(existingConfig)) {
-    await editPackageJson((document) => {
-      document[LINT_STAGED_KEY] = merged;
-
-      return true;
-    });
+  if (JSON.stringify(merged) === JSON.stringify(existingConfig)) {
+    return false;
   }
+
+  await editPackageJson((document) => {
+    document[LINT_STAGED_KEY] = merged;
+
+    return true;
+  });
+
+  return true;
 };
 
 // Update JSON config files
@@ -250,13 +255,11 @@ const updateJsonConfig = async (
   filename: string,
   content: string,
   packageManager: PackageManagerName
-): Promise<void> => {
+): Promise<boolean> => {
   const existingConfig = parseJsoncStrict(content, jsonObjectSchema);
 
   if (!existingConfig) {
-    warnUnmergeableConfig(filename, packageManager);
-
-    return;
+    return warnUnmergeableConfig(filename, packageManager);
   }
 
   const merged = mergeUltraciteTask(
@@ -265,14 +268,16 @@ const updateJsonConfig = async (
   );
 
   if (!merged) {
-    warnUnmergeableConfig(filename, packageManager);
-
-    return;
+    return warnUnmergeableConfig(filename, packageManager);
   }
 
-  if (JSON.stringify(merged) !== JSON.stringify(existingConfig)) {
-    await writeProjectFile(filename, renderJsonLike(merged, content));
+  if (JSON.stringify(merged) === JSON.stringify(existingConfig)) {
+    return false;
   }
+
+  await writeProjectFile(filename, renderJsonLike(merged, content));
+
+  return true;
 };
 
 // Quote unquoted glob pattern keys that YAML would misinterpret as aliases or tags
@@ -362,7 +367,7 @@ const updateYamlConfig = async (
   content: string,
   packageManager: PackageManagerName,
   key?: string
-): Promise<void> => {
+): Promise<boolean> => {
   // Valid YAML is read as it is: in a flow mapping (`{ "*.js": eslint }`),
   // the brace isn't part of a glob.
   const written = YAML.parseDocument(content);
@@ -377,9 +382,7 @@ const updateYamlConfig = async (
   // An unparseable file, or one that isn't a mapping of globs to tasks, is
   // left exactly as it is — rewriting it would destroy the user's config.
   if (doc.errors.length > 0 || !YAML.isMap(root)) {
-    warnUnmergeableConfig(filename, packageManager);
-
-    return;
+    return warnUnmergeableConfig(filename, packageManager);
   }
 
   const changed = addUltraciteTaskToYaml(
@@ -389,14 +392,14 @@ const updateYamlConfig = async (
   );
 
   if (changed === null) {
-    warnUnmergeableConfig(filename, packageManager);
-
-    return;
+    return warnUnmergeableConfig(filename, packageManager);
   }
 
   if (changed) {
     await writeProjectFile(filename, renderYamlDocument(doc, content));
   }
+
+  return changed;
 };
 
 // Replace generated dlx commands that appear as whole string literals, then
@@ -442,7 +445,7 @@ const updateEsmConfig = async (
   filename: string,
   content: string,
   packageManager: PackageManagerName
-): Promise<void> => {
+): Promise<boolean> => {
   const command = ultraciteFixCommand(packageManager);
 
   try {
@@ -467,15 +470,11 @@ const updateEsmConfig = async (
       } else {
         // A function or other value owns our pattern; replacing it would
         // delete the user's config.
-        warnUnmergeableConfig(filename, packageManager);
-
-        return;
+        return warnUnmergeableConfig(filename, packageManager);
       }
     } else {
       // e.g. `export default defineConfig(...)` or a function config.
-      warnUnmergeableConfig(filename, packageManager);
-
-      return;
+      return warnUnmergeableConfig(filename, packageManager);
     }
 
     const { code } = generateCode(mod);
@@ -484,11 +483,13 @@ const updateEsmConfig = async (
       filename,
       withLineEndingsOf(code.endsWith("\n") ? code : `${code}\n`, content)
     );
+
+    return true;
   } catch {
     // Unparseable, or a node kind magicast can't proxy (some template
     // literals, etc.). Never fall back to a second config file: lint-staged
     // would use only one of them.
-    warnUnmergeableConfig(filename, packageManager);
+    return warnUnmergeableConfig(filename, packageManager);
   }
 };
 
@@ -585,18 +586,18 @@ const updateCjsConfig = async (
   filename: string,
   content: string,
   packageManager: PackageManagerName
-): Promise<void> => {
+): Promise<boolean> => {
   const command = ultraciteFixCommand(packageManager);
 
   const updated = addEntryToCjsConfig(content, command);
 
   if (updated === null) {
-    warnUnmergeableConfig(filename, packageManager);
-
-    return;
+    return warnUnmergeableConfig(filename, packageManager);
   }
 
   await writeProjectFile(filename, withLineEndingsOf(updated, content));
+
+  return true;
 };
 
 // Create fallback config file
@@ -623,29 +624,23 @@ const COMMONJS_EXPORT_RE = /\bmodule\.exports\b/u;
 const handleConfigFileUpdate = async (
   filename: string,
   packageManager: PackageManagerName
-): Promise<void> => {
+): Promise<boolean> => {
   const content = await readFile(filename, "utf-8");
 
   if (filename.endsWith(".json")) {
-    await updateJsonConfig(filename, content, packageManager);
-
-    return;
+    return await updateJsonConfig(filename, content, packageManager);
   }
 
   // lint-staged reads an extension-less .lintstagedrc as YAML, which JSON is
   // a subset of: keep JSON files JSON, and edit anything else as YAML.
   if (filename === "./.lintstagedrc") {
-    await (parseJsoncStrict(content, jsonObjectSchema)
+    return await (parseJsoncStrict(content, jsonObjectSchema)
       ? updateJsonConfig(filename, content, packageManager)
       : updateYamlConfig(filename, content, packageManager));
-
-    return;
   }
 
   if (isYamlFile(filename)) {
-    await updateYamlConfig(filename, content, packageManager);
-
-    return;
+    return await updateYamlConfig(filename, content, packageManager);
   }
 
   // The rest are modules. One that already runs Ultracite only gets its
@@ -657,36 +652,32 @@ const handleConfigFileUpdate = async (
       ultraciteFixCommand(packageManager)
     );
 
-    if (upgraded !== content) {
-      await writeProjectFile(filename, upgraded);
+    if (upgraded === content) {
+      return false;
     }
 
-    return;
+    await writeProjectFile(filename, upgraded);
+
+    return true;
   }
 
   if (isTypeScriptFile(filename)) {
     // A CommonJS TypeScript config can't be imported portably or edited as
     // an ES module.
     if (COMMONJS_EXPORT_RE.test(content)) {
-      warnUnmergeableConfig(filename, packageManager);
-
-      return;
+      return warnUnmergeableConfig(filename, packageManager);
     }
 
-    await updateEsmConfig(filename, content, packageManager);
-
-    return;
+    return await updateEsmConfig(filename, content, packageManager);
   }
 
   const isEsm = await isProjectEsm();
 
   if (filename.endsWith(".mjs") || (filename.endsWith(".js") && isEsm)) {
-    await updateEsmConfig(filename, content, packageManager);
-
-    return;
+    return await updateEsmConfig(filename, content, packageManager);
   }
 
-  await updateCjsConfig(filename, content, packageManager);
+  return await updateCjsConfig(filename, content, packageManager);
 };
 
 export const lintStaged = {
@@ -711,7 +702,8 @@ export const lintStaged = {
       ...getRootInstallOptions(packageManager),
     });
   },
-  update: async (packageManager: PackageManagerName) => {
+  /** Resolves to whether it wrote the config; warns when it can't add to it. */
+  update: async (packageManager: PackageManagerName): Promise<boolean> => {
     // Update the config lint-staged actually uses: a dedicated file wins
     // over package.json, which wins over package.yaml.
     const existingConfigFile = lintStagedConfigFiles.find((file) =>
@@ -719,30 +711,26 @@ export const lintStaged = {
     );
 
     if (existingConfigFile) {
-      await handleConfigFileUpdate(existingConfigFile, packageManager);
-
-      return;
+      return await handleConfigFileUpdate(existingConfigFile, packageManager);
     }
 
     if (await hasPackageJsonLintStaged()) {
-      await updatePackageJson(packageManager);
-
-      return;
+      return await updatePackageJson(packageManager);
     }
 
     const packageYaml = await findPackageYamlWithLintStaged();
 
     if (packageYaml) {
-      await updateYamlConfig(
+      return await updateYamlConfig(
         packageYaml,
         await readFile(packageYaml, "utf-8"),
         packageManager,
         LINT_STAGED_KEY
       );
-
-      return;
     }
 
     await createFallbackConfig(packageManager);
+
+    return true;
   },
 };

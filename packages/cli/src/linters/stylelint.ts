@@ -61,14 +61,15 @@ export const stylelint = {
   // ultracite/stylelint, perhaps with overrides of its own) is left as it is:
   // the generated config holds nothing it could be missing. The one exception
   // is the exact config earlier versions generated.
-  update: async () => {
+  /** Resolves to whether it wrote the config. */
+  update: async (): Promise<boolean> => {
     const existingPath = getStylelintConfigPath() ?? defaultConfigPath;
 
     if (existingPath === packageJsonPath) {
       const existing = readPackageJsonSync(packageJsonPath)?.stylelint;
 
       if (JSON.stringify(existing).includes(ULTRACITE_STYLELINT)) {
-        return;
+        return false;
       }
 
       // Stylelint reads the package.json key before any config file, so the
@@ -84,7 +85,7 @@ export const stylelint = {
         defaultConfigPath.slice(2)
       );
 
-      return;
+      return true;
     }
 
     const contents = await readFile(existingPath, "utf-8");
@@ -92,11 +93,11 @@ export const stylelint = {
     if (contents.trim() === LEGACY_GENERATED_CONFIG) {
       await writeProjectFile(existingPath, generateStylelintConfig());
 
-      return;
+      return true;
     }
 
     if (contents.includes(ULTRACITE_STYLELINT)) {
-      return;
+      return false;
     }
 
     // Only overwrite a config file that can hold the generated ESM module;
@@ -114,5 +115,7 @@ export const stylelint = {
     }
 
     warnReplaced(existingPath.slice(2), targetPath.slice(2));
+
+    return true;
   },
 };
