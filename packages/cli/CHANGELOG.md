@@ -1,3 +1,44 @@
+## 8.4.4
+
+### Patch Changes
+
+- 2ee9b47: `ultracite fix --claude` and `--codex` now tell the agent not to clear `no-param-reassign` by copying the parameter into a `let` that changes later, since that keeps the problem the rule reports. The agent is asked to give each new value its own `const` with a name that says what it holds, or to leave the issue for you if that would be harder to follow. In our [experiment](https://www.ultracite.ai/research/param-reassign), all eight runs made the `let` copy without this rule, and none did with it.
+  
+  Expect larger edits for these reports.
+- 53676d0: `ultracite fix --claude` and `--codex` now print the agent's message from every attempt at a file. After a retry, only the last attempt's message was shown. That one often covers just the retry, such as "turned the function into an arrow function, no other code changed", so what the agent changed and noticed on the first attempt was lost.
+- eef38da: Remove ESLint's editor actions when a project moves off ESLint, so VS Code and Zed do not keep running it on save. They stay while any folder of the project still has an ESLint config.
+- 23375aa: Update typescript-eslint to 8.79.0 and the ESLint plugins, and turn on the rules they add. ESLint itself stays at 10.17.0.
+  
+  New rules in `ultracite/eslint/type-aware`:
+  
+  - [`@typescript-eslint/no-unnecessary-type-annotations`](https://typescript-eslint.io/rules/no-unnecessary-type-annotations) reports a type that TypeScript infers anyway, such as `Counter` in `let counter: Counter = new Counter()`. `ultracite fix` removes it.
+  - [`@typescript-eslint/no-misleading-return-type`](https://typescript-eslint.io/rules/no-misleading-return-type) reports a return type that includes something the function never returns, such as `string | null` on a function that always returns a string.
+  - [`@typescript-eslint/no-unsafe-never`](https://typescript-eslint.io/rules/no-unsafe-never) reports a value typed `never` used as another type. That is code TypeScript believes can't run, so nothing about it is checked.
+  - [`@typescript-eslint/restrict-comparison-operands`](https://typescript-eslint.io/rules/restrict-comparison-operands) reports `<` and `>` on objects that have no `valueOf()`, which compares strings like `"[object Object]"`.
+  
+  `@typescript-eslint/prefer-optional-chain` also sets its new `checkIfStatements` option there. `if (callback) { callback(); }` is now reported, and `ultracite fix` writes `callback?.()`.
+  
+  New rule in `ultracite/eslint/tanstack`: [`@tanstack/query/no-unfiltered-cache-subscribe`](https://tanstack.com/query/latest/docs/eslint/no-unfiltered-cache-subscribe) reports a `QueryCache` or `MutationCache` subscriber that doesn't check `event.type`, so it also runs each time a component mounts or unmounts.
+  
+  Two of typescript-eslint's new rules are off. `prefer-at` repeats `unicorn/prefer-at`, which is already on. `require-types-exports` is experimental, and asks for every type in an exported signature to be exported too, including the props of each component.
+  
+  Requires @typescript-eslint/eslint-plugin >= 8.78.0 with `ultracite/eslint/type-aware`. `ultracite doctor` reports an older one and `ultracite upgrade` installs it.
+- bf254c9: Update oxfmt to 0.85.0. Expect small formatting changes where a comment sits inside an expression. The most common one: a method chain with a comment between its calls is no longer wrapped in parentheses.
+  
+  - `.jsonld` files are now formatted, as JSON.
+  - Strings in `.toml` files use double quotes, unless they contain a quote or a backslash.
+  - When Tailwind CSS classes can't be sorted, `ultracite check` and `ultracite fix` now fail and say why. Before, the classes were left unsorted without a message. If you see `Failed to sort Tailwind CSS classes`, check the `stylesheet` or `config` path in `sortTailwindcss`, and that every plugin your Tailwind config loads is installed.
+  
+  The preset's options are unchanged and the `oxfmt` peer range stays at `>=0.71.0 <1`. A Vite+ project uses the Oxfmt its Vite+ bundles, which is still 0.84.0 in Vite+ 1.12.
+- 4a1cb73: Update Oxlint to 1.100.0. It adds and removes no rules, so the presets are unchanged, the `oxlint` peer range stays at `^1.97.0` and the oldest supported Vite+ is still 1.10.0.
+  
+  A few rules report more than before:
+  
+  - `unicorn/prefer-includes` reports `list.some((item) => item === value)`, which is `list.includes(value)`. ESLint's version already did. TypeScript rejects `includes` with a plain string when the list is `as const`, so give the list a wider type first: `const names: readonly string[] = list`.
+  - `no-duplicate-imports` reports a side-effect import of a module the file also imports from, such as `import "zod"` next to `import { z } from "zod"`. ESLint's version already did.
+  
+  `ultracite fix --unsafe` now removes the redundant `return` statements that `no-useless-return` reports. The `prefer-template` fix no longer deletes a comment between the strings it joins.
+
 ## 8.4.3
 
 ### Patch Changes
