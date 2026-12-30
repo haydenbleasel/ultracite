@@ -611,12 +611,12 @@ describe("fix", () => {
       detectLinter: mock(() => "oxlint"),
     }));
 
-    fix(["README.md"]);
+    fix(["package.json"]);
 
     expect(mockSpawn).toHaveBeenCalledTimes(1);
     const [oxfmtCall] = mockSpawn.mock.calls;
     expect(oxfmtCall[0]).toBe("oxfmt");
-    expect(oxfmtCall[1]).toContain("README.md");
+    expect(oxfmtCall[1]).toContain("package.json");
   });
 
   test("oxlint fix throws on oxlint spawn error when it is the first step", () => {
@@ -2450,7 +2450,7 @@ describe("fix with Bun", () => {
     const write = spyOn(process.stdout, "write").mockImplementation(() => true);
 
     try {
-      fix(["src/a.ts", "Dockerfile"], ["--type-aware"]);
+      fix(["src/a.ts", "package.json"], ["--type-aware"]);
 
       expect(mockSpawn.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual(
         [
@@ -2464,7 +2464,7 @@ describe("fix with Bun", () => {
             "--write",
             "--no-error-on-unmatched-pattern",
             "src/a.ts",
-            "Dockerfile",
+            "package.json",
           ],
         ]
       );

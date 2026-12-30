@@ -238,7 +238,7 @@ describe("check", () => {
       detectLinter: mock(() => "oxlint"),
     }));
 
-    check(["README.md", "Dockerfile", "src/index.ts"]);
+    check(["package.json", "src/index.ts"]);
 
     const calls = new Map(
       mockSpawn.mock.calls.map(([command, args]) => [command, args])
@@ -272,7 +272,7 @@ describe("check", () => {
       detectLinter: mock(() => "oxlint"),
     }));
 
-    check(["README.md"]);
+    check(["package.json"]);
 
     expect(mockSpawn.mock.calls.map(([command]) => command)).toEqual(["oxfmt"]);
   });
@@ -775,7 +775,7 @@ describe("check", () => {
   test("runs bun fmt --check, then bun lint, when the linter is bun", () => {
     const mockSpawn = mockBunSpawn();
 
-    check(["src/index.ts", "README.md"], ["--type-aware"]);
+    check(["src/index.ts", "package.json"], ["--type-aware"]);
 
     expect(mockSpawn.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual([
       ["bun", "--help"],
@@ -787,7 +787,7 @@ describe("check", () => {
         "--check",
         "--no-error-on-unmatched-pattern",
         "src/index.ts",
-        "README.md",
+        "package.json",
       ],
       // Like Oxlint, bun lint fails on a file it doesn't lint.
       ["bun", "lint", "--no-script", "--type-aware", "src/index.ts"],

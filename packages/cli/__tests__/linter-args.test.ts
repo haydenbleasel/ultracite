@@ -268,15 +268,20 @@ describe("linter args", () => {
     expect(
       toOxlintTargets([
         "src/index.ts",
-        "README.md",
         "package.json",
-        "Dockerfile",
         "App.vue",
         "src/**/*.tsx",
         ".",
       ])
     ).toEqual(["src/index.ts", "App.vue", "src/**/*.tsx", "."]);
-    expect(toOxlintTargets(["README.md", ".env"])).toEqual([]);
+    expect(toOxlintTargets(["package.json"])).toEqual([]);
+  });
+
+  test("keeps a mistyped path for oxlint to report", () => {
+    expect(toOxlintTargets(["srcc", "nope/README.mdd"])).toEqual([
+      "srcc",
+      "nope/README.mdd",
+    ]);
   });
 
   test("drops an existing file oxlint cannot lint, however glob-like its path", () => {
@@ -284,8 +289,9 @@ describe("linter args", () => {
 
     mock.module("node:fs", () => ({
       ...defaultFileSystemMock(),
-      existsSync: mock((filePath: string) => existing.has(filePath)),
-      statSync: originalStatSync,
+      statSync: mock((filePath: string) => ({
+        isFile: () => existing.has(filePath),
+      })),
     }));
 
     try {

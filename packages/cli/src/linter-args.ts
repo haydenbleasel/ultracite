@@ -215,8 +215,9 @@ const oxlintExtensions = [
 /**
  * Oxlint fails on an explicit file it does not lint (a README, package.json,
  * a Dockerfile), so those are dropped. Directories pass through, since
- * Oxlint filters their contents itself, and so does a glob that matched
- * nothing (see expandGlobTargets), for Oxlint to report. A file that exists
+ * Oxlint filters their contents itself, and so does a target that isn't there
+ * (a mistyped path, or a glob that matched nothing; see expandGlobTargets),
+ * for Oxlint to report. A file that exists
  * is a path however glob-like its name (`app/[slug]/styles.css`), so it is
  * dropped like any other file Oxlint does not lint. An empty result means
  * Oxlint has nothing to lint and should be skipped.
@@ -227,10 +228,7 @@ export const toOxlintTargets = (files: string[]): string[] => {
   }
 
   return files.filter(
-    (file) =>
-      hasExtension(file, oxlintExtensions) ||
-      isDirectory(file) ||
-      isUnexpandedGlob(file)
+    (file) => hasExtension(file, oxlintExtensions) || !isFile(file)
   );
 };
 
