@@ -9,7 +9,10 @@ import { z } from "zod";
 import { options } from "../data/options";
 import type { JsonObject, JsonValue } from "../data/types";
 import { withLineEndingsOf } from "../line-endings";
-import { findPlaywrightTestFiles } from "../playwright-test-files";
+import {
+  findPlaywrightTestFiles,
+  warnUnreadPlaywrightConfig,
+} from "../playwright-test-files";
 import type { PlaywrightTestFiles } from "../playwright-test-files";
 import {
   jsonObjectSchema,
@@ -2602,10 +2605,11 @@ const readPlaywrightTests = async (
   const found = await findPlaywrightTestFiles(dir);
 
   if (found.kind === "unreadable") {
-    const config = dir === "." ? found.config : `${dir}/${found.config}`;
-
-    log.warn(
-      `Couldn't tell from ${config} which files are Playwright tests, so ${configName} runs Playwright's rules on every .test and .spec file, other test runners' included. To limit them to your Playwright tests, extend \`${SCOPE_PLAYWRIGHT}({ files: [...] })\` from "${playwrightJsPluginsPath}" in place of its default export.`
+    warnUnreadPlaywrightConfig(
+      dir,
+      found.config,
+      configName,
+      `extend \`${SCOPE_PLAYWRIGHT}({ files: [...] })\` from "${playwrightJsPluginsPath}" in place of its default export.`
     );
   }
 

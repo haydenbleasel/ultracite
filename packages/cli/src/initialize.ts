@@ -14,7 +14,6 @@ import {
   spinner,
 } from "@clack/prompts";
 import type { Option } from "@clack/prompts";
-import { addDevDependency } from "nypm";
 import type { PackageManager, PackageManagerName } from "nypm";
 
 import packageJson from "../package.json" with { type: "json" };
@@ -69,7 +68,7 @@ import {
   hasVitePlusPreCommit,
 } from "./linters/vite-plus-config";
 import {
-  getRootInstallOptions,
+  addRootDevDependencies,
   installFailedError,
   overridePeers,
   resolvePackageManager,
@@ -678,11 +677,7 @@ export const installDependencies = async (
 
   if (install) {
     try {
-      await addDevDependency(packages, {
-        corepack: false,
-        silent: true,
-        ...getRootInstallOptions(packageManager),
-      });
+      await addRootDevDependencies(packages, packageManager);
     } catch (error) {
       if (!quiet) {
         s.error("Install failed.");

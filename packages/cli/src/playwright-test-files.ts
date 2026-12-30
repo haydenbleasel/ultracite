@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { log } from "@clack/prompts";
 import fastGlob from "fast-glob";
 import type { ASTNode } from "magicast";
 
@@ -43,6 +44,24 @@ export type PlaywrightTestFiles =
   | { kind: "none" }
   // A config whose tests can't be told without running it.
   | { config: string; kind: "unreadable" };
+
+/**
+ * Says that the Playwright config in `dir` can't be read, so the linter config
+ * at `configName` runs Playwright's rules on other test runners' files too.
+ * `advice` is how to limit them there.
+ */
+export const warnUnreadPlaywrightConfig = (
+  dir: string,
+  playwrightConfig: string,
+  configName: string,
+  advice: string
+): void => {
+  const config = dir === "." ? playwrightConfig : `${dir}/${playwrightConfig}`;
+
+  log.warn(
+    `Couldn't tell from ${config} which files are Playwright tests, so ${configName} runs Playwright's rules on every .test and .spec file, other test runners' included. To limit them to your Playwright tests, ${advice}`
+  );
+};
 
 interface TestScope {
   testDir?: string;

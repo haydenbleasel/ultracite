@@ -1,9 +1,8 @@
 import { mkdir, readFile } from "node:fs/promises";
 
-import { addDevDependency } from "nypm";
 import type { PackageManager, PackageManagerName } from "nypm";
 
-import { getRootInstallOptions } from "../package-manager";
+import { addRootDevDependencies } from "../package-manager";
 import { readPackageJson } from "../schemas";
 import { spawnSync } from "../spawn-sync";
 import { exists, updatePackageJson, writeProjectFile } from "../utils";
@@ -232,11 +231,7 @@ export const husky = {
     spawnSync(command, args, { stdio: "pipe" });
   },
   install: async (packageManager: PackageManager) => {
-    await addDevDependency("husky", {
-      corepack: false,
-      silent: true,
-      ...getRootInstallOptions(packageManager),
-    });
+    await addRootDevDependencies("husky", packageManager);
 
     // Initialize husky on install, keeping any prepare script the project
     // already has (e.g. `svelte-kit sync`, or lefthook's).

@@ -1,11 +1,10 @@
 import { readFile } from "node:fs/promises";
 
 import { log } from "@clack/prompts";
-import { addDevDependency } from "nypm";
 import type { PackageManager, PackageManagerName } from "nypm";
 import YAML from "yaml";
 
-import { getRootInstallOptions } from "../package-manager";
+import { addRootDevDependencies } from "../package-manager";
 import { readPackageJson } from "../schemas";
 import { spawnSync } from "../spawn-sync";
 import { exists, updatePackageJson, writeProjectFile } from "../utils";
@@ -697,11 +696,7 @@ export const lefthook = {
   exists: () => findConfigPath() !== undefined,
   prepareScript,
   install: async (packageManager: PackageManager) => {
-    await addDevDependency("lefthook", {
-      corepack: false,
-      silent: true,
-      ...getRootInstallOptions(packageManager),
-    });
+    await addRootDevDependencies("lefthook", packageManager);
 
     // Initialize hooks on install, keeping any prepare script the project
     // already has (e.g. `svelte-kit sync`, or husky's).

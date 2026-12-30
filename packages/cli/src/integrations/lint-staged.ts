@@ -3,14 +3,13 @@ import { readFile } from "node:fs/promises";
 import { log } from "@clack/prompts";
 import { generateCode, parseModule } from "magicast";
 import type { ASTNode } from "magicast";
-import { addDevDependency } from "nypm";
 import type { PackageManager, PackageManagerName } from "nypm";
 import YAML from "yaml";
 
 import type { JsonObject, JsonValue } from "../data/types";
 import { withLineEndingsOf } from "../line-endings";
 import { parseProgram } from "../linters/config-module";
-import { getRootInstallOptions } from "../package-manager";
+import { addRootDevDependencies } from "../package-manager";
 import {
   jsonObjectSchema,
   parseJsoncStrict,
@@ -696,11 +695,7 @@ export const lintStaged = {
     return (await findPackageYamlWithLintStaged()) !== undefined;
   },
   install: async (packageManager: PackageManager) => {
-    await addDevDependency("lint-staged", {
-      corepack: false,
-      silent: true,
-      ...getRootInstallOptions(packageManager),
-    });
+    await addRootDevDependencies("lint-staged", packageManager);
   },
   /** Resolves to whether it wrote the config; warns when it can't add to it. */
   update: async (packageManager: PackageManagerName): Promise<boolean> => {

@@ -4,7 +4,10 @@ import { log } from "@clack/prompts";
 
 import type { options } from "../data/options";
 import { withLineEndingsOf } from "../line-endings";
-import { findPlaywrightTestFiles } from "../playwright-test-files";
+import {
+  findPlaywrightTestFiles,
+  warnUnreadPlaywrightConfig,
+} from "../playwright-test-files";
 import { readPackageJsonSync } from "../schemas";
 import type { PackageJson } from "../schemas";
 import {
@@ -130,10 +133,11 @@ const findPlaywrightFiles = async (
   const found = await findPlaywrightTestFiles(dir, { extglob: true });
 
   if (found.kind === "unreadable") {
-    const config = dir === "." ? found.config : `${dir}/${found.config}`;
-
-    log.warn(
-      `Couldn't tell from ${config} which files are Playwright tests, so ${configName} runs Playwright's rules on every .test and .spec file, other test runners' included. To limit them to your Playwright tests, replace \`...playwright\` with \`...scopePlaywright({ basePath: import.meta.dirname, files: [...] })\`, imported from "${PLAYWRIGHT_SOURCE}".`
+    warnUnreadPlaywrightConfig(
+      dir,
+      found.config,
+      configName,
+      `replace \`...playwright\` with \`...scopePlaywright({ basePath: import.meta.dirname, files: [...] })\`, imported from "${PLAYWRIGHT_SOURCE}".`
     );
   }
 

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import process from "node:process";
 
 import { log } from "@clack/prompts";
-import { detectPackageManager } from "nypm";
+import { addDevDependency, detectPackageManager } from "nypm";
 import type { PackageManager, PackageManagerName } from "nypm";
 
 import { UltraciteSetupError } from "./config-resolution";
@@ -186,6 +186,18 @@ export const getRootInstallOptions = (
   }
 
   return { packageManager, workspace: true };
+};
+
+/** Installs dev dependencies in the root package, printing nothing. */
+export const addRootDevDependencies = async (
+  packages: string | string[],
+  packageManager: PackageManager
+): Promise<void> => {
+  await addDevDependency(packages, {
+    corepack: false,
+    silent: true,
+    ...getRootInstallOptions(packageManager),
+  });
 };
 
 /**
