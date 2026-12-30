@@ -8,7 +8,10 @@ import type { PackageManagerName } from "nypm";
 import { hooks } from "./data/hooks";
 import type { options } from "./data/options";
 import type { JsonObject, JsonValue } from "./data/types";
-import { localBinCommand } from "./integrations/project-command";
+import {
+  legacyUltraciteFixCommands,
+  localBinCommand,
+} from "./integrations/project-command";
 import {
   assertSupportedPackageManagerName,
   supportedPackageManagers,
@@ -195,11 +198,12 @@ const legacyFixCommand = (
 // Every hook command an earlier `init` may have generated: each package
 // manager, with and without the Biome skip, with and without `--hook`: the
 // local-bin commands of v8, the `fix` scripts of 7.x, the bare `<pm> fix`
-// scripts of 7.8.0 and earlier, and the `npm run fix --skip=...` (flag
-// swallowed by npm) of 7.8.1 and 7.8.2.
+// scripts of 7.8.0 and earlier, the `npm run fix --skip=...` (flag swallowed
+// by npm) of 7.8.1 and 7.8.2, and the dlx commands of 7.2.5 and earlier.
 const generatedFixCommands = (): Set<string> =>
-  new Set(
-    supportedPackageManagers.flatMap((packageManager) =>
+  new Set([
+    ...legacyUltraciteFixCommands,
+    ...supportedPackageManagers.flatMap((packageManager) =>
       [[], biomeHookArgs].flatMap((linterArgs) => [
         createHookCommand(packageManager, [...linterArgs, "--hook"]),
         scriptFixCommand(packageManager, linterArgs),
@@ -207,8 +211,8 @@ const generatedFixCommands = (): Set<string> =>
         legacyFixCommand(packageManager, linterArgs),
         runScriptCommand(packageManager, "fix", { args: linterArgs }),
       ])
-    )
-  );
+    ),
+  ]);
 
 interface SettingsFile {
   contents: string;

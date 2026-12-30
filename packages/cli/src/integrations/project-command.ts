@@ -40,10 +40,10 @@ export const ultraciteFixCommand = (
   packageManager: PackageManagerName
 ): string => localBinCommand(packageManager, "ultracite", ["fix"]);
 
-// The dlx commands earlier versions of init wrote into git-hook configs
+// The dlx commands earlier versions of init wrote into git and agent hooks
 // (nypm's dlxCommand, short form for npm only), spelled out rather than
 // recomputed so they stay fixed whatever nypm prints in future.
-const legacyUltraciteFixCommands = [
+export const legacyUltraciteFixCommands: readonly string[] = [
   "aube dlx ultracite fix",
   "bun x ultracite fix",
   "deno run -A npm:ultracite fix",

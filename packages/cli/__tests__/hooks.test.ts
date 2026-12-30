@@ -547,6 +547,8 @@ describe("createHooks", () => {
       "npm run fix -- --hook",
       "pnpm run fix --skip=correctness/noUnusedImports",
       "bun run fix --hook",
+      "npx ultracite fix",
+      "pnpm dlx ultracite fix",
     ];
 
     test("update leaves a user's own hook alone while upgrading the generated one", async () => {
@@ -847,6 +849,17 @@ describe("createHooks", () => {
         expect(claudeCommands(written)).toEqual([current]);
       });
     }
+
+    test("moves a Cursor hook written before 7.3 to the current event", async () => {
+      const written = await runUpdate(
+        "cursor",
+        '{"version":1,"hooks":{"afterFileEdit":[{"command":"npx ultracite fix"}]}}'
+      );
+
+      expect(Object.keys(written.hooks)).toEqual(["postToolUse"]);
+      expect(written.hooks.postToolUse).toHaveLength(1);
+      expect(written.hooks.postToolUse[0].command).toBe(npmBiomeCommand);
+    });
 
     test("moves a Copilot hook from the old format instead of running it twice", async () => {
       const written = await runUpdate(
