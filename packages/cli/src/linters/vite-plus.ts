@@ -41,6 +41,7 @@ import {
   compareImportSources,
   hoistedPresets,
   isHoistedPluginList,
+  importsPresetHelper,
   jsPluginsPath,
   oxlintSelectionStatements,
   renderEmbeddedOxlint,
@@ -214,16 +215,6 @@ const objectText = (properties: string[]): string =>
     "    "
   )}\n  }`;
 
-const importsPluginHelper = (module: ConfigModule, name: string): boolean =>
-  module.imports.some(
-    ({ source, namedSpecifiers, typeOnly }) =>
-      source === jsPluginsPath &&
-      !typeOnly &&
-      namedSpecifiers.some(
-        ({ imported, local }) => imported === name && local === name
-      )
-  );
-
 const removeEntry = (source: string, entry: ConfigEntry): TextEdit => {
   const comma = /^[\t ]*,/u.exec(source.slice(entry.end));
   const end = entry.end + (comma?.[0].length ?? 0);
@@ -262,6 +253,20 @@ const managedPluginList = (
   return isHoistedPluginList(entry.valueText, managedNames);
 };
 
+// Whether the config calls the preset's `selectJsPlugins` itself, other than
+// in a selection init wrote.
+const hasOwnSelection = (module: ConfigModule): boolean => {
+  const generated = new Set(oxlintSelectionStatements(module));
+
+  return (
+    importsPresetHelper(module, jsPluginsPath, "selectJsPlugins") &&
+    [
+      ...module.entries,
+      ...module.statements.filter((statement) => !generated.has(statement)),
+    ].some(({ names }) => names.includes("selectJsPlugins"))
+  );
+};
+
 const settingsEdits = (
   source: string,
   settings: ConfigEntry | undefined,
@@ -276,7 +281,7 @@ const settingsEdits = (
   }
 
   const object = objectExpression(settings.value);
-  const helper = importsPluginHelper(module, "jsPluginSettings");
+  const helper = importsPresetHelper(module, jsPluginsPath, "jsPluginSettings");
 
   const spread =
     object &&
@@ -297,6 +302,11 @@ const settingsEdits = (
             `{ ...jsPluginSettings, ...(${settings.valueText}) }`
           ),
         ];
+  }
+
+  // Whether a selection of the project's own needs them isn't known.
+  if (hasOwnSelection(module)) {
+    return [];
   }
 
   if (helper && settings.valueText === "jsPluginSettings") {

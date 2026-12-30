@@ -1965,6 +1965,97 @@ export default defineConfig({
     expect(content).toContain("rules: { ...jsPlugins.rules },");
   });
 
+  // What each selects is only known once the config loads, so init can't
+  // write it again and has to keep the code.
+  test.each([
+    ["a ternary", 'process.env.CI ? ["github", "react-doctor"] : ["github"]'],
+    ["a variable", "names"],
+    ["a spread", '[...names, "react-doctor"]'],
+    ["an `as const`", '["github", "react-doctor"] as const'],
+  ])("keeps a selection made with %s as written", async (_case, argument) => {
+    const config = `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import { jsPluginSettings, selectJsPlugins } from "ultracite/oxlint/js-plugins";
+
+const names = ["github", "react-doctor"];
+
+const jsPlugins = selectJsPlugins(${argument});
+
+export default defineConfig({
+  env: core.env,
+  extends: [
+    core,
+    jsPlugins,
+  ],
+  ignorePatterns: core.ignorePatterns,
+  jsPlugins: jsPlugins.jsPlugins,
+  settings: jsPluginSettings,
+});
+`;
+
+    const project = mockProject({ "./oxlint.config.ts": config });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toBe(config);
+    expect(findLoadedJsPlugins(config)).toEqual([
+      "eslint-plugin-github",
+      "oxlint-plugin-react-doctor",
+    ]);
+  });
+
+  test("adds a requested plugin beside a selection of the project's own", async () => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import { selectJsPlugins } from "ultracite/oxlint/js-plugins";
+
+const names = ["github"];
+const jsPlugins = selectJsPlugins(names);
+
+export default defineConfig({
+  extends: [core, jsPlugins],
+});
+`,
+    });
+
+    await oxlint.update({ jsPlugins: ["eslint-plugin-tsdoc"] });
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content).toContain("const jsPlugins = selectJsPlugins(names);");
+    expect(content).toContain(
+      'const ultraciteJsPlugins = selectJsPlugins(["tsdoc"]);'
+    );
+    expect(content).toContain("    ultraciteJsPlugins,\n    jsPlugins,\n");
+  });
+
+  test.each([
+    ["written into extends", "", 'selectJsPlugins(["github"])'],
+    [
+      "under a name of its own",
+      'const picked = selectJsPlugins(["github"]);\n',
+      "picked",
+    ],
+  ])("doesn't copy a selection %s", async (_case, statement, entry) => {
+    const project = mockProject({
+      "./oxlint.config.ts": `import { defineConfig } from "oxlint";
+import core from "ultracite/oxlint/core";
+import { selectJsPlugins } from "ultracite/oxlint/js-plugins";
+
+${statement}
+export default defineConfig({
+  extends: [core, ${entry}],
+});
+`,
+    });
+
+    await oxlint.update();
+
+    const [[, content]] = project.writeFile.mock.calls;
+    expect(content?.match(/selectJsPlugins\(/gu)).toHaveLength(1);
+  });
+
   test("keeps a jsPlugins const the project's own selectJsPlugins declares", async () => {
     const project = mockProject({
       "./oxlint.config.ts": `import { defineConfig } from "oxlint";

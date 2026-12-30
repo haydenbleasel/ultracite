@@ -155,6 +155,26 @@ export default {
     );
   });
 
+  test("keeps the settings a selection of the project's own may need", () => {
+    const source = `
+import core from "ultracite/oxlint/core";
+import { selectJsPlugins, jsPluginSettings } from "ultracite/oxlint/js-plugins";
+const names = ["react-doctor"];
+const jsPlugins = selectJsPlugins(names);
+export default {
+  lint: {
+    extends: [core, jsPlugins],
+    settings: jsPluginSettings,
+  },
+};`;
+
+    const merged = mergeVitePlusConfig(source, {}, {});
+
+    expect(merged).toContain("const jsPlugins = selectJsPlugins(names);");
+    expect(merged).toContain("extends: [core, jsPlugins]");
+    expect(merged).toContain("settings: jsPluginSettings");
+  });
+
   test("adds defaults when removing the first property in a compact lint object", () => {
     const source = `
 import jsPlugins from "ultracite/oxlint/js-plugins";

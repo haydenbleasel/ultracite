@@ -51,6 +51,7 @@ import {
 import type {
   ConfigEntry,
   ConfigModule,
+  ModuleStatement,
   ImportSpecifierText,
   ModuleImport,
   RenderedEntry,
@@ -948,8 +949,21 @@ ${body}
 // A string literal in whichever quotes the project's formatter writes.
 const QUOTED_STRING_RE = /(?<quote>["'`])(?<name>[^"'`]+)\k<quote>/gu;
 
-// Current generated form: const jsPlugins = selectJsPlugins(["github", ...])
-const SELECT_JS_PLUGINS_RE = /selectJsPlugins\(\s*(?<names>\[[^\]]*\])\s*\)/u;
+const SELECT_JS_PLUGINS_CALL_RE = /\bselectJsPlugins\(/gu;
+
+// The calls among those that name their plugins in an array of strings.
+const NAMED_SELECTION_RE =
+  /\bselectJsPlugins\(\s*\[\s*(?:(?<quote>["'`])[^"'`]*\k<quote>\s*(?:,\s*)?)*\]\s*,?\s*\)/gu;
+
+// The current generated form, `const jsPlugins = selectJsPlugins(["github"]);`,
+// and the same call written straight into `extends`. Init reads these and
+// writes them again. A call given anything else (a variable, a ternary, a
+// spread) is the project's own code, which init can't rewrite.
+const GENERATED_SELECTION_CODE_RE =
+  /^(?:const\s+\w+\s*=\s*)?selectJsPlugins\(\s*\[\s*(?:(?<quote>["'`])[^"'`]*\k<quote>\s*(?:,\s*)?)*\]\s*,?\s*\)\s*;?$/u;
+
+const isGeneratedSelection = (text: string): boolean =>
+  GENERATED_SELECTION_CODE_RE.test(withoutModuleComments(text).trim());
 
 // Legacy generated form: an inlined filtering block driven by
 // selectedJsPluginNames = new Set(["github", ...])
@@ -962,35 +976,46 @@ const jsPluginsByConfigName = new Map(
   )
 );
 
+// The plugins some strings name, each once.
+const toJsPlugins = (names: string[]): OxlintJsPlugin[] => [
+  ...new Set(names.flatMap((name) => jsPluginsByConfigName.get(name) ?? [])),
+];
+
+const quotedStrings = (code: string): string[] =>
+  [...code.matchAll(QUOTED_STRING_RE)].map((match) => match.groups?.name ?? "");
+
 /**
- * Recover the js-plugins selection encoded in a previously generated config
- * so re-running init without an explicit selection preserves it — otherwise
- * the regenerated config would extend the full js-plugins preset and silently
- * enable plugins the user never opted into. Supports both the current
- * selectJsPlugins([...]) form and the legacy inlined-filtering form.
+ * The plugins the js-plugins selections in some code load, in the current
+ * selectJsPlugins([...]) form or the legacy inlined-filtering one. What a
+ * call given a variable, a ternary or a spread selects is only known once the
+ * config loads, so with one of those every plugin the config names in a
+ * string counts.
  */
 const parseExistingJsPlugins = (
   contents: string,
   // The project binds `selectJsPlugins` itself, so its calls aren't
   // Ultracite's selection.
-  ownSelectJsPlugins = false
+  ownSelectJsPlugins = false,
+  config = contents
 ): OxlintJsPlugin[] => {
   const code = withoutComments(contents);
 
-  const match =
-    (ownSelectJsPlugins ? null : SELECT_JS_PLUGINS_RE.exec(code)) ??
-    SELECTED_JS_PLUGIN_NAMES_RE.exec(code);
+  const calls = ownSelectJsPlugins
+    ? []
+    : [...code.matchAll(SELECT_JS_PLUGINS_CALL_RE)];
 
-  if (!match?.groups?.names) {
-    return [];
+  if (calls.length === 0) {
+    const legacy = SELECTED_JS_PLUGIN_NAMES_RE.exec(code)?.groups?.names;
+
+    return toJsPlugins(quotedStrings(legacy ?? ""));
   }
 
-  return [...match.groups.names.matchAll(QUOTED_STRING_RE)].flatMap(
-    (nameMatch) => {
-      const plugin = jsPluginsByConfigName.get(nameMatch.groups?.name ?? "");
+  const named = [...code.matchAll(NAMED_SELECTION_RE)];
 
-      return plugin === undefined ? [] : [plugin];
-    }
+  return toJsPlugins(
+    named.length === calls.length
+      ? named.flatMap(([call]) => quotedStrings(call))
+      : readConfigStrings(config)
   );
 };
 
@@ -1005,6 +1030,34 @@ const toUltracitePreset = (reference: string): string | null => {
 
   return preset ? getOxlintConfigPath(preset) : null;
 };
+
+/** Whether a config imports a preset's named export under its own name. */
+export const importsPresetHelper = (
+  config: ConfigModule,
+  preset: string,
+  helper: string
+): boolean =>
+  config.imports.some(
+    ({ source, namedSpecifiers, typeOnly }) =>
+      !typeOnly &&
+      toUltracitePreset(source) === preset &&
+      namedSpecifiers.some(
+        ({ imported, local }) => imported === helper && local === helper
+      )
+  );
+
+/** The consts a js-plugins selection init wrote is declared as. */
+export const oxlintSelectionStatements = (
+  config: ConfigModule
+): ModuleStatement[] =>
+  importsPresetHelper(config, jsPluginsPath, "selectJsPlugins")
+    ? config.statements.filter(
+        ({ declaredNames, text }) =>
+          declaredNames.length === 1 &&
+          GENERATED_SELECTION_RE.test(declaredNames[0] ?? "") &&
+          isGeneratedSelection(text)
+      )
+    : [];
 
 // Constants earlier Ultracite releases generated for a js-plugins selection.
 const legacySelectionConsts = new Set([
@@ -1056,6 +1109,9 @@ const toRendered = (entry: ConfigEntry): RenderedEntry => ({
 
 interface ExistingConfig {
   extras: OxlintExtras;
+  // The plugins of the js-plugins selection init wrote. A selection of the
+  // project's own is carried over as written instead.
+  jsPlugins: OxlintJsPlugin[];
   // The presets and the js-plugins selection (as the js-plugins preset) in
   // the order the config's own `extends` has them, for the reorder notice.
   order: string[];
@@ -1072,6 +1128,8 @@ interface ExistingConfig {
 interface ReadExtends {
   order: string[];
   presets: string[];
+  // The js-plugins selections written straight into the array.
+  selections: string[];
   // The project's own entries.
   own: ConfigEntry[];
   userExtends: UserExtends;
@@ -1082,9 +1140,11 @@ interface ReadExtends {
 const readExtends = (
   elements: ConfigEntry[],
   presetsByIdentifier: Map<string, string>,
-  selectionIdentifiers: Set<string>
+  selectionIdentifiers: Set<string>,
+  readsSelections: boolean
 ): ReadExtends => {
   const presets: string[] = [];
+  const selections: string[] = [];
 
   const userExtends: UserExtends = {
     after: new Map(),
@@ -1135,6 +1195,12 @@ const readExtends = (
       selectionIdentifiers.has(element.identifier)
     ) {
       settle(jsPluginsPath, element);
+    } else if (readsSelections && isGeneratedSelection(element.text)) {
+      selections.push(element.text);
+
+      if (!order.includes(jsPluginsPath)) {
+        settle(jsPluginsPath, element);
+      }
     } else {
       pending.push(toRendered(element));
       own.push(element);
@@ -1143,7 +1209,7 @@ const readExtends = (
 
   userExtends.trailing.push(...pending);
 
-  return { order, own, presets, userExtends };
+  return { order, own, presets, selections, userExtends };
 };
 
 // Split an existing oxlint.config.ts into the Ultracite presets it extends
@@ -1151,7 +1217,9 @@ const readExtends = (
 // oxlint-disable-next-line complexity -- refactor when next touched: one branch per kind of import, statement and config property an existing config can hold
 const readExistingConfig = (
   source: string,
-  config: ConfigModule
+  config: ConfigModule,
+  // A block of a Vite+ config, whose entries are edited in place.
+  embedded = false
 ): ExistingConfig | null => {
   if (config.container !== "object") {
     return null;
@@ -1175,11 +1243,25 @@ const readExistingConfig = (
   const ownConsts = new Map<string, string[]>();
   // What the project's own extends entries take their values from.
   let extendsSources: string[] = [];
+
   // Whether `selectJsPlugins` is the js-plugins preset's helper; one the
   // project imports from its own module declares the project's own consts.
-  let importsSelectJsPlugins = false;
+  const importsSelectJsPlugins = importsPresetHelper(
+    config,
+    jsPluginsPath,
+    "selectJsPlugins"
+  );
+
   // The same for the Playwright preset's `scopePlaywright`.
-  let importsScopePlaywright = false;
+  const importsScopePlaywright = importsPresetHelper(
+    config,
+    playwrightJsPluginsPath,
+    SCOPE_PLAYWRIGHT
+  );
+
+  const generatedSelections = new Set(oxlintSelectionStatements(config));
+  const selections: string[] = [];
+  let settingsEntry: ConfigEntry | null = null;
 
   const reserve = (...names: (string | null)[]) => {
     for (const name of names) {
@@ -1260,26 +1342,6 @@ const readExistingConfig = (
       }
     }
 
-    if (
-      preset === jsPluginsPath &&
-      moduleImport.namedSpecifiers.some(
-        (specifier) => specifier.local === "selectJsPlugins"
-      )
-    ) {
-      importsSelectJsPlugins = true;
-    }
-
-    if (
-      preset === playwrightJsPluginsPath &&
-      moduleImport.namedSpecifiers.some(
-        (specifier) =>
-          specifier.local === SCOPE_PLAYWRIGHT &&
-          specifier.imported === SCOPE_PLAYWRIGHT
-      )
-    ) {
-      importsScopePlaywright = true;
-    }
-
     const userSpecifiers = moduleImport.namedSpecifiers.filter(
       (specifier) => !generatedNamedImports.has(specifier.local)
     );
@@ -1334,16 +1396,16 @@ const readExistingConfig = (
     }
 
     const isGenerated =
-      statement.declaredNames.length > 0 &&
-      statement.declaredNames.every(
-        (name) =>
-          (hasLegacySelection && legacySelectionConsts.has(name)) ||
-          (GENERATED_SELECTION_RE.test(name) &&
-            importsSelectJsPlugins &&
-            statement.initCallee === "selectJsPlugins")
-      );
+      generatedSelections.has(statement) ||
+      (hasLegacySelection &&
+        statement.declaredNames.length > 0 &&
+        statement.declaredNames.every((name) =>
+          legacySelectionConsts.has(name)
+        ));
 
     if (isGenerated) {
+      selections.push(statement.text);
+
       for (const name of statement.declaredNames) {
         selectionIdentifiers.add(name);
       }
@@ -1396,10 +1458,12 @@ const readExistingConfig = (
       const read = readExtends(
         elements,
         presetsByIdentifier,
-        selectionIdentifiers
+        selectionIdentifiers,
+        importsSelectJsPlugins && !embedded
       );
 
       presets.push(...read.presets);
+      selections.push(...read.selections);
       ({ order } = read);
       extras.extendsEntries = read.userExtends;
       extendsSources = read.own.flatMap((element) => element.sources);
@@ -1425,7 +1489,9 @@ const readExistingConfig = (
         extras.overrides.jsPlugins = { entry: carry(entry) };
       }
     } else if (entry.key === "settings") {
-      if (identifierName(entry.value) !== "jsPluginSettings") {
+      if (identifierName(entry.value) === "jsPluginSettings") {
+        settingsEntry = entry;
+      } else {
         extras.overrides.settings = { entry: carry(entry) };
       }
     } else {
@@ -1434,6 +1500,16 @@ const readExistingConfig = (
   }
 
   extras.danglingComments.push(...config.danglingComments);
+
+  // Init writes `settings` for the plugins it selects. Whether a selection of
+  // the project's own needs them isn't known, so they stay.
+  if (
+    settingsEntry &&
+    importsSelectJsPlugins &&
+    extras.usedNames.has("selectJsPlugins")
+  ) {
+    extras.overrides.settings = { entry: carry(settingsEntry) };
+  }
 
   // A scoped Playwright preset the config doesn't extend is the project's
   // own const, kept with the other statements.
@@ -1464,7 +1540,15 @@ const readExistingConfig = (
       return preset ? [preset] : reach(ownConsts.get(name) ?? []);
     });
 
-  return { extras, order, presets, reached: reach(extendsSources) };
+  return {
+    extras,
+    jsPlugins: [
+      ...new Set(selections.flatMap((text) => parseExistingJsPlugins(text))),
+    ],
+    order,
+    presets,
+    reached: reach(extendsSources),
+  };
 };
 
 // `import * as core` reaches the preset as `core.default`, which the
@@ -1558,11 +1642,14 @@ const readLoadedPresets = (
   embedded?: ConfigModule
 ): LoadedPresets => {
   const config = embedded ?? readConfigModule(contents);
-  const existing = config ? readExistingConfig(contents, config) : null;
+
+  const existing = config
+    ? readExistingConfig(contents, config, embedded !== undefined)
+    : null;
 
   return {
     jsPlugins: embedded
-      ? readActiveOxlintSelection(contents, embedded, true)
+      ? readLoadedSelection(contents, embedded)
       : parseExistingJsPlugins(
           contents,
           existing?.extras.reservedIdentifiers.has("selectJsPlugins")
@@ -1802,7 +1889,6 @@ type UpdateRefusal =
 
 interface CarriedConfig {
   existing: ExistingConfig;
-  jsPlugins: OxlintJsPlugin[];
   kind: "config";
   // Not an object init can read, so it's replaced rather than carried over.
   replaced: boolean;
@@ -1814,8 +1900,13 @@ const readCurrentConfig = (
 ): CarriedConfig | Exclude<UpdateRefusal, { kind: "clash" }> => {
   if (contents === null) {
     return {
-      existing: { extras: emptyExtras(), order: [], presets: [], reached: [] },
-      jsPlugins: [],
+      existing: {
+        extras: emptyExtras(),
+        jsPlugins: [],
+        order: [],
+        presets: [],
+        reached: [],
+      },
       kind: "config",
       replaced: false,
     };
@@ -1861,14 +1952,11 @@ const readCurrentConfig = (
     // A config that's replaced has no order of its own to keep.
     existing: existing ?? {
       extras: emptyExtras(),
+      jsPlugins: parseExistingJsPlugins(contents),
       order: [],
       presets: findPresetReferences(contents),
       reached: [],
     },
-    jsPlugins: parseExistingJsPlugins(
-      contents,
-      existing?.extras.reservedIdentifiers.has("selectJsPlugins")
-    ),
     kind: "config",
     replaced: !existing,
   };
@@ -1892,7 +1980,7 @@ interface UpdatePlan {
  * settings it migrates, or the name that would be declared twice.
  */
 const planUpdate = (
-  { existing, jsPlugins: currentJsPlugins, replaced }: CarriedConfig,
+  { existing, replaced }: CarriedConfig,
   rc: JsonObject | null,
   opts?: OxlintOptions,
   embedded = false
@@ -1917,6 +2005,7 @@ const planUpdate = (
   // Without an explicit new selection, keep the plugins the existing
   // config had selected.
   const requestedJsPlugins = opts?.jsPlugins ?? [];
+  const currentJsPlugins = existing.jsPlugins;
   let jsPlugins = currentJsPlugins;
 
   if (requestedJsPlugins.length > 0) {
@@ -1965,60 +2054,60 @@ const planUpdate = (
   };
 };
 
-export const oxlintSelectionStatements = (config: ConfigModule) => {
-  const importsSelection = config.imports.some(
-    ({ source, namedSpecifiers, typeOnly }) =>
-      source === jsPluginsPath &&
-      !typeOnly &&
-      namedSpecifiers.some(
-        ({ imported, local }) =>
-          imported === "selectJsPlugins" && local === imported
-      )
-  );
+const extendsElements = (source: string, config: ConfigModule): ConfigEntry[] =>
+  arrayEntries(
+    source,
+    config.entries.find(({ key }) => key === "extends")?.value ?? null
+  ) ?? [];
 
-  return importsSelection
-    ? config.statements.filter(
-        ({ initCallee, declaredNames }) =>
-          initCallee === "selectJsPlugins" &&
-          declaredNames.length === 1 &&
-          GENERATED_SELECTION_RE.test(declaredNames[0] ?? "")
-      )
-    : [];
-};
-
+// The plugins of the selections init wrote that a block's `extends` names.
 const readActiveOxlintSelection = (
   source: string,
-  config: ConfigModule,
-  followAliases = false
-) => {
-  const extendsNode = config.entries.find(
-    ({ key }) => key === "extends"
-  )?.value;
-
-  const pending =
-    arrayEntries(source, extendsNode ?? null)?.flatMap(
-      (entry) => entry.sources
-    ) ?? [];
-
-  const active = new Set(pending);
-
-  if (followAliases) {
-    const sources = new Map(
-      config.statements.flatMap((statement) => [...statement.sources])
-    );
-
-    for (const name of active) {
-      for (const value of sources.get(name) ?? []) {
-        active.add(value);
-      }
-    }
-  }
+  config: ConfigModule
+): OxlintJsPlugin[] => {
+  const active = new Set(
+    extendsElements(source, config).flatMap(({ sources }) => sources)
+  );
 
   return oxlintSelectionStatements(config).flatMap(({ declaredNames, text }) =>
     declaredNames.some((name) => active.has(name))
       ? parseExistingJsPlugins(text)
       : []
   );
+};
+
+// The plugins of every selection a block's `extends` reaches: the ones it
+// makes itself, and the ones in a const, named there or through another.
+const readLoadedSelection = (
+  source: string,
+  config: ConfigModule
+): OxlintJsPlugin[] => {
+  if (!importsPresetHelper(config, jsPluginsPath, "selectJsPlugins")) {
+    return [];
+  }
+
+  const elements = extendsElements(source, config);
+  const active = new Set(elements.flatMap(({ sources }) => sources));
+
+  const constSources = new Map(
+    config.statements.flatMap((statement) => [...statement.sources])
+  );
+
+  for (const name of active) {
+    for (const value of constSources.get(name) ?? []) {
+      active.add(value);
+    }
+  }
+
+  const reached = config.statements.filter(({ declaredNames }) =>
+    declaredNames.some((name) => active.has(name))
+  );
+
+  const calls = [...elements, ...reached].flatMap(({ names, text }) =>
+    names.includes("selectJsPlugins") ? [text] : []
+  );
+
+  return parseExistingJsPlugins(calls.join(";\n"), false, source);
 };
 
 export const renderEmbeddedOxlint = (
@@ -2030,7 +2119,7 @@ export const renderEmbeddedOxlint = (
     return null;
   }
 
-  const existing = readExistingConfig(source, config);
+  const existing = readExistingConfig(source, config, true);
 
   if (!existing) {
     return null;
@@ -2038,8 +2127,10 @@ export const renderEmbeddedOxlint = (
 
   const plan = planUpdate(
     {
-      existing,
-      jsPlugins: readActiveOxlintSelection(source, config),
+      existing: {
+        ...existing,
+        jsPlugins: readActiveOxlintSelection(source, config),
+      },
       kind: "config",
       replaced: false,
     },
