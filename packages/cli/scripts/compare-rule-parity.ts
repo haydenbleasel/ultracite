@@ -13,7 +13,7 @@
  */
 import path from "node:path";
 
-import type { Linter } from "eslint";
+import type { ESLint, Linter } from "eslint";
 
 type Severity = "off" | "warn" | "error";
 
@@ -37,6 +37,10 @@ const allowlist = new Map<string, string>([
   [
     "require-await",
     "oxlint keeps the base rule on TS files; the ESLint type-aware preset swaps it for @typescript-eslint/require-await, which allows an async function that returns a promise",
+  ],
+  [
+    "sonarjs/no-reference-error",
+    "eslint-only, for JavaScript files: oxlint's js-plugins bridge provides no globals, so there the rule reports every one",
   ],
   [
     "typescript/require-await",
@@ -187,11 +191,19 @@ const loadOxlintRules = async (
   return merged;
 };
 
-const loadEslintEffectiveRules = async (
+interface EslintSurface {
+  // Every rule the loaded plugins and ESLint itself have, by oxlint's name,
+  // without the deprecated ones.
+  available: Set<string>;
+  rules: Record<string, [number, ...unknown[]]>;
+}
+
+const loadEslintSurface = async (
   configNames: string[],
   filePath: string
-): Promise<Record<string, [number, ...unknown[]]>> => {
+): Promise<EslintSurface> => {
   const { ESLint } = await import("eslint");
+  const { builtinRules } = await import("eslint/use-at-your-own-risk");
 
   const mods = await Promise.all(
     configNames.map(
@@ -212,7 +224,26 @@ const loadEslintEffectiveRules = async (
   // no config block matches has no config at all.
   const config = await eslint.calculateConfigForFile(filePath);
 
-  return config?.rules ?? {};
+  // SAFETY: a calculated flat config's `plugins` maps each name to its plugin.
+  const plugins = (config?.plugins ?? {}) as Record<string, ESLint.Plugin>;
+
+  const implemented = [
+    ...[...builtinRules].map(([name, rule]) => [name, rule] as const),
+    ...Object.entries(plugins).flatMap(([plugin, { rules }]) =>
+      Object.entries(rules ?? {}).map(
+        ([name, rule]) => [`${plugin}/${name}`, rule] as const
+      )
+    ),
+  ];
+
+  return {
+    available: new Set(
+      implemented.flatMap(([name, { meta }]) =>
+        meta?.deprecated ? [] : [toOxlintName(name)]
+      )
+    ),
+    rules: config?.rules ?? {},
+  };
 };
 
 const severityOf = (entry: OxlintRuleEntry | undefined): Severity => {
@@ -249,6 +280,12 @@ const surfaces: Surface[] = [
     eslintConfigs: eslintBase,
     file: "src/example.ts",
     name: "core (TypeScript)",
+    oxlintConfigs: ["core", "js-plugins"],
+  },
+  {
+    eslintConfigs: eslintBase,
+    file: "src/example.js",
+    name: "core (JavaScript)",
     oxlintConfigs: ["core", "js-plugins"],
   },
   {
@@ -332,10 +369,7 @@ const gaps = new Set<string>();
 
 const surfaceData = await Promise.all(
   surfaces.map(async (surface) => ({
-    eslintRules: await loadEslintEffectiveRules(
-      surface.eslintConfigs,
-      surface.file
-    ),
+    eslint: await loadEslintSurface(surface.eslintConfigs, surface.file),
     oxlintRules: await loadOxlintRules(
       surface.oxlintConfigs,
       surface.only ? surface.file : null
@@ -344,7 +378,7 @@ const surfaceData = await Promise.all(
   }))
 );
 
-for (const { eslintRules, oxlintRules, surface } of surfaceData) {
+for (const { eslint, oxlintRules, surface } of surfaceData) {
   const compared = (name: string): boolean =>
     surface.only?.some((prefix) => name.startsWith(prefix)) ?? true;
 
@@ -354,7 +388,7 @@ for (const { eslintRules, oxlintRules, surface } of surfaceData) {
   // to TypeScript and JSX natively.
   const eslintState = new Map<string, { enabled: boolean; options: string }>();
 
-  for (const [name, entry] of Object.entries(eslintRules)) {
+  for (const [name, entry] of Object.entries(eslint.rules)) {
     const key = toOxlintName(name);
 
     if (!compared(key)) {
@@ -472,9 +506,13 @@ for (const { eslintRules, oxlintRules, surface } of surfaceData) {
     const eslintEntry = eslintState.get(name);
 
     if (!eslintEntry) {
-      // No ESLint counterpart configured (e.g. legacy aliases), except where
-      // both presets list their rules by hand.
-      if (name.startsWith(listedInBothPrefix) && eslintListsBoth) {
+      // Oxlint also has rules no ESLint plugin does, and rules ESLint has
+      // deprecated. For the rest, the preset left one out.
+      const missing = name.startsWith(listedInBothPrefix)
+        ? eslintListsBoth
+        : eslint.available.has(name) && !eslintEnabled(name);
+
+      if (missing) {
         report(name, "enabled in oxlint, missing in eslint");
       }
 
