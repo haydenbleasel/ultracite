@@ -16,16 +16,7 @@
  * copy on the page may need to follow. It lists the reports on a mistake's
  * line that `accept` turned down, so a rule under another name isn't missed.
  */
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  realpath,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
-import { createRequire } from "node:module";
+import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -39,17 +30,19 @@ import type {
 } from "../lib/compare";
 import { mistakes } from "../lib/compare-mistakes";
 import type { CompareProject, Mistake } from "../lib/compare-mistakes";
+import {
+  cliDir,
+  linkModules,
+  OXLINT_CODE,
+  packageVersion,
+  run,
+  writeFiles,
+} from "./linter-project";
 
 const docsDir = path.join(import.meta.dirname, "..");
-const cliDir = path.join(docsDir, "../../packages/cli");
-const cliRequire = createRequire(path.join(cliDir, "package.json"));
 const engines: EngineId[] = ["oxlint", "biome", "eslint"];
 const setups: Setup[] = ["default", "preset", "typeAware", "nursery"];
 const projects: CompareProject[] = ["react", "vue", "astro", "plain"];
-
-const packageVersion = (name: string): string =>
-  // SAFETY: every package.json has a version string.
-  (cliRequire(`${name}/package.json`) as { version: string }).version;
 
 const versions = {
   biome: packageVersion("@biomejs/biome"),
@@ -67,22 +60,6 @@ interface Report {
   message: string;
   rule: string;
 }
-
-const run = async (
-  command: string[],
-  cwd: string
-): Promise<{ stderr: string; stdout: string }> => {
-  const child = Bun.spawn(command, { cwd, stderr: "pipe", stdout: "pipe" });
-
-  const [stdout, stderr] = await Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-  ]);
-
-  await child.exited;
-
-  return { stderr, stdout };
-};
 
 /** Runs a linter and returns the JSON it printed, still as text. */
 const runLinter = async (command: string[], cwd: string): Promise<string> => {
@@ -145,35 +122,6 @@ const projectFiles = (project: CompareProject) => ({
     )
   ),
 });
-
-const writeFiles = async (
-  dir: string,
-  files: Record<string, string>
-): Promise<void> => {
-  await Promise.all(
-    Object.entries(files).map(async ([name, contents]) => {
-      const file = path.join(dir, name);
-      await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, contents);
-    })
-  );
-};
-
-// The linters' packages, where the configs and plugins look for them, with
-// the presets from this checkout.
-const linkModules = async (dir: string): Promise<void> => {
-  const source = path.join(cliDir, "node_modules");
-  await mkdir(path.join(dir, "node_modules"));
-  const names = await readdir(source);
-  await Promise.all(
-    names
-      .filter((name) => name !== "ultracite")
-      .map((name) =>
-        symlink(path.join(source, name), path.join(dir, "node_modules", name))
-      )
-  );
-  await symlink(cliDir, path.join(dir, "node_modules/ultracite"));
-};
 
 // --- The configs ----------------------------------------------------------
 
@@ -304,8 +252,6 @@ const setUp = async (
 
 // Oxlint names a rule by plugin and rule, `eslint-plugin-react(jsx-key)`; its
 // config takes `react/jsx-key`.
-const OXLINT_CODE = /^(?<plugin>.+)\((?<name>.+)\)$/u;
-
 const oxlintRule = (code: string): string => {
   const { name = code, plugin = "" } = OXLINT_CODE.exec(code)?.groups ?? {};
   const scope = plugin.replaceAll(/^eslint-plugin-|-eslint$/gu, "");

@@ -12,16 +12,7 @@
  * lib/framework-pages changes, and read the diff: the copy around the figures
  * may need to follow. It fails when a page names a rule that isn't on.
  */
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  realpath,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
-import { createRequire } from "node:module";
+import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -41,20 +32,23 @@ import type {
 import { frameworkDirectory } from "../lib/framework-directory";
 import type { FrameworkPageContent } from "../lib/framework-pages/types";
 import { contentOf, sourceHash } from "../lib/frameworks";
+import {
+  cliDir,
+  cliRequire,
+  linkModules,
+  OXLINT_CODE,
+  packageVersion,
+  run,
+  writeFiles,
+} from "./linter-project";
 
 type PresetData = Pick<EngineData, "added" | "off" | "optIn" | "version">;
 
 type Example = FrameworkPageContent["example"];
 
 const docsDir = path.join(import.meta.dirname, "..");
-const cliDir = path.join(docsDir, "../../packages/cli");
 const configDir = path.join(cliDir, "config");
 const dataDir = path.join(docsDir, "lib/framework-data");
-const cliRequire = createRequire(path.join(cliDir, "package.json"));
-
-const packageVersion = (name: string): string =>
-  // SAFETY: every package.json has a version string.
-  (cliRequire(`${name}/package.json`) as { version: string }).version;
 
 /** A rule's setting: a severity, or one with options after it. */
 type RuleEntry = Linter.RuleEntry | undefined;
@@ -421,19 +415,6 @@ const eslintData = async (cwd: string, id: Framework): Promise<PresetData> => {
 
 // --- The example project --------------------------------------------------
 
-const writeFiles = async (
-  dir: string,
-  files: Record<string, string>
-): Promise<void> => {
-  await Promise.all(
-    Object.entries(files).map(async ([name, contents]) => {
-      const file = path.join(dir, name);
-      await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, contents);
-    })
-  );
-};
-
 const exampleFiles = (example: Example) => ({
   ".gitignore": "node_modules\n",
   "package.json": `${JSON.stringify(
@@ -464,22 +445,6 @@ const exampleFiles = (example: Example) => ({
   ...example.support,
   [example.path]: example.code,
 });
-
-const run = async (
-  command: string[],
-  cwd: string
-): Promise<{ stderr: string; stdout: string }> => {
-  const child = Bun.spawn(command, { cwd, stderr: "pipe", stdout: "pipe" });
-
-  const [stdout, stderr] = await Promise.all([
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-  ]);
-
-  await child.exited;
-
-  return { stderr, stdout };
-};
 
 const configPaths = {
   biome: "biome.jsonc",
@@ -542,8 +507,6 @@ const byPosition = (a: Finding, b: Finding): number =>
 
 // Oxlint names a rule by plugin and rule, `eslint-plugin-react(jsx-key)`. The
 // page shows the key its config takes, `react/jsx-key`.
-const OXLINT_CODE = /^(?<plugin>.+)\((?<name>.+)\)$/u;
-
 const oxlintRule = (code: string, on: Set<string>): string => {
   const { name, plugin } = OXLINT_CODE.exec(code)?.groups ?? {};
   const matches = [...on].filter((rule) => rule.split("/").at(-1) === name);
@@ -698,22 +661,6 @@ const assertCatches = async (
   if (unknown.length > 0) {
     throw new Error(`Rules that aren't on: ${unknown.join(", ")}`);
   }
-};
-
-// The linters' packages, where the example's configs and plugins look for
-// them, with the presets from this checkout.
-const linkModules = async (dir: string): Promise<void> => {
-  const source = path.join(cliDir, "node_modules");
-  await mkdir(path.join(dir, "node_modules"));
-  const names = await readdir(source);
-  await Promise.all(
-    names
-      .filter((name) => name !== "ultracite")
-      .map((name) =>
-        symlink(path.join(source, name), path.join(dir, "node_modules", name))
-      )
-  );
-  await symlink(cliDir, path.join(dir, "node_modules/ultracite"));
 };
 
 const generate = async (cwd: string, id: Framework): Promise<void> => {
