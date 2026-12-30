@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
+import path from "node:path";
 
 import { biome } from "../src/linters/biome";
 import { eslint } from "../src/linters/eslint";
@@ -115,6 +116,22 @@ describe("parseWorkspaceFrameworks", () => {
     expect(() => parseWorkspaceFrameworks(["apps/web=nextjs"])).toThrow(
       'Unknown framework "nextjs" in --workspace-framework "apps/web=nextjs".'
     );
+  });
+
+  // Whether a path is a file is read from the real file system.
+  test("rejects a file", () => {
+    const file = "__tests__/workspace-frameworks.test.ts";
+    const cwd = process.cwd();
+    mockProject({ [`./${file}`]: "" });
+    process.chdir(path.join(import.meta.dir, ".."));
+
+    try {
+      expect(() => parseWorkspaceFrameworks([`${file}=react`])).toThrow(
+        `points at ${file}, which is a file`
+      );
+    } finally {
+      process.chdir(cwd);
+    }
   });
 
   test("rejects a directory that doesn't exist", () => {

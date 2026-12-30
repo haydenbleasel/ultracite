@@ -141,7 +141,7 @@ export const isDirectory = (file: string): boolean => {
   }
 };
 
-const isFile = (file: string): boolean => {
+export const isFile = (file: string): boolean => {
   try {
     return statSync(file).isFile();
   } catch {

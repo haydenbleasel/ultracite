@@ -3,6 +3,7 @@ import path from "node:path";
 import { UltraciteSetupError } from "./config-resolution";
 import { options } from "./data/options";
 import type { Framework } from "./data/options";
+import { isFile } from "./linter-args";
 import { readPackageJsonSync } from "./schemas";
 import type { PackageJson } from "./schemas";
 import { exists } from "./utils";
@@ -69,6 +70,12 @@ export const parseWorkspaceFrameworks = (
     if (!exists(`./${dir}`)) {
       throw new UltraciteSetupError(
         `--workspace-framework "${value}" points at ${dir}, which doesn't exist.`
+      );
+    }
+
+    if (isFile(dir)) {
+      throw new UltraciteSetupError(
+        `--workspace-framework "${value}" points at ${dir}, which is a file. Give the directory it's in.`
       );
     }
 
