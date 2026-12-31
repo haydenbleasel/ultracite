@@ -360,20 +360,23 @@ export const biome = {
     // Edit the document in place so comments and formatting survive.
     const formattingOptions = detectJsonFormatting(existingContents);
 
-    let contents = applyEdits(
-      existingContents,
-      modify(
-        existingContents,
-        ["extends"],
-        getUpdatedExtends(existingExtends, opts),
-        {
+    const updatedExtends = getUpdatedExtends(existingExtends, opts);
+
+    let contents = existingContents;
+
+    // Writing a list always spreads it over several lines, which Biome's
+    // formatter rejects when it is short. Leave an unchanged one as it is.
+    if (JSON.stringify(updatedExtends) !== JSON.stringify(parsed.extends)) {
+      contents = applyEdits(
+        contents,
+        modify(contents, ["extends"], updatedExtends, {
           formattingOptions,
           // A new extends list goes at the top, after any $schema.
           getInsertionIndex: (properties) =>
             properties[0] === "$schema" ? 1 : 0,
-        }
-      )
-    );
+        })
+      );
+    }
 
     contents = applyEdits(
       contents,

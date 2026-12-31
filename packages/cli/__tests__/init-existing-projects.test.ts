@@ -264,6 +264,14 @@ describe("init on a project with a setup of its own", () => {
     );
   });
 
+  test("leaves the Biome config as written when init runs again", () => {
+    init("--linter", "biome", "--frameworks", "react");
+    const written = read("biome.jsonc");
+
+    init("--linter", "biome", "--frameworks", "react");
+    expect(read("biome.jsonc")).toBe(written);
+  });
+
   test("leaves a config that exports a const as written", () => {
     const configs = {
       "oxfmt.config.mts":
